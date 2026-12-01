@@ -9,9 +9,8 @@ import java.time.Instant;
 public class UserGroup extends YoutubeArchiverEntityBase
 {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id", nullable = false)
-    private Integer id;
+    @Column(name = "id", nullable = false, length = 100)
+    private String id;
 
     @Column(name = "name", nullable = false, length = 100)
     private String name;
@@ -28,11 +27,11 @@ public class UserGroup extends YoutubeArchiverEntityBase
     @Column(name = "deleted", nullable = false)
     private Boolean deleted;
 
-    public Integer getId() {
+    public String getId() {
         return id;
     }
 
-    public void setId(Integer id) {
+    public void setId(String id) {
         this.id = id;
     }
 

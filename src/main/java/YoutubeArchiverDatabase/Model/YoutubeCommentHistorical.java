@@ -1,22 +1,19 @@
 package YoutubeArchiverDatabase.Model;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 
 import java.time.Instant;
 
 @Entity
 @Table(name = "youtubecommenthistorical", schema = "youtubearchiver")
-public class YoutubeCommentHistorical extends YoutubeArchiverEntityBase
+public class YoutubeCommentHistorical extends YoutubeArchiverHashedEntity
 {
-    public YoutubeCommentHistorical()
-    {
-
-    }
-
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id", nullable = false)
-    private Integer id;
+    @Column(name = "id", nullable = false, length = 100)
+    private String id;
 
     @Column(name = "commentId", nullable = false, length = 100)
     private String commentId;
@@ -33,11 +30,12 @@ public class YoutubeCommentHistorical extends YoutubeArchiverEntityBase
     @Column(name = "text", length = 10000)
     private String text;
 
-    public Integer getId() {
+    @Override
+    public String getId() {
         return id;
     }
 
-    public void setId(Integer id) {
+    public void setId(String id) {
         this.id = id;
     }
 
@@ -65,10 +63,12 @@ public class YoutubeCommentHistorical extends YoutubeArchiverEntityBase
         this.apiCreated = apiCreated;
     }
 
+    @Override
     public String getHashValue() {
         return hashValue;
     }
 
+    @Override
     public void setHashValue(String hashValue) {
         this.hashValue = hashValue;
     }
@@ -84,6 +84,6 @@ public class YoutubeCommentHistorical extends YoutubeArchiverEntityBase
     @Override
     public String GetName()
     {
-        return this.getCommentId();
+        return this.getId();
     }
 }

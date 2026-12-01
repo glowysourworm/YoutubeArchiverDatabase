@@ -1,9 +1,6 @@
 package YoutubeArchiverDatabase.Service;
 
-import YoutubeArchiverDatabase.Model.YoutubeChannel;
-import YoutubeArchiverDatabase.Model.YoutubeComment;
-import YoutubeArchiverDatabase.Model.YoutubeUser;
-import YoutubeArchiverDatabase.Model.YoutubeVideo;
+import YoutubeArchiverDatabase.Model.*;
 
 import java.util.Objects;
 
@@ -13,6 +10,26 @@ import java.util.Objects;
 /// getting and setting the "hashValue" (which relates to the etag).
 public final class YoutubeEntityHashCalculator
 {
+    public static String CreateHashValue(YoutubeArchiverHashedEntity entity)
+    {
+        if (entity.getClass() == YoutubeChannel.class)
+            return CreateHashValue((YoutubeChannel) entity);
+
+        else if (entity.getClass() == YoutubeComment.class)
+            return CreateHashValue((YoutubeComment) entity);
+
+        else if (entity.getClass() == YoutubeCommentHistorical.class)
+            return CreateHashValue((YoutubeCommentHistorical) entity);
+
+        else if (entity.getClass() == YoutubeUser.class)
+            return CreateHashValue((YoutubeUser) entity);
+
+        else if (entity.getClass() == YoutubeVideo.class)
+            return CreateHashValue((YoutubeVideo) entity);
+
+        else
+            throw new IllegalArgumentException("Entity type not recognized:  Must derive from YoutubeArchiverHashedEntity");
+    }
 
     /// Creates the hash value for the entity YoutubeChannel (takes into account the logic of how the entity was created)
     /// @param channel The channel which is to be directly persisted
@@ -27,7 +44,9 @@ public final class YoutubeEntityHashCalculator
         {
             return String.valueOf(Objects.hash(channel.getDescription(),
                                     channel.getImageURL(),
-                                    channel.getName()));
+                                    channel.getName(),
+                                    channel.getFollowerCount(),
+                                    channel.getVerified()));
         }
     }
 
@@ -35,6 +54,21 @@ public final class YoutubeEntityHashCalculator
     /// @param comment The comment which is to be directly persisted
     /// @return Calculated hash value
     public static String CreateHashValue(YoutubeComment comment)
+    {
+        if (comment.getApiCreated())
+        {
+            return comment.getHashValue();
+        }
+        else
+        {
+            return String.valueOf(Objects.hash(comment.getText()));
+        }
+    }
+
+    /// Creates the hash value for the entity YoutubeCommentHistorical (takes into account the logic of how the entity was created)
+    /// @param comment The comment which is to be directly persisted
+    /// @return Calculated hash value
+    public static String CreateHashValue(YoutubeCommentHistorical comment)
     {
         if (comment.getApiCreated())
         {

@@ -14,9 +14,8 @@ public class LocalComment extends YoutubeArchiverEntityBase
     }
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id", nullable = false)
-    private Integer id;
+    @Column(name = "id", nullable = false, length = 100)
+    private String id;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "userId")
@@ -52,11 +51,11 @@ public class LocalComment extends YoutubeArchiverEntityBase
     @Column(name = "text", length = 10000)
     private String text;
 
-    public Integer getId() {
+    public String getId() {
         return id;
     }
 
-    public void setId(Integer id) {
+    public void setId(String id) {
         this.id = id;
     }
 

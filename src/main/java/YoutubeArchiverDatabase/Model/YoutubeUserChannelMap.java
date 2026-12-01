@@ -12,9 +12,8 @@ public class YoutubeUserChannelMap extends YoutubeArchiverEntityBase
     }
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id", nullable = false)
-    private Integer id;
+    @Column(name = "id", nullable = false, length = 100)
+    private String id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "userId", nullable = false)
@@ -24,11 +23,11 @@ public class YoutubeUserChannelMap extends YoutubeArchiverEntityBase
     @JoinColumn(name = "channelId", nullable = false)
     private YoutubeChannel channel;
 
-    public Integer getId() {
+    public String getId() {
         return id;
     }
 
-    public void setId(Integer id) {
+    public void setId(String id) {
         this.id = id;
     }
 

@@ -6,7 +6,7 @@ import java.time.Instant;
 
 @Entity
 @Table(name = "youtubevideo", schema = "youtubearchiver")
-public class YoutubeVideo extends YoutubeArchiverEntityBase
+public class YoutubeVideo extends YoutubeArchiverHashedEntity
 {
     public YoutubeVideo()
     {
@@ -51,6 +51,7 @@ public class YoutubeVideo extends YoutubeArchiverEntityBase
     @Column(name = "dateDeletedOnline")
     private Instant dateDeletedOnline;
 
+    @Override
     public String getId() {
         return id;
     }
@@ -83,10 +84,12 @@ public class YoutubeVideo extends YoutubeArchiverEntityBase
         this.imageURL = imageURL;
     }
 
+    @Override
     public String getHashValue() {
         return hashValue;
     }
 
+    @Override
     public void setHashValue(String hashValue) {
         this.hashValue = hashValue;
     }

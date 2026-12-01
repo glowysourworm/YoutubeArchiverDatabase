@@ -23,7 +23,7 @@ USE `YoutubeArchiver`;
 -- Dumping structure for table YoutubeArchiver.localcomment
 DROP TABLE IF EXISTS `localcomment`;
 CREATE TABLE IF NOT EXISTS `localcomment` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `id` varchar(100) NOT NULL,
   `userId` varchar(100) DEFAULT NULL,
   `channelId` varchar(100) DEFAULT NULL,
   `videoId` varchar(100) DEFAULT NULL,
@@ -50,7 +50,7 @@ CREATE TABLE IF NOT EXISTS `localcomment` (
 -- Dumping structure for table YoutubeArchiver.usergroup
 DROP TABLE IF EXISTS `usergroup`;
 CREATE TABLE IF NOT EXISTS `usergroup` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `id` varchar(100) NOT NULL,
   `name` varchar(100) NOT NULL,
   `description` varchar(1000) DEFAULT NULL,
   `dateCreated` datetime NOT NULL,
@@ -64,9 +64,9 @@ CREATE TABLE IF NOT EXISTS `usergroup` (
 -- Dumping structure for table YoutubeArchiver.usergroupusermap
 DROP TABLE IF EXISTS `usergroupusermap`;
 CREATE TABLE IF NOT EXISTS `usergroupusermap` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `id` varchar(100) NOT NULL,
   `userId` varchar(100) NOT NULL,
-  `userGroupId` int(11) NOT NULL,
+  `userGroupId` varchar(100) NOT NULL DEFAULT '',
   `isLeader` bit(1) NOT NULL,
   PRIMARY KEY (`id`),
   KEY `UserGroupMap_User_FK` (`userId`),
@@ -81,7 +81,7 @@ CREATE TABLE IF NOT EXISTS `usergroupusermap` (
 DROP TABLE IF EXISTS `youtubechannel`;
 CREATE TABLE IF NOT EXISTS `youtubechannel` (
   `id` varchar(100) NOT NULL,
-  `name` varchar(500) NOT NULL,
+  `name` varchar(500) DEFAULT NULL,
   `imageURL` varchar(3000) DEFAULT NULL,
   `description` varchar(10000) DEFAULT NULL,
   `followerCount` int(11) DEFAULT NULL,
@@ -130,7 +130,7 @@ CREATE TABLE IF NOT EXISTS `youtubecomment` (
 -- Dumping structure for table YoutubeArchiver.youtubecommenthistorical
 DROP TABLE IF EXISTS `youtubecommenthistorical`;
 CREATE TABLE IF NOT EXISTS `youtubecommenthistorical` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `id` varchar(100) NOT NULL DEFAULT '',
   `commentId` varchar(100) NOT NULL,
   `dateCreated` datetime NOT NULL,
   `apiCreated` bit(1) NOT NULL,
@@ -165,7 +165,7 @@ CREATE TABLE IF NOT EXISTS `youtubeuser` (
 -- Dumping structure for table YoutubeArchiver.youtubeuserchannelmap
 DROP TABLE IF EXISTS `youtubeuserchannelmap`;
 CREATE TABLE IF NOT EXISTS `youtubeuserchannelmap` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `id` varchar(100) NOT NULL,
   `userId` varchar(100) NOT NULL,
   `channelId` varchar(100) NOT NULL,
   PRIMARY KEY (`id`),

@@ -4,8 +4,6 @@ import YoutubeArchiverDatabase.Configuration;
 import YoutubeArchiverDatabase.Logging.LogMessage;
 import YoutubeArchiverDatabase.Utility.UtilityModel.YoutubeDownloader.YoutubeDownloaderMetadata;
 import YoutubeArchiverDatabase.Utility.UtilityModel.YoutubeDownloader.YoutubeDownloaderRunType;
-import tools.jackson.databind.DeserializationFeature;
-import tools.jackson.databind.ObjectMapper;
 
 import java.io.FileReader;
 import java.nio.file.Files;
@@ -366,16 +364,8 @@ public abstract class YoutubeDownloaderRunner<T, TInit> extends ShellRunner impl
 
             fileBuffer.close();
 
-            var mapper = new ObjectMapper();
-
-            // no...THIS one will work:  We have missing properties in our class representation; and null primitives
-            //                           must be configured by default.
-            //
-            mapper = mapper.rebuild()
-                    .configure(DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES, false)
-                    .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
-                    .configure(DeserializationFeature.FAIL_ON_INVALID_SUBTYPE, false)
-                    .build();
+            // Create Mapper (ALLOW TYPE MISMATCH!)
+            var mapper = ApplicationHelpers.CreateMapper(true);
 
             // Deserialize Metadata:  as YoutubeVideoDownloaderMetadata
             return mapper.readValue(fileContents, YoutubeDownloaderMetadata.class);

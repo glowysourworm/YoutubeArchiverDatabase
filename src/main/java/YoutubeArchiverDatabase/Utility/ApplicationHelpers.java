@@ -3,6 +3,8 @@ package YoutubeArchiverDatabase.Utility;
 import YoutubeArchiverDatabase.Logging.ILogger;
 import YoutubeArchiverDatabase.Logging.LogMessage;
 import YoutubeArchiverDatabase.Logging.SimpleLogger;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.ObjectMapper;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -174,5 +176,39 @@ public class ApplicationHelpers
             default ->
                 throw new Exception("Unknown operating system: " + os);
         };
+    }
+
+    /// Creates a jackson ObjectMapper with configuration set up for (mostly permissive / strict) usages. The default
+    /// will return a mapper that "allows null primitives". Adding the allowTypeMismatch parameter lets most mapping
+    /// through without throwing exceptions.
+    /// @param allowTypeMismatch Set to (more permissive) allow type mismatches (without throwing exceptions)
+    /// @return Mapper configured for use
+    public static ObjectMapper CreateMapper(boolean allowTypeMismatch)
+    {
+        // Jackson:  Java <-> JSON API (premier Java JSON API; using tools v3.x.x)
+        var mapper = new ObjectMapper();
+
+        // no...THIS one will work.
+        if (!allowTypeMismatch)
+        {
+            mapper = mapper.rebuild()
+                    .configure(DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES, false)
+                    .build();
+        }
+
+
+        // no...THIS one will work:  We have missing properties in our class representation; and null primitives
+        //                           must be configured by default.
+        //
+        else
+        {
+            mapper = mapper.rebuild()
+                    .configure(DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES, false)
+                    .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
+                    .configure(DeserializationFeature.FAIL_ON_INVALID_SUBTYPE, false)
+                    .build();
+        }
+
+        return mapper;
     }
 }

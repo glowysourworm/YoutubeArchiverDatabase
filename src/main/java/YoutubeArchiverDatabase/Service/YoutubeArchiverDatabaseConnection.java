@@ -7,7 +7,6 @@ import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
 import YoutubeArchiverDatabase.Utility.ClassHelper;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
-import tools.jackson.databind.ObjectMapper;
 
 import java.io.Closeable;
 import java.time.Instant;
@@ -38,6 +37,9 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
         this.sessionFactory = null;
     }
 
+    /// Returns collection of entities for the specified type
+    /// @return Collection entities (loaded according to the persistence configuration)
+    /// @param <T> Type of entity
     public <T extends YoutubeArchiverEntityBase> List<T> GetEntities()
     {
         var result = new AtomicReference<List<T>>();
@@ -54,45 +56,17 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
         return null;
     }
 
-    /// Gets a comment from the database
-    /// @param id The primary key id of the database entity
-    /// @return Returns the youtube comment from the database
-    public YoutubeComment GetComment(String id)
+    /// Returns entity with primary key specified by a String
+    /// @param type Type of entity
+    /// @param id String ID of the entity (primary key)
+    /// @return Loaded entity
+    /// @param <T> Type of entity
+    public <T extends YoutubeArchiverEntityBase> T GetEntity(Class<T> type, String id)
     {
-        var comment = new AtomicReference<YoutubeComment>();
+        var result = new AtomicReference<T>();
 
-        if (ExecuteDB(session -> comment.set(session.find(YoutubeComment.class, id))))
-            return comment.get();
-
-        return null;
-    }
-
-    public YoutubeUser GetUser(String id)
-    {
-        var user = new AtomicReference<YoutubeUser>();
-
-        if (ExecuteDB(session -> user.set(session.find(YoutubeUser.class, id))))
-            return user.get();
-
-        return null;
-    }
-
-    public YoutubeChannel GetChannel(String id)
-    {
-        var channel = new AtomicReference<YoutubeChannel>();
-
-        if (ExecuteDB(session -> channel.set(session.find(YoutubeChannel.class, id))))
-            return channel.get();
-
-        return null;
-    }
-
-    public YoutubeVideo GetVideo(String id)
-    {
-        var video = new AtomicReference<YoutubeVideo>();
-
-        if (ExecuteDB(session -> video.set(session.find(YoutubeVideo.class, id))))
-            return video.get();
+        if (ExecuteDB(session -> result.set(session.find(type, id))))
+            return result.get();
 
         return null;
     }
@@ -103,7 +77,7 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
     /// checks.
     /// @param commentData Comment data to persist to the database
     /// @return True if the database execution was successful
-    public boolean AddUpdate(YoutubeComment commentData)
+    public boolean AddUpdateComment(YoutubeComment commentData)
     {
         return ExecuteDB(session ->
         {
@@ -141,8 +115,8 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
                     // Persist Comment History
                     session.persist(historicalComment);
 
-                    // Map properties to new YoutubeComment
-                    var mapper = new ObjectMapper();
+                    // Create Mapper
+                    var mapper = ApplicationHelpers.CreateMapper(false);
 
                     // Map properties to new YoutubeComment
                     comment = mapper.convertValue(commentData, YoutubeComment.class);
@@ -156,132 +130,79 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
         });
     }
 
-    /// Sets user data to the database:  1) Existing user will be checked for any
-    /// changes to data. 2) New user will be persisted based on normal primary key
+    /// Sets entity data to the database:  1) Existing entity will be checked for any
+    /// changes to data. 2) New entity will be persisted based on normal primary key
     /// checks.
-    /// @param userData User data to persist to the database
+    /// @param entity Entity to be persisted (must inherit the hashedValue field)
     /// @return True if the database execution was successful
-    public boolean AddUpdate(YoutubeUser userData)
+    public boolean AddUpdateHashedEntity(YoutubeArchiverHashedEntity entity)
     {
         return ExecuteDB(session ->
         {
-            var user = session.find(YoutubeUser.class, userData.getId());
+            var existing = session.find(entity.getClass(), entity.getId());
 
             // Add
-            if (user == null)
+            if (existing == null)
             {
-                ApplicationHelpers.Log(LogMessage.Info("Adding YoutubeUser entity to database:  %1s", userData.getId()));
-                session.persist(userData);
+                ApplicationHelpers.Log(LogMessage.Info("Adding %1s entity to database:  %2s", entity.getClass().getName(), entity.getId()));
+                session.persist(entity);
             }
 
             // Update
             else
             {
-                var oldHashValue = user.getHashValue();
-                var newHashValue = YoutubeEntityHashCalculator.CreateHashValue(userData);
+                var oldHashValue = existing.getHashValue();
+                var newHashValue = YoutubeEntityHashCalculator.CreateHashValue(entity);
 
                 // -> User Changes
                 if (!oldHashValue.equals(newHashValue))
                 {
-                    ApplicationHelpers.Log(LogMessage.Info("Updating YoutubeUser entity:  %1s", user.getId()));
+                    ApplicationHelpers.Log(LogMessage.Info("Updating %1s entity:  %2s", entity.getClass().getName(), existing.getId()));
 
-                    // Map properties to new YoutubeUser
-                    var mapper = new ObjectMapper();
+                    // Map properties to new entity
+                    var mapper = ApplicationHelpers.CreateMapper(false);
 
-                    // Map properties to new YoutubeComment
-                    user = mapper.convertValue(userData, YoutubeUser.class);
+                    existing = mapper.convertValue(entity, entity.getClass());
 
                     // Persist the entity (update)
-                    session.persist(user);
+                    session.persist(existing);
                 }
             }
         });
     }
 
-    /// Sets channel data to the database:  1) Existing channel will be checked for any
-    /// changes to data. 2) New user will be persisted based on normal primary key
-    /// checks.
-    /// @param channelData User channel to persist to the database
-    /// @return True if the database execution was successful
-    public boolean AddUpdate(YoutubeChannel channelData)
+    public <T extends YoutubeArchiverEntityBase> boolean AddUpdate(T entity)
     {
+        if (YoutubeArchiverHashedEntity.class.isAssignableFrom(entity.getClass()))
+            throw new IllegalArgumentException("Trying to Add/Update an entity that has hash value tracking. Please use AddUpdateHashedEntity()");
+
         return ExecuteDB(session ->
         {
-            var channel = session.find(YoutubeChannel.class, channelData.getId());
+            var existing = session.find(entity.getClass(), entity.getId());
 
             // Add
-            if (channel == null)
+            if (existing == null)
             {
-                ApplicationHelpers.Log(LogMessage.Info("Adding YoutubeChannel entity to database:  %1s", channelData.getId()));
-                session.persist(channelData);
+                ApplicationHelpers.Log(LogMessage.Info("Adding %1s entity to database:  %2s", entity.getClass().getName(), entity.getId()));
+                session.persist(entity);
             }
 
             // Update
             else
             {
-                var oldHashValue = channel.getHashValue();
-                var newHashValue = YoutubeEntityHashCalculator.CreateHashValue(channelData);
+                ApplicationHelpers.Log(LogMessage.Info("Updating %1s entity:  %2s", entity.getClass().getName(), existing.getId()));
 
-                // -> Channel Changes
-                if (!oldHashValue.equals(newHashValue))
-                {
-                    ApplicationHelpers.Log(LogMessage.Info("Updating YoutubeChannel entity:  %1s", channel.getId()));
+                // Create Mapper
+                var mapper = ApplicationHelpers.CreateMapper(false);
 
-                    // Map properties to new YoutubeUser
-                    var mapper = new ObjectMapper();
+                // Map properties to new entity
+                existing = mapper.convertValue(entity, entity.getClass());
 
-                    // Map properties to new YoutubeComment
-                    channel = mapper.convertValue(channelData, YoutubeChannel.class);
-
-                    // Persist the entity (update)
-                    session.persist(channel);
-                }
+                // Persist the entity (update)
+                session.persist(existing);
             }
         });
     }
-
-    /// Sets video data to the database:  1) Existing video will be checked for any
-    /// changes to data. 2) New user will be persisted based on normal primary key
-    /// checks.
-    /// @param videoData User video to persist to the database
-    /// @return True if the database execution was successful
-    public boolean AddUpdate(YoutubeVideo videoData)
-    {
-        return ExecuteDB(session ->
-        {
-            var video = session.find(YoutubeVideo.class, videoData.getId());
-
-            // Add
-            if (video == null)
-            {
-                ApplicationHelpers.Log(LogMessage.Info("Adding YoutubeVideo entity to database:  %1s", videoData.getId()));
-                session.persist(videoData);
-            }
-
-            // Update
-            else
-            {
-                var oldHashValue = video.getHashValue();
-                var newHashValue = YoutubeEntityHashCalculator.CreateHashValue(videoData);
-
-                // -> Channel Changes
-                if (!oldHashValue.equals(newHashValue))
-                {
-                    ApplicationHelpers.Log(LogMessage.Info("Updating YoutubeVideo entity:  %1s", video.getId()));
-
-                    // Map properties to new YoutubeVideo
-                    var mapper = new ObjectMapper();
-
-                    // Map properties to new YoutubeVideo
-                    video = mapper.convertValue(videoData, YoutubeVideo.class);
-
-                    // Persist the entity (update)
-                    session.persist(video);
-                }
-            }
-        });
-    }
-
 
     public boolean ExecuteDB(Consumer<Session> callback)
     {

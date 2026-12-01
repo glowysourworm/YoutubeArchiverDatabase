@@ -9,18 +9,13 @@ import java.time.Instant;
 
 @Entity
 @Table(name = "youtubechannel", schema = "youtubearchiver")
-public class YoutubeChannel extends YoutubeArchiverEntityBase
+public class YoutubeChannel extends YoutubeArchiverHashedEntity
 {
-    public YoutubeChannel()
-    {
-
-    }
-
     @Id
     @Column(name = "id", nullable = false, length = 100)
     private String id;
 
-    @Column(name = "name", nullable = false, length = 500)
+    @Column(name = "name", length = 500)
     private String name;
 
     @Column(name = "imageURL", length = 3000)
@@ -28,6 +23,12 @@ public class YoutubeChannel extends YoutubeArchiverEntityBase
 
     @Column(name = "description", length = 10000)
     private String description;
+
+    @Column(name = "followerCount")
+    private Integer followerCount;
+
+    @Column(name = "verified")
+    private Boolean verified;
 
     @Column(name = "hashValue", nullable = false, length = 1000)
     private String hashValue;
@@ -44,12 +45,13 @@ public class YoutubeChannel extends YoutubeArchiverEntityBase
     @Column(name = "dateCreated", nullable = false)
     private Instant dateCreated;
 
-    @Column(name = "dateModified", nullable = false)
+    @Column(name = "dateModified")
     private Instant dateModified;
 
     @Column(name = "dateDeletedOnline")
     private Instant dateDeletedOnline;
 
+    @Override
     public String getId() {
         return id;
     }
@@ -82,10 +84,28 @@ public class YoutubeChannel extends YoutubeArchiverEntityBase
         this.description = description;
     }
 
+    public Integer getFollowerCount() {
+        return followerCount;
+    }
+
+    public void setFollowerCount(Integer followerCount) {
+        this.followerCount = followerCount;
+    }
+
+    public Boolean getVerified() {
+        return verified;
+    }
+
+    public void setVerified(Boolean verified) {
+        this.verified = verified;
+    }
+
+    @Override
     public String getHashValue() {
         return hashValue;
     }
 
+    @Override
     public void setHashValue(String hashValue) {
         this.hashValue = hashValue;
     }
@@ -141,6 +161,6 @@ public class YoutubeChannel extends YoutubeArchiverEntityBase
     @Override
     public String GetName()
     {
-        return this.getName();
+        return this.getId();
     }
 }

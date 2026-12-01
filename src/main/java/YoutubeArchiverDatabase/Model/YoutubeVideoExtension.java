@@ -170,4 +170,10 @@ public class YoutubeVideoExtension extends YoutubeArchiverEntityBase
     {
         return this.getVideoId();
     }
+
+    @Override
+    public String getId()
+    {
+        return this.getVideoId();
+    }
 }
