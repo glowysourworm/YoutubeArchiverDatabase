@@ -1,0 +1,10 @@
+DELETE FROM localcomment;
+DELETE FROM usergroupusermap;
+DELETE FROM usergroup;
+DELETE FROM youtubeuserchannelmap;
+DELETE FROM youtubeuser;
+DELETE FROM youtubecommenthistorical;
+DELETE FROM youtubecomment;
+DELETE FROM youtubevideoextension;
+DELETE FROM youtubevideo;
+DELETE FROM youtubechannel;

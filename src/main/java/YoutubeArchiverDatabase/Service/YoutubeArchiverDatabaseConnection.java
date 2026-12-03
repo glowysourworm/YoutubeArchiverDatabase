@@ -4,12 +4,12 @@ import YoutubeArchiverDatabase.Configuration;
 import YoutubeArchiverDatabase.Logging.LogMessage;
 import YoutubeArchiverDatabase.Model.*;
 import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
-import YoutubeArchiverDatabase.Utility.ClassHelper;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 
 import java.io.Closeable;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Properties;
 import java.util.concurrent.atomic.AtomicReference;
@@ -40,20 +40,45 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
     /// Returns collection of entities for the specified type
     /// @return Collection entities (loaded according to the persistence configuration)
     /// @param <T> Type of entity
-    public <T extends YoutubeArchiverEntityBase> List<T> GetEntities()
+    public <T extends YoutubeArchiverEntityBase> List<T> GetEntities(Class<T> type)
     {
         var result = new AtomicReference<List<T>>();
-        var classHelper = new ClassHelper<T>();
 
-        if (ExecuteDB(session ->{
+        if (ExecuteDB(false,session ->{
 
-            var collection = session.getManagedEntities(classHelper.GetClass());
+            var collection = (List<T>)session.createNativeQuery(String.format("SELECT * FROM %1s", type.getSimpleName()))
+                                             .getResultList();
 
-            result.set(collection.stream().toList());
+            result.set(collection);
         }))
             return result.get();
 
-        return null;
+//        try
+//        {
+//            // Open / Retrieve Session Factory
+//            var factory = OpenDB();
+//
+//            if (factory == null)
+//            {
+//                ApplicationHelpers.Log(LogMessage.Error("Database connection error! Please check application configuration"));
+//                return new ArrayList<>();
+//            }
+//
+//            var session = factory.openSession();
+//            var collection = (List<T>)session.createNativeQuery(String.format("SELECT * FROM %1s", type.getSimpleName()))
+//                                             .getResultList();
+//
+//            session.flush();
+//            session.close();
+//
+//            return collection;
+//        }
+//        catch (Exception e)
+//        {
+//            ApplicationHelpers.Log(LogMessage.Error("Error getting entity collection: " + e.getMessage(),e ));
+//        }
+
+        return new ArrayList<>();
     }
 
     /// Returns entity with primary key specified by a String
@@ -65,7 +90,7 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
     {
         var result = new AtomicReference<T>();
 
-        if (ExecuteDB(session -> result.set(session.find(type, id))))
+        if (ExecuteDB(false, session -> result.set(session.find(type, id))))
             return result.get();
 
         return null;
@@ -79,7 +104,7 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
     /// @return True if the database execution was successful
     public boolean AddUpdateComment(YoutubeComment commentData)
     {
-        return ExecuteDB(session ->
+        return ExecuteDB(true, session ->
         {
             var comment = session.find(YoutubeComment.class, commentData.getId());
 
@@ -137,7 +162,7 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
     /// @return True if the database execution was successful
     public boolean AddUpdateHashedEntity(YoutubeArchiverHashedEntity entity)
     {
-        return ExecuteDB(session ->
+        return ExecuteDB(true, session ->
         {
             var existing = session.find(entity.getClass(), entity.getId());
 
@@ -176,7 +201,7 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
         if (YoutubeArchiverHashedEntity.class.isAssignableFrom(entity.getClass()))
             throw new IllegalArgumentException("Trying to Add/Update an entity that has hash value tracking. Please use AddUpdateHashedEntity()");
 
-        return ExecuteDB(session ->
+        return ExecuteDB(true, session ->
         {
             var existing = session.find(entity.getClass(), entity.getId());
 
@@ -204,7 +229,7 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
         });
     }
 
-    public boolean ExecuteDB(Consumer<Session> callback)
+    public boolean ExecuteDB(boolean withTransaction, Consumer<Session> callback)
     {
         // Create SessionFactory and auto-close with try-with-resources.
         try
@@ -228,14 +253,20 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
                 return false;
             }
 
-            ApplicationHelpers.Log(LogMessage.Info("Database transaction started:  " + session.toString()));
-            session.beginTransaction();
+            if (withTransaction)
+            {
+                ApplicationHelpers.Log(LogMessage.Info("Database transaction started:  " + session.toString()));
+                session.beginTransaction();
+            }
 
             // Execute User Code
             callback.accept(session);
 
-            session.getTransaction().commit();
-            ApplicationHelpers.Log(LogMessage.Info("Database transaction completed:  " + session.toString()));
+            if (withTransaction)
+            {
+                session.getTransaction().commit();
+                ApplicationHelpers.Log(LogMessage.Info("Database transaction completed:  " + session.toString()));
+            }
 
             return true;
         }
@@ -280,12 +311,15 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
 
             // ORM Classes
             configuration.addAnnotatedClass(LocalComment.class);
+            configuration.addAnnotatedClass(UserGroup.class);
+            configuration.addAnnotatedClass(UserGroupUserMap.class);
             configuration.addAnnotatedClass(YoutubeChannel.class);
             configuration.addAnnotatedClass(YoutubeComment.class);
             configuration.addAnnotatedClass(YoutubeCommentHistorical.class);
             configuration.addAnnotatedClass(YoutubeUser.class);
             configuration.addAnnotatedClass(YoutubeUserChannelMap.class);
             configuration.addAnnotatedClass(YoutubeVideo.class);
+            configuration.addAnnotatedClass(YoutubeVideoExtension.class);
 
             this.sessionFactory = configuration.buildSessionFactory();
 

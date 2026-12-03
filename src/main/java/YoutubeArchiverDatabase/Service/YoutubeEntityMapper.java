@@ -96,7 +96,6 @@ public class YoutubeEntityMapper
 
         // Nullable
         result.setDateDeletedOnline(null);
-        result.setDescription(metadata.description);
         result.setImageURL(metadata.thumbnail);
         result.setDateModified(null);
         result.setTitle(metadata.title);
@@ -138,6 +137,9 @@ public class YoutubeEntityMapper
             result.setVideoId(video.getId());                                       // Primary (Foreign) Key
             result.setViewCount(metadata.viewCount);
             result.setWasLive(metadata.wasLive);
+
+            // TODO: This was required. I'd rather use the id's directly than the related entity
+            result.setYoutubevideo(video);
 
             return result;
         }

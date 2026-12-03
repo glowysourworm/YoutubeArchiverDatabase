@@ -30,9 +30,6 @@ public class YoutubeVideo extends YoutubeArchiverHashedEntity
     @Column(name = "hashValue", nullable = false, length = 1000)
     private String hashValue;
 
-    @Column(name = "description", length = 10000)
-    private String description;
-
     @Column(name = "apiCreated", nullable = false)
     private Boolean apiCreated;
 
@@ -45,7 +42,7 @@ public class YoutubeVideo extends YoutubeArchiverHashedEntity
     @Column(name = "dateCreated", nullable = false)
     private Instant dateCreated;
 
-    @Column(name = "dateModified", nullable = false)
+    @Column(name = "dateModified")
     private Instant dateModified;
 
     @Column(name = "dateDeletedOnline")
@@ -92,14 +89,6 @@ public class YoutubeVideo extends YoutubeArchiverHashedEntity
     @Override
     public void setHashValue(String hashValue) {
         this.hashValue = hashValue;
-    }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
     }
 
     public Boolean getApiCreated() {

@@ -107,11 +107,10 @@ public final class YoutubeEntityHashCalculator
         else
         {
             // Field Values:  see yt-dlp. this data is kept online; and will be consistent with the method of download.
-            return String.valueOf(Objects.hash(video.getDescription(),
+            return String.valueOf(Objects.hash(video.getTitle(),
                                                video.getImageURL(),
-                                               video.getTitle(),
-                                               video.getDateCreated(),
-                                               video.getDateModified()));
+                                               video.getDeleted(),
+                                               video.getDeletedOnline()));
         }
     }
 }

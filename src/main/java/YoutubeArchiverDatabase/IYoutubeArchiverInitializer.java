@@ -1,5 +1,6 @@
 package YoutubeArchiverDatabase;
 
+
 /// Component that performs an extra initialization step when application is finished
 /// launching. This will set the configuration and load initial data from the data
 /// services
