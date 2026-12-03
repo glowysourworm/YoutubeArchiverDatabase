@@ -10,7 +10,7 @@ public class EventAggregator
     /// Registers event as a singleton (one per type!)
     /// @param event Event object to register
     /// @param <T> Type of RegisterableEventBase instance
-    public static <T extends RegisterableEventBase> void RegisterEvent(RegisterableEventBase event)
+    public static <T extends RegisterableEventBase> void RegisterEvent(T event)
     {
         EventAggregator.eventTypeNames.put(event.getClass().getName(), event);
     }
@@ -22,18 +22,23 @@ public class EventAggregator
     /// @throws IllegalArgumentException RegisterableEventBase type is not registered
     public static <T extends RegisterableEventBase> T GetEvent(Class<T> type) throws IllegalArgumentException
     {
+        return GetEventImpl(type.getName());
+    }
+
+    private static <T extends RegisterableEventBase> T GetEventImpl(String uniqueName) throws IllegalArgumentException
+    {
         var eventRef = new AtomicReference<RegisterableEventBase>();
 
         EventAggregator.eventTypeNames.forEach((key, value) ->
         {
-            if (key.equals(type.getName()))
+            if (key.equals(uniqueName))
             {
                 eventRef.set(value);
             }
         });
 
         if (eventRef.get() == null)
-            throw new IllegalArgumentException("Event not registered:  " + type.getName());
+            throw new IllegalArgumentException("Event not registered:  " + uniqueName);
 
         return (T)eventRef.get();
     }
