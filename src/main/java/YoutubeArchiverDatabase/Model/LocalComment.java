@@ -6,7 +6,7 @@ import java.time.Instant;
 
 @Entity
 @Table(name = "localcomment", schema = "youtubearchiver")
-public class LocalComment extends YoutubeArchiverEntityBase
+public class LocalComment extends YoutubeArchiverTrackedEntity
 {
     public LocalComment()
     {
@@ -91,6 +91,7 @@ public class LocalComment extends YoutubeArchiverEntityBase
         this.comment = comment;
     }
 
+    @Override
     public Instant getDateCreated() {
         return dateCreated;
     }
@@ -99,6 +100,7 @@ public class LocalComment extends YoutubeArchiverEntityBase
         this.dateCreated = dateCreated;
     }
 
+    @Override
     public Instant getDateModified() {
         return dateModified;
     }
@@ -123,6 +125,7 @@ public class LocalComment extends YoutubeArchiverEntityBase
         this.malicious = malicious;
     }
 
+    @Override
     public Boolean getDeleted() {
         return deleted;
     }
@@ -145,4 +148,32 @@ public class LocalComment extends YoutubeArchiverEntityBase
         return this.getId().toString();
     }
 
+    public Boolean isLocal()
+    {
+        return true;
+    }
+
+    // Unused Override
+    public Boolean getDeletedOnline()
+    {
+        return false;
+    }
+
+    // Unused Override
+    public Boolean getApiCreated()
+    {
+        return false;
+    }
+
+    // Unused Override
+    public String getHashValue()
+    {
+        return "";
+    }
+
+    // Unused Override
+    public void setHashValue(String value)
+    {
+
+    }
 }

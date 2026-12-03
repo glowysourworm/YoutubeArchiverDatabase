@@ -6,7 +6,7 @@ import java.time.Instant;
 
 @Entity
 @Table(name = "usergroup", schema = "youtubearchiver")
-public class UserGroup extends YoutubeArchiverEntityBase
+public class UserGroup extends YoutubeArchiverTrackedEntity
 {
     @Id
     @Column(name = "id", nullable = false, length = 100)
@@ -79,5 +79,34 @@ public class UserGroup extends YoutubeArchiverEntityBase
     public String GetName()
     {
         return this.getName();
+    }
+
+    public Boolean isLocal()
+    {
+        return true;
+    }
+
+    // Unused Override
+    public Boolean getDeletedOnline()
+    {
+        return false;
+    }
+
+    // Unused Override
+    public Boolean getApiCreated()
+    {
+        return false;
+    }
+
+    // Unused Override
+    public String getHashValue()
+    {
+        return "";
+    }
+
+    // Unused Override
+    public void setHashValue(String value)
+    {
+
     }
 }

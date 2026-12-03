@@ -46,37 +46,12 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
 
         if (ExecuteDB(false,session ->{
 
-            var collection = (List<T>)session.createNativeQuery(String.format("SELECT * FROM %1s", type.getSimpleName()))
-                                             .getResultList();
+            var collection = session.createNativeQuery(String.format("SELECT * FROM %1s", type.getSimpleName()), type)
+                                    .getResultList();
 
             result.set(collection);
         }))
             return result.get();
-
-//        try
-//        {
-//            // Open / Retrieve Session Factory
-//            var factory = OpenDB();
-//
-//            if (factory == null)
-//            {
-//                ApplicationHelpers.Log(LogMessage.Error("Database connection error! Please check application configuration"));
-//                return new ArrayList<>();
-//            }
-//
-//            var session = factory.openSession();
-//            var collection = (List<T>)session.createNativeQuery(String.format("SELECT * FROM %1s", type.getSimpleName()))
-//                                             .getResultList();
-//
-//            session.flush();
-//            session.close();
-//
-//            return collection;
-//        }
-//        catch (Exception e)
-//        {
-//            ApplicationHelpers.Log(LogMessage.Error("Error getting entity collection: " + e.getMessage(),e ));
-//        }
 
         return new ArrayList<>();
     }

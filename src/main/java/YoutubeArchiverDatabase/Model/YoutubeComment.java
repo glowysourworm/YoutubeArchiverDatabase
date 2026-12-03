@@ -7,7 +7,7 @@ import java.time.Instant;
 
 @Entity
 @Table(name = "youtubecomment", schema = "youtubearchiver")
-public class YoutubeComment  extends YoutubeArchiverHashedEntity
+public class YoutubeComment  extends YoutubeArchiverTrackedEntity
 {
     public YoutubeComment()
     {
@@ -170,6 +170,11 @@ public class YoutubeComment  extends YoutubeArchiverHashedEntity
     public String GetName()
     {
         return this.getId();
+    }
+
+    public Boolean isLocal()
+    {
+        return false;
     }
 
 }
