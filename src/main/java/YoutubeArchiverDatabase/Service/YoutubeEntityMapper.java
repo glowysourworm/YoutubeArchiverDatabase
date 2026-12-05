@@ -1,10 +1,9 @@
 package YoutubeArchiverDatabase.Service;
 
 import YoutubeArchiverDatabase.Logging.LogMessage;
-import YoutubeArchiverDatabase.Model.YoutubeChannel;
-import YoutubeArchiverDatabase.Model.YoutubeVideo;
-import YoutubeArchiverDatabase.Model.YoutubeVideoExtension;
+import YoutubeArchiverDatabase.Model.*;
 import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
+import YoutubeArchiverDatabase.Utility.UtilityModel.YoutubeDownloader.Comments;
 import YoutubeArchiverDatabase.Utility.UtilityModel.YoutubeDownloader.YoutubeDownloaderMetadata;
 
 import java.time.Instant;
@@ -149,5 +148,66 @@ public class YoutubeEntityMapper
         }
 
         return null;
+    }
+
+    /// Maps the comment data to the final YoutubeComment entity
+    /// @param comment Input comment from yt-dlp
+    /// @param parent YoutubeComment that was the parent (NULLABLE)
+    /// @param channel YoutubeChannel related to the comment (NOT NULLABLE)
+    /// @param video YoutubeVideo related to the comment (NOT NULLABLE)
+    /// @param user YoutubeUser related to the comment (NOT NULLABLE)
+    /// @param modified Was this a modified comment? (NULLABLE)
+    /// @return YoutubeComment entity valid for insertion into the database
+    public static YoutubeComment Map(Comments comment,
+                                      YoutubeComment parent,
+                                      YoutubeChannel channel,
+                                      YoutubeVideo video,
+                                      YoutubeUser user,
+                                      boolean modified)
+    {
+        var result = new YoutubeComment();
+
+        result.setId(comment.id);
+        result.setParent(parent);
+        result.setChannel(channel);
+        result.setVideo(video);
+        result.setUser(user);
+
+        result.setDateCreated(Instant.ofEpochSecond(comment.timestamp));
+        result.setDateModified(modified ? Instant.now() : null);
+        result.setDateDeletedOnline(null);
+
+        result.setApiCreated(false);
+        result.setDeleted(false);
+        result.setDeletedOnline(false);
+
+        result.setText(comment.text);
+
+        // Must set this after the rest of the fields - using the hash calculator!
+        result.setHashValue(YoutubeEntityHashCalculator.CreateHashValue(result));
+
+        return result;
+    }
+
+    /// Creates a valid YoutubeUser from a yt-dlc comment
+    /// @param comment yt-dlc comment output
+    /// @return valid YoutubeUser for insertion into the local database
+    public static YoutubeUser MapToUser(Comments comment)
+    {
+        var result = new  YoutubeUser();
+
+        result.setApiCreated(false);
+        result.setDateCreated(Instant.now());
+        result.setDateModified(null);
+        result.setDeleted(false);
+        result.setDeletedOnline(false);
+        result.setId(comment.authorId);
+        result.setName(comment.author);
+        result.setUserIconURL(comment.authorThumbnail);
+        result.setVerified(comment.authorIsVerified);
+
+        result.setHashValue(YoutubeEntityHashCalculator.CreateHashValue(result));
+
+        return result;
     }
 }

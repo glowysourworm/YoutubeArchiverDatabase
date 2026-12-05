@@ -145,9 +145,9 @@ CREATE TABLE IF NOT EXISTS `youtubecommenthistorical` (
 DROP TABLE IF EXISTS `youtubeuser`;
 CREATE TABLE IF NOT EXISTS `youtubeuser` (
   `id` varchar(100) NOT NULL,
-  `ownedChannelId` varchar(100) DEFAULT NULL COMMENT 'User''s channel (owned)',
   `name` varchar(100) NOT NULL,
   `userIconURL` varchar(3000) DEFAULT NULL,
+  `verified` bit(1) NOT NULL,
   `apiCreated` bit(1) NOT NULL,
   `deleted` bit(1) NOT NULL,
   `deletedOnline` bit(1) NOT NULL,
@@ -155,9 +155,7 @@ CREATE TABLE IF NOT EXISTS `youtubeuser` (
   `dateModified` datetime DEFAULT NULL COMMENT 'Null indicates first instance',
   `dateDeletedOnline` datetime DEFAULT NULL,
   `hashValue` varchar(1000) NOT NULL DEFAULT '' COMMENT 'etag or computed application value',
-  PRIMARY KEY (`id`),
-  KEY `User_Channel_FK` (`ownedChannelId`),
-  CONSTRAINT `User_Channel_FK` FOREIGN KEY (`ownedChannelId`) REFERENCES `youtubechannel` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
+  PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci COMMENT='This is a local collection of user data based on return values from the youtube google api.';
 
 -- Data exporting was unselected.

@@ -12,6 +12,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Properties;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 
@@ -44,8 +45,8 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
     {
         var result = new AtomicReference<List<T>>();
 
-        if (ExecuteDB(false,session ->{
-
+        if (ExecuteDB(false,session ->
+        {
             var collection = session.createNativeQuery(String.format("SELECT * FROM %1s", type.getSimpleName()), type)
                                     .getResultList();
 
@@ -69,6 +70,74 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
             return result.get();
 
         return null;
+    }
+
+    public <T extends YoutubeArchiverEntityBase> int GetEntityCount(Class<T> type)
+    {
+        var result = new AtomicInteger(0);
+
+        if (ExecuteDB(false,session ->
+        {
+            var count = session.createNativeQuery(String.format("SELECT COUNT(*) FROM %1s;", type.getSimpleName()))
+                               .getSingleResult();
+
+            result.set(((Number)count).intValue());
+        }))
+            return result.get();
+
+        return 0;
+    }
+
+    /// Returns list of videos for the provided channel
+    /// @param channelId Id of the channel (in the local database)
+    /// @return List of videos currently retrieved for the channel
+    public List<YoutubeVideo> GetVideosForChannel(String channelId)
+    {
+        if (channelId == null ||  channelId.isBlank())
+            throw new IllegalArgumentException("Invalid channel id");
+
+        var result = new AtomicReference<List<YoutubeVideo>>();
+
+        if (ExecuteDB(false,session ->
+        {
+            var query = String.format("SELECT * FROM %1s WHERE channelId='%2s';",
+                                       YoutubeVideo.class.getSimpleName(),
+                                       channelId);
+
+            var collection = session.createNativeQuery(query, YoutubeVideo.class)
+                                    .getResultList();
+
+            result.set(collection);
+        }))
+            return result.get();
+
+        return new ArrayList<>();
+    }
+
+    /// Returns list of comments for the provided video
+    /// @param videoId Id of the channel (in the local database)
+    /// @return List of comments currently retrieved for the video
+    public List<YoutubeComment> GetCommentsForVideo(String videoId)
+    {
+        if (videoId == null ||  videoId.isBlank())
+            throw new IllegalArgumentException("Invalid video Id");
+
+        var result = new AtomicReference<List<YoutubeComment>>();
+
+        if (ExecuteDB(false,session ->
+        {
+            var query = String.format("SELECT * FROM %1s WHERE videoId='%2s';",
+                                       YoutubeComment.class.getSimpleName(),
+                                       videoId);
+
+            var collection = session.createNativeQuery(query, YoutubeComment.class)
+                                    .getResultList();
+
+            result.set(collection);
+        }))
+            return result.get();
+
+        return new ArrayList<>();
     }
 
     /// Sets comment data to the database:  1) Existing comments will be checked for any
@@ -218,8 +287,6 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
                 return false;
             }
 
-            ApplicationHelpers.Log(LogMessage.Info("Opening database session..."));
-
             var session = factory.openSession();
 
             if (!session.isOpen())
@@ -230,7 +297,7 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
 
             if (withTransaction)
             {
-                ApplicationHelpers.Log(LogMessage.Info("Database transaction started:  " + session.toString()));
+                //ApplicationHelpers.Log(LogMessage.Info("Database transaction started:  " + session.toString()));
                 session.beginTransaction();
             }
 
@@ -240,7 +307,7 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
             if (withTransaction)
             {
                 session.getTransaction().commit();
-                ApplicationHelpers.Log(LogMessage.Info("Database transaction completed:  " + session.toString()));
+                //ApplicationHelpers.Log(LogMessage.Info("Database transaction completed:  " + session.toString()));
             }
 
             return true;
@@ -265,8 +332,6 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
 
         try
         {
-            ApplicationHelpers.Log(LogMessage.Info("Configuring database connection..."));
-
             // Format:  Host, Port, Database
             var jdbcUrlFormat = "jdbc:mariadb://%1s:%2d/%3s";
 
@@ -297,8 +362,6 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
             configuration.addAnnotatedClass(YoutubeVideoExtension.class);
 
             this.sessionFactory = configuration.buildSessionFactory();
-
-            ApplicationHelpers.Log(LogMessage.Info("Database configuration complete!"));
         }
         catch (Exception e)
         {

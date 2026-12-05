@@ -91,7 +91,7 @@ public final class YoutubeEntityHashCalculator
         }
         else
         {
-            return String.valueOf(Objects.hash(user.getName()));
+            return String.valueOf(Objects.hash(user.getName(), user.getUserIconURL(), user.getVerified()));
         }
     }
 

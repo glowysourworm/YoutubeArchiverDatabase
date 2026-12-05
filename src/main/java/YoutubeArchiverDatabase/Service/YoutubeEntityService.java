@@ -5,33 +5,39 @@ import YoutubeArchiverDatabase.IYoutubeArchiverInitializer;
 import YoutubeArchiverDatabase.Logging.LogMessage;
 import YoutubeArchiverDatabase.Model.*;
 import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
+import YoutubeArchiverDatabase.Utility.UtilityModel.YoutubeDownloader.YoutubeDownloaderMetadata;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.stream.Collectors;
 
 public class YoutubeEntityService implements IYoutubeArchiverInitializer
 {
+    /// Expected ID for yt-dlc root comment element (instead of "null")
+    private final String YOUTUBE_DOWNLOADER_ROOT_ID = "root";
+
     private Configuration configuration;
 
-    private List<LocalComment> localComments;
-    private List<UserGroup> userGroups;
-    private List<YoutubeChannel> youtubeChannels;
-    private List<YoutubeComment> youtubeComments;
-    private List<YoutubeCommentHistorical>  youtubeCommentHistoricals;
-    private List<YoutubeUser> youtubeUsers;
-    private List<YoutubeVideo> youtubeVideos;
-    private List<YoutubeVideoExtension>  youtubeVideoExtensions;
+    private HashMap<String, LocalComment> localComments;
+    private HashMap<String, UserGroup> userGroups;
+    private HashMap<String, YoutubeChannel> youtubeChannels;
+    private HashMap<String, YoutubeComment> youtubeComments;
+    private HashMap<String, YoutubeCommentHistorical>  youtubeCommentHistoricals;
+    private HashMap<String, YoutubeUser> youtubeUsers;
+    private HashMap<String, YoutubeVideo> youtubeVideos;
+    private HashMap<String, YoutubeVideoExtension>  youtubeVideoExtensions;
 
     public YoutubeEntityService()
     {
-        this.localComments = new ArrayList<>();
-        this.userGroups = new ArrayList<>();
-        this.youtubeChannels = new ArrayList<>();
-        this.youtubeComments = new ArrayList<>();
-        this.youtubeCommentHistoricals = new ArrayList<>();
-        this.youtubeUsers = new ArrayList<>();
-        this.youtubeVideos = new ArrayList<>();
-        this.youtubeVideoExtensions = new ArrayList<>();
+        this.localComments = new HashMap<>();
+        this.userGroups = new HashMap<>();
+        this.youtubeChannels = new HashMap<>();
+        this.youtubeComments = new HashMap<>();
+        this.youtubeCommentHistoricals = new HashMap<>();
+        this.youtubeUsers = new HashMap<>();
+        this.youtubeVideos = new HashMap<>();
+        this.youtubeVideoExtensions = new HashMap<>();
     }
 
     public <T extends YoutubeArchiverEntityBase> List<T> GetEntities(Class<T> entityType)
@@ -46,45 +52,178 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
             if (entityType == LocalComment.class)
             {
                 this.localComments.clear();
-                this.localComments.addAll(entities.stream().map(LocalComment.class::cast).toList());
+                this.localComments.putAll(entities
+                                  .stream()
+                                  .map(LocalComment.class::cast)
+                                  .collect(Collectors.toMap(item -> ((LocalComment)item).getId(),
+                                                            item -> item)));
             }
             else if (entityType == UserGroup.class)
             {
                 this.userGroups.clear();
-                this.userGroups.addAll(entities.stream().map(UserGroup.class::cast).toList());
+                this.userGroups.putAll(entities
+                               .stream()
+                               .map(UserGroup.class::cast)
+                               .collect(Collectors.toMap(item -> ((UserGroup)item).getId(),
+                                                         item -> item)));
             }
             else if (entityType == YoutubeChannel.class)
             {
                 this.youtubeChannels.clear();
-                this.youtubeChannels.addAll(entities.stream().map(YoutubeChannel.class::cast).toList());
+                this.youtubeChannels.putAll(entities
+                               .stream()
+                               .map(YoutubeChannel.class::cast)
+                               .collect(Collectors.toMap(item -> ((YoutubeChannel)item).getId(),
+                                                         item -> item)));
             }
             else if (entityType == YoutubeComment.class)
             {
                 this.youtubeComments.clear();
-                this.youtubeComments.addAll(entities.stream().map(YoutubeComment.class::cast).toList());
+                this.youtubeComments.putAll(entities
+                               .stream()
+                               .map(YoutubeComment.class::cast)
+                               .collect(Collectors.toMap(item -> ((YoutubeComment)item).getId(),
+                                                         item -> item)));
             }
             else if (entityType == YoutubeCommentHistorical.class)
             {
                 this.youtubeCommentHistoricals.clear();
-                this.youtubeCommentHistoricals.addAll(entities.stream().map(YoutubeCommentHistorical.class::cast).toList());
+                this.youtubeCommentHistoricals.putAll(entities
+                               .stream()
+                               .map(YoutubeCommentHistorical.class::cast)
+                               .collect(Collectors.toMap(item -> ((YoutubeCommentHistorical)item).getId(),
+                                                         item -> item)));
             }
             else if (entityType == YoutubeUser.class)
             {
                 this.youtubeUsers.clear();
-                this.youtubeUsers.addAll(entities.stream().map(YoutubeUser.class::cast).toList());
+                this.youtubeUsers.putAll(entities
+                               .stream()
+                               .map(YoutubeUser.class::cast)
+                               .collect(Collectors.toMap(item -> ((YoutubeUser)item).getId(),
+                                                         item -> item)));
             }
             else if (entityType == YoutubeVideo.class)
             {
                 this.youtubeVideos.clear();
-                this.youtubeVideos.addAll(entities.stream().map(YoutubeVideo.class::cast).toList());
+                this.youtubeVideos.putAll(entities
+                               .stream()
+                               .map(YoutubeVideo.class::cast)
+                               .collect(Collectors.toMap(item -> ((YoutubeVideo)item).getId(),
+                                                         item -> item)));
             }
             else if (entityType == YoutubeVideoExtension.class)
             {
                 this.youtubeVideoExtensions.clear();
-                this.youtubeVideoExtensions.addAll(entities.stream().map(YoutubeVideoExtension.class::cast).toList());
+                this.youtubeVideoExtensions.putAll(entities
+                               .stream()
+                               .map(YoutubeVideoExtension.class::cast)
+                               .collect(Collectors.toMap(item -> ((YoutubeVideoExtension)item).getId(),
+                                                         item -> item)));
             }
 
             return entities;
+        }
+        catch (Exception e)
+        {
+            ApplicationHelpers.Log(LogMessage.Error("Error reading entity data from database:  " + e.getMessage(), e));
+            return new ArrayList<>();
+        }
+    }
+
+    public <T extends YoutubeArchiverEntityBase> T GetEntity(Class<T> entityType, String id)
+    {
+        // Check Cached Entities (before going to the database)
+        if (entityType == LocalComment.class && this.localComments.containsKey(id))
+            return  (T)this.localComments.get(id);
+
+        else if (entityType == UserGroup.class &&  this.userGroups.containsKey(id))
+            return  (T)this.userGroups.get(id);
+
+        else if (entityType == YoutubeChannel.class &&  this.youtubeChannels.containsKey(id))
+            return   (T)this.youtubeChannels.get(id);
+
+        else if (entityType == YoutubeComment.class && this.youtubeComments.containsKey(id))
+            return   (T)this.youtubeComments.get(id);
+
+        else if (entityType == YoutubeCommentHistorical.class &&  this.youtubeCommentHistoricals.containsKey(id))
+            return  (T)this.youtubeCommentHistoricals.get(id);
+
+        else if (entityType == YoutubeUser.class &&  this.youtubeUsers.containsKey(id))
+            return   (T)this.youtubeUsers.get(id);
+
+        else if (entityType == YoutubeVideo.class &&   this.youtubeVideos.containsKey(id))
+            return   (T)this.youtubeVideos.get(id);
+
+        else if (entityType == YoutubeVideoExtension.class && this.youtubeVideoExtensions.containsKey(id))
+            return  (T)this.youtubeVideoExtensions.get(id);
+
+        // Database
+        try(var connection = new YoutubeArchiverDatabaseConnection(this.configuration))
+        {
+            return connection.GetEntity(entityType, id);
+        }
+        catch (Exception e)
+        {
+            ApplicationHelpers.Log(LogMessage.Error("Error reading entity data from database:  " + e.getMessage(), e));
+            return null;
+        }
+    }
+
+    public <T extends YoutubeArchiverEntityBase> int GetEntityCount(Class<T> entityType)
+    {
+        // Database
+        try(var connection = new YoutubeArchiverDatabaseConnection(this.configuration))
+        {
+            return connection.GetEntityCount(entityType);
+        }
+        catch (Exception e)
+        {
+            ApplicationHelpers.Log(LogMessage.Error("Error reading entity data from database:  " + e.getMessage(), e));
+            return 0;
+        }
+    }
+
+    public List<YoutubeVideo> GetChannelVideos(String channelId)
+    {
+        // Cached Entities
+        if (this.youtubeChannels.containsKey(channelId))
+        {
+            return this.youtubeVideos
+                             .values()
+                             .stream()
+                             .filter(video -> video.getChannel().getId().equals(channelId))
+                             .collect(Collectors.toList());
+        }
+
+        // Database (we'll figure out what to do to re-cache later) (TODO: Database Triggers / Re-Cache)
+        try(var connection = new YoutubeArchiverDatabaseConnection(this.configuration))
+        {
+            return connection.GetVideosForChannel(channelId);
+        }
+        catch (Exception e)
+        {
+            ApplicationHelpers.Log(LogMessage.Error("Error reading entity data from database:  " + e.getMessage(), e));
+            return new ArrayList<>();
+        }
+    }
+
+    public List<YoutubeComment> GetVideoComments(String videoId)
+    {
+        // Cached Entities
+        if (this.youtubeVideos.containsKey(videoId))
+        {
+            return this.youtubeComments
+                        .values()
+                        .stream()
+                        .filter(comment -> comment.getVideo().getId().equals(videoId))
+                        .collect(Collectors.toList());
+        }
+
+        // Database (we'll figure out what to do to re-cache later) (TODO: Database Triggers / Re-Cache)
+        try(var connection = new YoutubeArchiverDatabaseConnection(this.configuration))
+        {
+            return connection.GetCommentsForVideo(videoId);
         }
         catch (Exception e)
         {
@@ -107,5 +246,118 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
     public boolean IsInitialized()
     {
         return this.configuration != null;
+    }
+
+    /// Applys yt-dlp metadata result to the proper database entities
+    /// @param metadata Result entity from yt-dlp service
+    /// @return True / False for success or failure
+    public boolean ApplyMetadataResult(YoutubeDownloaderMetadata metadata)
+    {
+        try(var connection = new YoutubeArchiverDatabaseConnection(this.configuration))
+        {
+            var youtubeChannel = connection.GetEntity(YoutubeChannel.class, metadata.channelId);
+            var youtubeVideo = connection.GetEntity(YoutubeVideo.class, metadata.id);
+            var youtubeVideoExt = connection.GetEntity(YoutubeVideoExtension.class, metadata.id);
+
+            // YoutubeChannel: Add (only)
+            if (youtubeChannel == null)
+            {
+                youtubeChannel = YoutubeEntityMapper.Map(metadata);
+                connection.AddUpdateHashedEntity(youtubeChannel);
+            }
+
+            // YoutubeVideo (hashed) <- YoutubeVideoExtension (non-hashed)
+
+            // YoutubeVideo: Add / Update
+            if (youtubeVideo == null)
+            {
+                youtubeVideo = YoutubeEntityMapper.Map(youtubeChannel, metadata);
+
+                connection.AddUpdateHashedEntity(youtubeVideo);
+            }
+
+            // YoutubeVideoExtension: Add / Update
+            if (youtubeVideoExt == null)
+            {
+                // NOTE:  Have to requery "transient" instance of the YoutubeVideo
+                youtubeVideo = connection.GetEntity(YoutubeVideo.class, metadata.id);
+                youtubeVideoExt = YoutubeEntityMapper.Map(youtubeVideo, metadata, "", false, false);
+
+                // Already logged
+                if (youtubeVideoExt == null)
+                    return false;
+
+                connection.AddUpdate(youtubeVideoExt);
+            }
+
+            // YoutubeComment(s)
+            for (var comment : metadata.comments)
+            {
+                // Procedure: Query all entities into the context before
+                //            committing new comment to the database. This
+                //            includes parent comment. The parent linked
+                //            comments will be re-queried in a second loop.
+                //
+                // 1) User:  Add / Update
+                // 2) Video: (already ready)
+                // 3) Channel: (already ready)
+                // 4) Comment (parent):  Query
+                //
+                youtubeChannel = connection.GetEntity(YoutubeChannel.class, metadata.channelId);
+                youtubeVideo = connection.GetEntity(YoutubeVideo.class, metadata.id);
+
+                var youtubeUser = connection.GetEntity(YoutubeUser.class, comment.authorId);
+                var youtubeComment = connection.GetEntity(YoutubeComment.class, comment.id);
+
+                // Add / Update
+                if (youtubeUser == null)
+                    youtubeUser = YoutubeEntityMapper.MapToUser(comment);
+
+                // -> Add / Update:  YoutubeUser
+                connection.AddUpdateHashedEntity(youtubeUser);
+
+                // NOTE:  Setting parent intentionally to null - set in the second loop.
+                if (youtubeComment == null)
+                {
+                    // NOTE:  Have to requery "transient" instance of the YoutubeVideo
+                    youtubeUser = connection.GetEntity(YoutubeUser.class, comment.authorId);
+                    youtubeComment = YoutubeEntityMapper.Map(comment, null, youtubeChannel, youtubeVideo, youtubeUser, true);
+                }
+
+                // -> Add / Update:  YoutubeComment
+                connection.AddUpdateComment(youtubeComment);
+            }
+
+            // YoutubeComment:  Parent Comments
+            for (var comment : metadata.comments)
+            {
+                var youtubeComment = connection.GetEntity(YoutubeComment.class, comment.id);
+
+                if (youtubeComment.getParent() == null &&
+                    comment.parent != null &&
+                   !comment.parent.isBlank() &&
+                   !comment.parent.equals(YOUTUBE_DOWNLOADER_ROOT_ID))
+                {
+                    var youtubeCommentParent = connection.GetEntity(YoutubeComment.class, comment.parent);
+
+                    if (youtubeCommentParent == null)
+                        ApplicationHelpers.Log(LogMessage.Error("Error inserting comments into database - missing parent comment: " + comment.parent));
+
+                    // Update
+                    else
+                    {
+                        youtubeComment.setParent(youtubeCommentParent);
+                        connection.AddUpdateComment(youtubeComment);
+                    }
+                }
+            }
+
+            return true;
+        }
+        catch ( Exception e)
+        {
+            ApplicationHelpers.Log(LogMessage.Error("Error updating Youtube Archiver Database:  " + e.getMessage(), e));
+            return false;
+        }
     }
 }

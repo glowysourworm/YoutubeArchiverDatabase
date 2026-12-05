@@ -1,9 +1,6 @@
 package YoutubeArchiverDatabase.Model;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import org.hibernate.annotations.ColumnDefault;
 
 import java.time.Instant;
@@ -39,11 +36,14 @@ public class YoutubeUser extends YoutubeArchiverTrackedEntity
     @Column(name = "dateCreated", nullable = false)
     private Instant dateCreated;
 
-    @Column(name = "dateModified", nullable = false)
+    @Column(name = "dateModified", nullable = true)
     private Instant dateModified;
 
-    @Column(name = "dateDeletedOnline")
+    @Column(name = "dateDeletedOnline", nullable = true)
     private Instant dateDeletedOnline;
+
+    @Column(name = "verified")
+    private Boolean verified;
 
     @ColumnDefault("''")
     @Column(name = "hashValue", nullable = false, length = 1000)
@@ -122,6 +122,13 @@ public class YoutubeUser extends YoutubeArchiverTrackedEntity
         this.dateDeletedOnline = dateDeletedOnline;
     }
 
+    public Boolean getVerified(){
+        return this.verified;
+    }
+    public void setVerified(Boolean verified){
+        this.verified = verified;
+    }
+
     @Override
     public String getHashValue() {
         return hashValue;
@@ -131,7 +138,6 @@ public class YoutubeUser extends YoutubeArchiverTrackedEntity
     public void setHashValue(String hashValue) {
         this.hashValue = hashValue;
     }
-
 
     @Override
     public String GetName()
