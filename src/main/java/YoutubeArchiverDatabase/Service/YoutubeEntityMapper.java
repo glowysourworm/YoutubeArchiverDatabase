@@ -3,8 +3,8 @@ package YoutubeArchiverDatabase.Service;
 import YoutubeArchiverDatabase.Logging.LogMessage;
 import YoutubeArchiverDatabase.Model.*;
 import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
-import YoutubeArchiverDatabase.Utility.UtilityModel.YoutubeDownloader.Comments;
-import YoutubeArchiverDatabase.Utility.UtilityModel.YoutubeDownloader.YoutubeDownloaderMetadata;
+import YoutubeArchiverDatabase.Utility.UtilityModel.YoutubeDownloader.VideoMetadata.Comments;
+import YoutubeArchiverDatabase.Utility.UtilityModel.YoutubeDownloader.VideoMetadata.YoutubeVideoMetadata;
 
 import java.time.Instant;
 import java.time.LocalTime;
@@ -48,7 +48,7 @@ public class YoutubeEntityMapper
     /// Creates channel based on minimum requirements for putting it into the database
     /// @param metadata Metadata of the channel returned from a video download via yt-dlp
     /// @return A local entity for storage
-    public static YoutubeChannel Map(YoutubeDownloaderMetadata metadata) throws IllegalArgumentException
+    public static YoutubeChannel Map(YoutubeVideoMetadata metadata) throws IllegalArgumentException
     {
         var result = new YoutubeChannel();
 
@@ -78,7 +78,7 @@ public class YoutubeEntityMapper
     /// @param channel Valid YoutubeChannel entity (for storage)
     /// @param metadata Metadata entity containing the contents of the result file
     /// @return A local entity for storage
-    public static YoutubeVideo Map(YoutubeChannel channel, YoutubeDownloaderMetadata metadata)
+    public static YoutubeVideo Map(YoutubeChannel channel, YoutubeVideoMetadata metadata)
     {
         if (metadata.id == null || metadata.id.isEmpty())
             throw new IllegalArgumentException("channelId cannot be null or empty");
@@ -114,7 +114,7 @@ public class YoutubeEntityMapper
     /// @param downloadAudioOnly Set to true if the download was audio only
     /// @return YoutubeVideoExtension ready for insertion into the database
     public static YoutubeVideoExtension Map(YoutubeVideo video,
-                                            YoutubeDownloaderMetadata metadata,
+                                            YoutubeVideoMetadata metadata,
                                             String fileName,
                                             boolean downloadIncluded,
                                             boolean downloadAudioOnly)
@@ -125,7 +125,7 @@ public class YoutubeEntityMapper
 
             result.setCommentCount(metadata.commentCount);
             result.setDescription(metadata.description);
-            result.setDuration(LocalTime.of(0, 0, metadata.duration));  // Duration was in seconds
+            result.setDuration(LocalTime.ofSecondOfDay(metadata.duration));  // Duration was in seconds
             result.setFileName(fileName);
             result.setFormatExtension(metadata.ext);
             result.setFullTitle(metadata.fulltitle);

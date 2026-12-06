@@ -11,7 +11,7 @@ import java.nio.file.Path;
 public class YoutubeVideoDescriptionRunner extends YoutubeDownloaderRunner<String, String>
 {
     private static final String EXECUTE_DESCRIPTION_TEMPLATE = "--js-runtimes node --cookies-from-browser firefox --remote-components ejs:github " +
-                                                                "--write-description --skip-download -o %(id)s.description {videoId}";
+                                                                "--write-description --skip-download -o %(id)s {videoId}";
 
     private String videoId;
 

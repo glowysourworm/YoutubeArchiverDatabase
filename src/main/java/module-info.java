@@ -25,8 +25,10 @@ module YoutubeArchiverDatabase {
     exports YoutubeArchiverDatabase.Service;
     exports YoutubeArchiverDatabase.Utility;
     exports YoutubeArchiverDatabase.Utility.UtilityModel;
+    exports YoutubeArchiverDatabase.Utility.UtilityModel.YoutubeDownloader;
+    exports YoutubeArchiverDatabase.Utility.UtilityModel.YoutubeDownloader.LiveChat;
+    exports YoutubeArchiverDatabase.Utility.UtilityModel.YoutubeDownloader.VideoMetadata;
     exports YoutubeArchiverDatabase;
     exports YoutubeArchiverDatabase.Event;
     exports YoutubeArchiverDatabase.Logging;
-    exports YoutubeArchiverDatabase.Utility.UtilityModel.YoutubeDownloader;
 }

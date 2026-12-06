@@ -2,15 +2,16 @@ package YoutubeArchiverDatabase.Utility;
 
 import YoutubeArchiverDatabase.Configuration;
 import YoutubeArchiverDatabase.Logging.LogMessage;
-import YoutubeArchiverDatabase.Utility.UtilityModel.YoutubeDownloader.YoutubeDownloaderMetadata;
+import YoutubeArchiverDatabase.Utility.UtilityModel.YoutubeDownloader.VideoMetadata.YoutubeVideoMetadata;
 import YoutubeArchiverDatabase.Utility.UtilityModel.YoutubeDownloader.YoutubeDownloaderRunType;
+import tools.jackson.core.type.TypeReference;
 
 import java.nio.file.Path;
 
-public class YoutubeVideoMetadataRunner extends YoutubeDownloaderRunner<YoutubeDownloaderMetadata, String>
+public class YoutubeVideoMetadataRunner extends YoutubeDownloaderRunner<YoutubeVideoMetadata, String>
 {
     private static final String EXECUTE_METADATA_TEMPLATE = "--js-runtimes node --cookies-from-browser firefox --remote-components ejs:github " +
-                                                            "--write-info-json --write-comments --write-description --skip-download -o %(id)s.json {videoId}";
+                                                            "--write-info-json --write-comments --write-description --skip-download -o %(id)s {videoId}";
 
     private String videoId;
 
@@ -49,11 +50,11 @@ public class YoutubeVideoMetadataRunner extends YoutubeDownloaderRunner<YoutubeD
     /// @param exitCode                Exit code of the application
     /// @return The result of the shell operation
     @Override
-    protected YoutubeDownloaderMetadata ProvideResult(Path executableTempDirectory, int exitCode)
+    protected YoutubeVideoMetadata ProvideResult(Path executableTempDirectory, int exitCode)
     {
         try
         {
-            return super.ParseVideoMetadata(executableTempDirectory);
+            return super.ParseDownloaderData(new TypeReference<YoutubeVideoMetadata>(){}, executableTempDirectory, this.videoId + ".info.json");
         }
         catch (Exception e)
         {

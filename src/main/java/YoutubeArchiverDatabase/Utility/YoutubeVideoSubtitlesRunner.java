@@ -2,7 +2,7 @@ package YoutubeArchiverDatabase.Utility;
 
 import YoutubeArchiverDatabase.Configuration;
 import YoutubeArchiverDatabase.Logging.LogMessage;
-import YoutubeArchiverDatabase.Utility.UtilityModel.YoutubeDownloader.Subtitles;
+import YoutubeArchiverDatabase.Utility.UtilityModel.YoutubeDownloader.VideoMetadata.Subtitles;
 import YoutubeArchiverDatabase.Utility.UtilityModel.YoutubeDownloader.YoutubeDownloaderRunType;
 
 import java.io.BufferedReader;

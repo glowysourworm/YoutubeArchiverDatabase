@@ -1,0 +1,126 @@
+package YoutubeArchiverDatabase.Utility;
+
+import YoutubeArchiverDatabase.Configuration;
+import YoutubeArchiverDatabase.Logging.LogMessage;
+import YoutubeArchiverDatabase.Utility.UtilityModel.YoutubeDownloader.LiveChat.YoutubeLiveChat;
+import YoutubeArchiverDatabase.Utility.UtilityModel.YoutubeDownloader.LiveChat.YoutubeLiveChatMessage;
+import YoutubeArchiverDatabase.Utility.UtilityModel.YoutubeDownloader.LiveChat.YoutubeLiveChatRawMessage;
+import YoutubeArchiverDatabase.Utility.UtilityModel.YoutubeDownloader.YoutubeDownloaderRunType;
+import tools.jackson.core.type.TypeReference;
+
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+
+public class YoutubeVideoLiveChatRunner extends YoutubeDownloaderRunner<YoutubeLiveChat, String>
+{
+    private static final String EXECUTE_LIVE_CHAT_TEMPLATE = "--js-runtimes node --cookies-from-browser firefox --remote-components ejs:github " +
+                                                             "--write-subs --sub-langs live_chat --skip-download -o %(id)s {videoId}";
+
+    private String videoId;
+
+    /// Initializes the YoutubeCommentRunner with a working temp directory and shell
+    /// for the current platform:  (see ApplicationHelpers for any platform-specific methods)
+    ///
+    /// @param configuration Application configuration
+    ///
+    public YoutubeVideoLiveChatRunner(Configuration configuration)
+    {
+        super(YoutubeDownloaderRunType.VideoLiveChat, configuration);
+    }
+
+    /// Initializes service
+    ///
+    /// @param initializationData Data specific to the initialization
+    @Override
+    public void Initialize(String initializationData)
+    {
+        this.videoId = initializationData;
+    }
+
+    /// Allows for re-initialization of the service with some new data
+    ///
+    /// @param initializationData Data specific to the initialization
+    @Override
+    public void ReInitialize(String initializationData)
+    {
+        this.videoId = initializationData;
+    }
+
+    /// Returns true if the service is initialized
+    ///
+    /// @return True if the service is initialized
+    @Override
+    public boolean IsInitialized()
+    {
+        return this.videoId != null;
+    }
+
+    /// Exposed function to allow derived classes to parse and return the result after
+    /// run has complete.
+    ///
+    /// @param executableTempDirectory Temp directory for the run data
+    /// @param exitCode                Exit code of the application
+    /// @return The result of the shell operation
+    @Override
+    protected YoutubeLiveChat ProvideResult(Path executableTempDirectory, int exitCode)
+    {
+        try
+        {
+            var liveChatData = super.ParseDownloaderData(new TypeReference<List<YoutubeLiveChatRawMessage>>(){}, executableTempDirectory, this.videoId + ".live_chat.json");
+
+            if (liveChatData == null)
+                ApplicationHelpers.Log(LogMessage.Error("Error downloading live chat using yt-dlp"));
+
+            var result = new ArrayList<YoutubeLiveChatMessage>();
+
+            for (var chat :  liveChatData)
+            {
+                for (var action : chat.getReplayChatItemAction().getActions())
+                {
+                    var liveMessage = new YoutubeLiveChatMessage();
+                    var body = action.getAddChatItemAction().getItem().getLiveChatTextMessageRenderer();
+                    liveMessage.id = body.getId();
+                    liveMessage.authorSimpleName = body.getAuthorName().getSimpleText();
+                    liveMessage.authorChannelId = body.getAuthorExternalChannelId();
+                    liveMessage.authorImageUrl = body.getAuthorPhoto().getThumbnails().getFirst().getUrl();
+                    liveMessage.messageTimestamp = Instant.ofEpochMilli((int)(Integer.parseInt(body.getTimestampUsec()) / 1000.0));
+                    liveMessage.videoTimestamp = Instant.ofEpochMilli(Integer.parseInt(chat.getReplayChatItemAction().getVideoOffsetTimeMsec()));
+                    liveMessage.messageText = "";
+
+                    // Emoji id's will be in the raw text. The glyphs will come from
+                    // an external package.
+                    for (var run : body.getMessage().getRuns())
+                    {
+                        liveMessage.messageText += run.getText();
+                    };
+
+                    liveMessage.messageText = liveMessage.messageText.trim();
+
+                    result.add(liveMessage);
+                }
+            }
+
+            return new YoutubeLiveChat(result);
+        }
+        catch (Exception e)
+        {
+            ApplicationHelpers.Log(LogMessage.Error("Error parsing live chat", e));
+            return null;
+        }
+    }
+
+    /// Required function to retrieve the command line for the shell command from a
+    /// derived class. This should exclude the executable name.
+    ///
+    /// @param executableTempDirectory Temp directory for the run data
+    /// @return Complete command line (excluding the executable name)
+    @Override
+    protected String GetCommandLineArguments(Path executableTempDirectory)
+    {
+        // Command Template:  Replace {videoId}
+        //
+        return EXECUTE_LIVE_CHAT_TEMPLATE.replace("{videoId}", videoId);
+    }
+}

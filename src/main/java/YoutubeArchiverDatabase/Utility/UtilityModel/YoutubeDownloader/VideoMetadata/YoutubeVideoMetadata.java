@@ -1,10 +1,10 @@
-package YoutubeArchiverDatabase.Utility.UtilityModel.YoutubeDownloader;
+package YoutubeArchiverDatabase.Utility.UtilityModel.YoutubeDownloader.VideoMetadata;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.util.List;
 
-public class YoutubeDownloaderMetadata
+public class YoutubeVideoMetadata
 {
     public String id;
     public String title;

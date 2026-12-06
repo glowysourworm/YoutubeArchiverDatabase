@@ -15,6 +15,15 @@ public class EventAggregator
         EventAggregator.eventTypeNames.put(event.getClass().getName(), event);
     }
 
+    /// Returns true if event type was registered with the event aggregator
+    /// @param type Type of event
+    /// @return True if event is registered
+    /// @param <T> Type of event
+    public static <T extends RegisterableEventBase> boolean HasEvent(Class<T> type)
+    {
+        return EventAggregator.eventTypeNames.containsKey(type.getName());
+    }
+
     /// Gets registered event object
     /// @param type Type of event object
     /// @return The event object

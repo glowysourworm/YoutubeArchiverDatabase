@@ -169,7 +169,16 @@ public class YoutubeComment  extends YoutubeArchiverTrackedEntity
     @Override
     public String GetName()
     {
-        return this.getId();
+        if (this.getText() == null)
+            return "";
+
+        var text = this.getText();
+
+        if (text.length() > 100)
+            return text.substring(0, 100) + "...";
+
+        else
+            return text;
     }
 
     public Boolean isLocal()

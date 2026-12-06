@@ -1,4 +1,4 @@
-package YoutubeArchiverDatabase.Utility.UtilityModel.YoutubeDownloader;
+package YoutubeArchiverDatabase.Utility.UtilityModel.YoutubeDownloader.VideoMetadata;
 
 public class Thumbnails
 {

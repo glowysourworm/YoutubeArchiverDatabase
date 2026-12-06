@@ -2,8 +2,8 @@ package YoutubeArchiverDatabase.Utility;
 
 import YoutubeArchiverDatabase.Configuration;
 import YoutubeArchiverDatabase.Logging.LogMessage;
-import YoutubeArchiverDatabase.Utility.UtilityModel.YoutubeDownloader.YoutubeDownloaderMetadata;
 import YoutubeArchiverDatabase.Utility.UtilityModel.YoutubeDownloader.YoutubeDownloaderRunType;
+import tools.jackson.core.type.TypeReference;
 
 import java.io.FileReader;
 import java.nio.file.Files;
@@ -335,29 +335,19 @@ public abstract class YoutubeDownloaderRunner<T, TInit> extends ShellRunner impl
         return Files.move(productFile.get(), destinationFile, StandardCopyOption.REPLACE_EXISTING);
     }
 
-    /// Parses video metadata file from the executable temp directory and returns the result. This may be used in
-    /// any derived class; but the command line must be present for yt-dlp:  --write-info-json
+    /// Parses any JSON data file, produced by yt-dlp, from the executable temp directory and returns the result.
+    /// This may be used in any derived class; but the command line must be present for yt-dlp:  --write-info-json, or --write-subs, etc...
     /// @param executableTempDirectory Temp directory for the shell run
+    /// @param typeReference TypeReference of data to map from the JSON file
+    /// @param fileName Name of the JSON file in the output directory
     /// @return Metadata object for the youtube video
     /// @throws Exception Any error may occur related to file location, reading, and parsing.
-    protected YoutubeDownloaderMetadata ParseVideoMetadata(Path executableTempDirectory) throws Exception
+    protected <T> T ParseDownloaderData(TypeReference<T> typeReference, Path executableTempDirectory, String fileName) throws Exception
     {
-        Path jsonFile = null;
+        if (fileName == null || fileName.isBlank())
+            throw new IllegalArgumentException("Invalid file name");
 
-        var jsonFileOptional = Files.list(executableTempDirectory)
-                                    .filter(path -> path.toString().endsWith(".json"))
-                                    .findFirst();
-
-        jsonFile = jsonFileOptional.get();
-
-        // Failure: Missing file(s)
-        if (jsonFile.toString().isEmpty())
-        {
-            ApplicationHelpers.Log(LogMessage.Error("Missing video info json file (from yt-dlp output directory)"));
-            return null;
-        }
-
-        try(var fileBuffer = new FileReader(jsonFile.toString()))
+        try(var fileBuffer = new FileReader(Path.of(executableTempDirectory.toString(), fileName).toString()))
         {
             // Read Video Metadata
             var fileContents = fileBuffer.readAllAsString();
@@ -368,7 +358,7 @@ public abstract class YoutubeDownloaderRunner<T, TInit> extends ShellRunner impl
             var mapper = ApplicationHelpers.CreateMapper(true);
 
             // Deserialize Metadata:  as YoutubeVideoDownloaderMetadata
-            return mapper.readValue(fileContents, YoutubeDownloaderMetadata.class);
+            return mapper.readValue(fileContents, typeReference);
         }
         catch (Exception e)
         {

@@ -161,7 +161,7 @@ public class YoutubeChannel extends YoutubeArchiverTrackedEntity
     @Override
     public String GetName()
     {
-        return this.getId();
+        return this.getName();
     }
 
     public Boolean isLocal()

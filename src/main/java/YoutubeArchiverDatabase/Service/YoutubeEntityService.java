@@ -5,7 +5,7 @@ import YoutubeArchiverDatabase.IYoutubeArchiverInitializer;
 import YoutubeArchiverDatabase.Logging.LogMessage;
 import YoutubeArchiverDatabase.Model.*;
 import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
-import YoutubeArchiverDatabase.Utility.UtilityModel.YoutubeDownloader.YoutubeDownloaderMetadata;
+import YoutubeArchiverDatabase.Utility.UtilityModel.YoutubeDownloader.VideoMetadata.YoutubeVideoMetadata;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -184,17 +184,17 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
         }
     }
 
-    public List<YoutubeVideo> GetChannelVideos(String channelId)
+    public List<Video> GetChannelVideos(String channelId)
     {
         // Cached Entities
-        if (this.youtubeChannels.containsKey(channelId))
-        {
-            return this.youtubeVideos
-                             .values()
-                             .stream()
-                             .filter(video -> video.getChannel().getId().equals(channelId))
-                             .collect(Collectors.toList());
-        }
+//        if (this.youtubeChannels.containsKey(channelId))
+//        {
+//            return this.youtubeVideos
+//                             .values()
+//                             .stream()
+//                             .filter(video -> video.getChannel().getId().equals(channelId))
+//                             .collect(Collectors.toList());
+//        }
 
         // Database (we'll figure out what to do to re-cache later) (TODO: Database Triggers / Re-Cache)
         try(var connection = new YoutubeArchiverDatabaseConnection(this.configuration))
@@ -211,14 +211,14 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
     public List<YoutubeComment> GetVideoComments(String videoId)
     {
         // Cached Entities
-        if (this.youtubeVideos.containsKey(videoId))
-        {
-            return this.youtubeComments
-                        .values()
-                        .stream()
-                        .filter(comment -> comment.getVideo().getId().equals(videoId))
-                        .collect(Collectors.toList());
-        }
+//        if (this.youtubeVideos.containsKey(videoId))
+//        {
+//            return this.youtubeComments
+//                        .values()
+//                        .stream()
+//                        .filter(comment -> comment.getVideo().getId().equals(videoId))
+//                        .collect(Collectors.toList());
+//        }
 
         // Database (we'll figure out what to do to re-cache later) (TODO: Database Triggers / Re-Cache)
         try(var connection = new YoutubeArchiverDatabaseConnection(this.configuration))
@@ -251,7 +251,7 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
     /// Applys yt-dlp metadata result to the proper database entities
     /// @param metadata Result entity from yt-dlp service
     /// @return True / False for success or failure
-    public boolean ApplyMetadataResult(YoutubeDownloaderMetadata metadata)
+    public boolean ApplyMetadataResult(YoutubeVideoMetadata metadata)
     {
         try(var connection = new YoutubeArchiverDatabaseConnection(this.configuration))
         {
@@ -289,6 +289,10 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
 
                 connection.AddUpdate(youtubeVideoExt);
             }
+
+            // Comments:  TODO: Check this on the downloader side - create empty list
+            if (metadata.comments == null)
+                return true;
 
             // YoutubeComment(s)
             for (var comment : metadata.comments)

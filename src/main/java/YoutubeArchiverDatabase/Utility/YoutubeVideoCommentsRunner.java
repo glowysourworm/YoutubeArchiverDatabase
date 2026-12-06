@@ -2,8 +2,10 @@ package YoutubeArchiverDatabase.Utility;
 
 import YoutubeArchiverDatabase.Configuration;
 import YoutubeArchiverDatabase.Logging.LogMessage;
-import YoutubeArchiverDatabase.Utility.UtilityModel.YoutubeDownloader.Comments;
+import YoutubeArchiverDatabase.Utility.UtilityModel.YoutubeDownloader.VideoMetadata.Comments;
+import YoutubeArchiverDatabase.Utility.UtilityModel.YoutubeDownloader.VideoMetadata.YoutubeVideoMetadata;
 import YoutubeArchiverDatabase.Utility.UtilityModel.YoutubeDownloader.YoutubeDownloaderRunType;
+import tools.jackson.core.type.TypeReference;
 
 import java.nio.file.Path;
 import java.util.List;
@@ -11,7 +13,7 @@ import java.util.List;
 public class YoutubeVideoCommentsRunner extends YoutubeDownloaderRunner<List<Comments>, String>
 {
     private static final String EXECUTE_COMMENTS_TEMPLATE = "--js-runtimes node --cookies-from-browser firefox --remote-components ejs:github " +
-                                                            "--write-info-json --write-comments --skip-download -o %(id)s.json {videoId}";
+                                                            "--write-info-json --write-comments --skip-download -o %(id)s {videoId}";
 
     private String videoId;
 
@@ -54,8 +56,7 @@ public class YoutubeVideoCommentsRunner extends YoutubeDownloaderRunner<List<Com
     {
         try
         {
-            var metadata = super.ParseVideoMetadata(executableTempDirectory);
-
+            var metadata = super.ParseDownloaderData(new TypeReference<YoutubeVideoMetadata>(){}, executableTempDirectory, this.videoId + ".info.json");
 
             if (metadata != null)
                 return metadata.comments;

@@ -4,11 +4,12 @@ public enum YoutubeDownloaderRunType
 {
     VideoMetadata(0),
     VideoComments(1),
-    VideoDescription(2),
-    VideoSubtitleList(3),
-    VideoDownload(4),
-    VideoAudioDownload(5),
-    ChannelVideoList(6);
+    VideoLiveChat(2),
+    VideoDescription(3),
+    VideoSubtitleList(4),
+    VideoDownload(5),
+    VideoAudioDownload(6),
+    ChannelVideoList(7);
 
     private int value;
 
@@ -30,11 +31,12 @@ public enum YoutubeDownloaderRunType
         {
             case 0: return "Video Metadata";
             case 1: return "Video Comments";
-            case 2: return "Video Description";
-            case 3: return "Video Subtitle List";
-            case 4: return "Video Download";
-            case 5: return "Audio Download (only)";
-            case 6: return "Channel Video List";
+            case 2: return "Video Live Chat";
+            case 3: return "Video Description";
+            case 4: return "Video Subtitle List";
+            case 5: return "Video Download";
+            case 6: return "Audio Download (only)";
+            case 7: return "Channel Video List";
             default:
                 throw new UnsupportedOperationException("Unhandled YoutubeDownloaderRunType value");
         }

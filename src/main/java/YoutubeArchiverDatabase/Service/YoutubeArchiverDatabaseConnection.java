@@ -1,6 +1,9 @@
 package YoutubeArchiverDatabase.Service;
 
 import YoutubeArchiverDatabase.Configuration;
+import YoutubeArchiverDatabase.Event.DatabaseChangedEvent;
+import YoutubeArchiverDatabase.Event.DatabaseChangedEventData;
+import YoutubeArchiverDatabase.Event.EventAggregator;
 import YoutubeArchiverDatabase.Logging.LogMessage;
 import YoutubeArchiverDatabase.Model.*;
 import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
@@ -30,12 +33,11 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
     // We'll use a null-reference to indicate that it needs to be opened the
     // first time. Then, it may be used to create sessions.
     //
-    private SessionFactory sessionFactory;
+    private static SessionFactory sessionFactory;
 
     public YoutubeArchiverDatabaseConnection(Configuration config)
     {
         this.configuration = config;
-        this.sessionFactory = null;
     }
 
     /// Returns collection of entities for the specified type
@@ -91,20 +93,20 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
     /// Returns list of videos for the provided channel
     /// @param channelId Id of the channel (in the local database)
     /// @return List of videos currently retrieved for the channel
-    public List<YoutubeVideo> GetVideosForChannel(String channelId)
+    public List<Video> GetVideosForChannel(String channelId)
     {
         if (channelId == null ||  channelId.isBlank())
             throw new IllegalArgumentException("Invalid channel id");
 
-        var result = new AtomicReference<List<YoutubeVideo>>();
+        var result = new AtomicReference<List<Video>>();
 
         if (ExecuteDB(false,session ->
         {
             var query = String.format("SELECT * FROM %1s WHERE channelId='%2s';",
-                                       YoutubeVideo.class.getSimpleName(),
+                                       Video.class.getSimpleName(),
                                        channelId);
 
-            var collection = session.createNativeQuery(query, YoutubeVideo.class)
+            var collection = session.createNativeQuery(query, Video.class)
                                     .getResultList();
 
             result.set(collection);
@@ -157,6 +159,10 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
             {
                 ApplicationHelpers.Log(LogMessage.Info("Adding YoutubeComment entity to database:  %1s", commentData.getId()));
                 session.persist(commentData);
+
+                // Event Aggregator:  Update any listeners
+                if (EventAggregator.HasEvent(DatabaseChangedEvent.class))
+                    EventAggregator.GetEvent(DatabaseChangedEvent.class).Publish(new DatabaseChangedEventData(true, false));
             }
 
             // Update
@@ -194,6 +200,10 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
 
                     // Persist the entity (update)
                     session.persist(comment);
+
+                    // Event Aggregator:  Update any listeners
+                    if (EventAggregator.HasEvent(DatabaseChangedEvent.class))
+                        EventAggregator.GetEvent(DatabaseChangedEvent.class).Publish(new DatabaseChangedEventData(false, true));
                 }
             }
         });
@@ -206,6 +216,9 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
     /// @return True if the database execution was successful
     public boolean AddUpdateHashedEntity(YoutubeArchiverHashedEntity entity)
     {
+        if (YoutubeComment.class.isAssignableFrom(entity.getClass()))
+            throw new IllegalArgumentException("Trying to Add/Update an comment using generic method. Please use AddUpdateComment() to track historical data");
+
         return ExecuteDB(true, session ->
         {
             var existing = session.find(entity.getClass(), entity.getId());
@@ -215,6 +228,10 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
             {
                 ApplicationHelpers.Log(LogMessage.Info("Adding %1s entity to database:  %2s", entity.getClass().getName(), entity.getId()));
                 session.persist(entity);
+
+                // Event Aggregator:  Update any listeners
+                if (EventAggregator.HasEvent(DatabaseChangedEvent.class))
+                    EventAggregator.GetEvent(DatabaseChangedEvent.class).Publish(new DatabaseChangedEventData(true, false));
             }
 
             // Update
@@ -235,6 +252,10 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
 
                     // Persist the entity (update)
                     session.persist(existing);
+
+                    // Event Aggregator:  Update any listeners
+                    if (EventAggregator.HasEvent(DatabaseChangedEvent.class))
+                        EventAggregator.GetEvent(DatabaseChangedEvent.class).Publish(new DatabaseChangedEventData(false, true));
                 }
             }
         });
@@ -254,6 +275,10 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
             {
                 ApplicationHelpers.Log(LogMessage.Info("Adding %1s entity to database:  %2s", entity.getClass().getName(), entity.getId()));
                 session.persist(entity);
+
+                // Event Aggregator:  Update any listeners
+                if (EventAggregator.HasEvent(DatabaseChangedEvent.class))
+                    EventAggregator.GetEvent(DatabaseChangedEvent.class).Publish(new DatabaseChangedEventData(true, false));
             }
 
             // Update
@@ -269,6 +294,10 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
 
                 // Persist the entity (update)
                 session.persist(existing);
+
+                // Event Aggregator:  Update any listeners
+                if (EventAggregator.HasEvent(DatabaseChangedEvent.class))
+                    EventAggregator.GetEvent(DatabaseChangedEvent.class).Publish(new DatabaseChangedEventData(false, true));
             }
         });
     }
@@ -322,8 +351,8 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
     private SessionFactory OpenDB() throws Exception
     {
         // Session Factory
-        if (this.sessionFactory != null)
-            return this.sessionFactory;
+        if (sessionFactory != null)
+            return sessionFactory;
 
         // Configuration:  Some parts are in hibernate.cfg.xml. The other parts that depend on
         //                 user settings are applied here.
@@ -360,8 +389,9 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
             configuration.addAnnotatedClass(YoutubeUserChannelMap.class);
             configuration.addAnnotatedClass(YoutubeVideo.class);
             configuration.addAnnotatedClass(YoutubeVideoExtension.class);
+            configuration.addAnnotatedClass(Video.class);
 
-            this.sessionFactory = configuration.buildSessionFactory();
+            sessionFactory = configuration.buildSessionFactory();
         }
         catch (Exception e)
         {
@@ -369,7 +399,7 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
             return null;
         }
 
-        return this.sessionFactory;
+        return sessionFactory;
     }
 
     /**

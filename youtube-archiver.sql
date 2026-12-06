@@ -77,6 +77,36 @@ CREATE TABLE IF NOT EXISTS `usergroupusermap` (
 
 -- Data exporting was unselected.
 
+-- Dumping structure for view YoutubeArchiver.video
+DROP VIEW IF EXISTS `video`;
+-- Creating temporary table to overcome VIEW dependency errors
+CREATE TABLE `video` (
+	`id` VARCHAR(1) NOT NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`channelId` VARCHAR(1) NOT NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`title` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`imageURL` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`hashValue` VARCHAR(1) NOT NULL COMMENT 'Independent of extension hash value' COLLATE 'utf8mb4_uca1400_ai_ci',
+	`apiCreated` BIT(1) NOT NULL,
+	`deleted` BIT(1) NOT NULL,
+	`deletedOnline` BIT(1) NOT NULL,
+	`dateCreated` DATETIME NOT NULL,
+	`dateModified` DATETIME NULL,
+	`dateDeletedOnline` DATETIME NULL,
+	`videoId` VARCHAR(1) NOT NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`duration` TIME NULL,
+	`viewCount` INT(11) NULL,
+	`likeCount` INT(11) NULL,
+	`commentCount` INT(11) NULL,
+	`isLive` BIT(1) NULL,
+	`wasLive` BIT(1) NULL,
+	`isDownloaded` BIT(1) NULL,
+	`isAudioOnlyDownload` BIT(1) NULL,
+	`formatExtension` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`fullTitle` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`fileName` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`description` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci'
+);
+
 -- Dumping structure for table YoutubeArchiver.youtubechannel
 DROP TABLE IF EXISTS `youtubechannel`;
 CREATE TABLE IF NOT EXISTS `youtubechannel` (
@@ -217,6 +247,13 @@ CREATE TABLE IF NOT EXISTS `youtubevideoextension` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci COMMENT='Extended properties for youtube video entities';
 
 -- Data exporting was unselected.
+
+-- Removing temporary table and create final VIEW structure
+DROP TABLE IF EXISTS `video`;
+CREATE ALGORITHM=UNDEFINED SQL SECURITY DEFINER VIEW `video` AS SELECT * FROM youtubevideo video
+JOIN youtubevideoextension videoExtension 
+ON video.id = videoExtension.videoId 
+;
 
 /*!40103 SET TIME_ZONE=IFNULL(@OLD_TIME_ZONE, 'system') */;
 /*!40101 SET SQL_MODE=IFNULL(@OLD_SQL_MODE, '') */;

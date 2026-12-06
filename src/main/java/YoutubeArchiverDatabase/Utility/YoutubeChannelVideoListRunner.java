@@ -14,7 +14,7 @@ import java.util.function.Function;
 public class YoutubeChannelVideoListRunner extends YoutubeDownloaderRunner<List<String>, String>
 {
     private static final String EXECUTE_VIDEO_LIST_TEMPLATE = "--js-runtimes node --cookies-from-browser firefox --remote-components ejs:github " +
-                                                              "--flat-playlist --skip-download --print-to-file {videoFields} {videoListFileName} {channelId}";
+                                                              "--flat-playlist --skip-download --print-to-file {videoFields} {videoListFileName} {channelUrl}";
 
     // Name for the channel video list
     private static final String VIDEO_LIST_FILE_NAME= "channel-video-list.txt";
@@ -25,8 +25,8 @@ public class YoutubeChannelVideoListRunner extends YoutubeDownloaderRunner<List<
     // JSON types:  s = string, d = number, b = boolean
     private static final String VIDEO_METADATA_FIELD_TYPES = "s";
 
-    // Youtube ID for the channel (URL also works for the downloader)
-    private String channelId;
+    // Youtube Url for the channel (The channel name also works for the downloader)
+    private String channelUrl;
 
     public YoutubeChannelVideoListRunner(final Configuration configuration)
     {
@@ -36,19 +36,19 @@ public class YoutubeChannelVideoListRunner extends YoutubeDownloaderRunner<List<
     @Override
     public void Initialize(String initializationData)
     {
-        this.channelId = initializationData;
+        this.channelUrl = initializationData;
     }
 
     @Override
     public void ReInitialize(String initializationData)
     {
-        this.channelId = initializationData;
+        this.channelUrl = initializationData;
     }
 
     @Override
     public boolean IsInitialized()
     {
-        return this.channelId != null;
+        return this.channelUrl != null;
     }
 
     /// Exposed function to allow derived classes to parse and return the result after
@@ -110,11 +110,11 @@ public class YoutubeChannelVideoListRunner extends YoutubeDownloaderRunner<List<
         // Remove trailing comma:  field1,field2,...,fieldn,
         finalVideoFields = finalVideoFields.substring(0, finalVideoFields.length() - 1);
 
-        // Command Template:  Replace {videoFields}, {videoListFileName}, {channelId}
+        // Command Template:  Replace {videoFields}, {videoListFileName}, {channelUrl}
         //
         return EXECUTE_VIDEO_LIST_TEMPLATE.replace("{videoFields}", finalVideoFields)
                                           .replace("{videoListFileName}", VIDEO_LIST_FILE_NAME)
-                                          .replace("{channelId}", channelId);
+                                          .replace("{channelUrl}", channelUrl);
     }
 
     private List<String> GetVideoListResult(Path executableTempDirectory) throws Exception
