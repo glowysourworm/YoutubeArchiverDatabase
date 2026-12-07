@@ -1,6 +1,9 @@
 package YoutubeArchiverDatabase.Model;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.ColumnDefault;
+
+import java.time.Instant;
 
 @Entity
 @Table(name = "usergroupusermap", schema = "youtubearchiver")
@@ -15,47 +18,123 @@ public class UserGroupUserMap extends YoutubeArchiverEntityBase
     private YoutubeUser user;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @ColumnDefault("''")
     @JoinColumn(name = "userGroupId", nullable = false)
     private UserGroup userGroup;
 
-    @Column(name = "isLeader", nullable = false)
-    private Boolean isLeader;
-
-    public String getId() {
+    public String getId()
+    {
         return id;
     }
 
-    public void setId(String id) {
+    public void setId(String id)
+    {
         this.id = id;
     }
 
-    public YoutubeUser getUser() {
+    public YoutubeUser getUser()
+    {
         return user;
     }
 
-    public void setUser(YoutubeUser user) {
+    public void setUser(YoutubeUser user)
+    {
         this.user = user;
     }
 
-    public UserGroup getUserGroup() {
+    public UserGroup getUserGroup()
+    {
         return userGroup;
     }
 
-    public void setUserGroup(UserGroup userGroup) {
+    public void setUserGroup(UserGroup userGroup)
+    {
         this.userGroup = userGroup;
     }
 
-    public Boolean getIsLeader() {
-        return isLeader;
+    /// This will return the primary key (the use of the base class overlapped with integer primary keys). This
+    /// could be changed in the future when the database gets refactored.
+    ///
+    /// @return Primary key (String)
+    @Override
+    public String GetId()
+    {
+        return this.getId();
     }
 
-    public void setIsLeader(Boolean isLeader) {
-        this.isLeader = isLeader;
+    /// Sets the primary key ID for the hierarchy - which may include several objects!
+    ///
+    /// @param primaryId Primary key for the object hierarchy
+    @Override
+    public void SetId(String primaryId)
+    {
+        this.setId(primaryId);
     }
 
     @Override
     public String GetName()
     {
-        return this.getId().toString();
+        return this.getId();
+    }
+
+    @Override
+    public boolean isLocal()
+    {
+        return true;
+    }
+
+    @Override
+    public Instant getDateCreated()
+    {
+        return null;
+    }
+
+    @Override
+    public Instant getDateModified()
+    {
+        return null;
+    }
+
+    @Override
+    public Instant getDateDeleted()
+    {
+        return null;
+    }
+
+    @Override
+    public Boolean getApiCreated()
+    {
+        return null;
+    }
+
+    @Override
+    public String getHashValue()
+    {
+        return "";
+    }
+
+    @Override
+    public void setDateCreated(Instant value)
+    {
+    }
+
+    @Override
+    public void setDateModified(Instant value)
+    {
+    }
+
+    @Override
+    public void setDateDeleted(Instant value)
+    {
+    }
+
+    @Override
+    public void setApiCreated(Boolean value)
+    {
+    }
+
+    @Override
+    public void setHashValue(String value)
+    {
     }
 }

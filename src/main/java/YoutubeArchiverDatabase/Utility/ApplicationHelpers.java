@@ -8,9 +8,6 @@ import tools.jackson.databind.ObjectMapper;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.time.Instant;
-import java.time.ZoneOffset;
-import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -213,27 +210,5 @@ public class ApplicationHelpers
         }
 
         return mapper;
-    }
-
-    /// Formats date object using standard format string; and returns empty string on default.
-    /// @param instant (ACCEPTS NULLS) Instant object
-    /// @param formatString Format string
-    /// @return Formatted text (or empty string on default)
-    public static String FormatDate(Instant instant, String formatString, ZoneOffset offset)
-    {
-        if (instant == null)
-            return "";
-
-        try
-        {
-            var formatter = DateTimeFormatter.ofPattern(formatString)
-                                             .withZone(offset);
-
-            return formatter.format(instant);
-        }
-        catch (Exception ex)
-        {
-            return "";
-        }
     }
 }

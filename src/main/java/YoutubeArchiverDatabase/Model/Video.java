@@ -12,11 +12,38 @@ import java.time.LocalTime;
 @Entity
 @Immutable
 @Table(name = "video", schema = "youtubearchiver")
-public class Video extends YoutubeArchiverTrackedEntity
+public class Video extends YoutubeArchiverEntityBase
 {
     @Id
-    @Column(name = "id", nullable = false, updatable = false, length = 100)
+    @Column(name = "id", nullable = false, length = 100)
     private String id;
+
+    @Column(name = "unread", nullable = false)
+    private Boolean unread;
+
+    @Column(name = "important", nullable = false)
+    private Boolean important;
+
+    @Column(name = "suspicious", nullable = false)
+    private Boolean suspicious;
+
+    @Column(name = "malicious", nullable = false)
+    private Boolean malicious;
+
+    @Column(name = "dateCreated", nullable = false)
+    private Instant dateCreated;
+
+    @Column(name = "dateModified", nullable = false)
+    private Instant dateModified;
+
+    @Column(name = "dateDeleted")
+    private Instant dateDeleted;
+
+    @Column(name = "apiCreated", nullable = false)
+    private Boolean apiCreated;
+
+    @Column(name = "hashValue", nullable = false, length = 1000)
+    private String hashValue;
 
     @Column(name = "channelId", nullable = false, length = 100)
     private String channelId;
@@ -26,30 +53,6 @@ public class Video extends YoutubeArchiverTrackedEntity
 
     @Column(name = "imageURL", length = 3000)
     private String imageURL;
-
-    @Column(name = "hashValue", nullable = false, length = 1000)
-    private String hashValue;
-
-    @Column(name = "apiCreated", nullable = false)
-    private Boolean apiCreated;
-
-    @Column(name = "deleted", nullable = false)
-    private Boolean deleted;
-
-    @Column(name = "deletedOnline", nullable = false)
-    private Boolean deletedOnline;
-
-    @Column(name = "dateCreated", nullable = false)
-    private Instant dateCreated;
-
-    @Column(name = "dateModified")
-    private Instant dateModified;
-
-    @Column(name = "dateDeletedOnline")
-    private Instant dateDeletedOnline;
-
-    @Column(name = "videoId", nullable = false, length = 100)
-    private String videoId;
 
     @Column(name = "duration")
     private LocalTime duration;
@@ -92,6 +95,51 @@ public class Video extends YoutubeArchiverTrackedEntity
         return id;
     }
 
+    public Boolean getUnread()
+    {
+        return unread;
+    }
+
+    public Boolean getImportant()
+    {
+        return important;
+    }
+
+    public Boolean getSuspicious()
+    {
+        return suspicious;
+    }
+
+    public Boolean getMalicious()
+    {
+        return malicious;
+    }
+
+    public Instant getDateCreated()
+    {
+        return dateCreated;
+    }
+
+    public Instant getDateModified()
+    {
+        return dateModified;
+    }
+
+    public Instant getDateDeleted()
+    {
+        return dateDeleted;
+    }
+
+    public Boolean getApiCreated()
+    {
+        return apiCreated;
+    }
+
+    public String getHashValue()
+    {
+        return hashValue;
+    }
+
     public String getChannelId()
     {
         return channelId;
@@ -105,46 +153,6 @@ public class Video extends YoutubeArchiverTrackedEntity
     public String getImageURL()
     {
         return imageURL;
-    }
-
-    public String getHashValue()
-    {
-        return hashValue;
-    }
-
-    public Boolean getApiCreated()
-    {
-        return apiCreated;
-    }
-
-    public Boolean getDeleted()
-    {
-        return deleted;
-    }
-
-    public Boolean getDeletedOnline()
-    {
-        return deletedOnline;
-    }
-
-    public Instant getDateCreated()
-    {
-        return dateCreated;
-    }
-
-    public Instant getDateModified()
-    {
-        return dateModified;
-    }
-
-    public Instant getDateDeletedOnline()
-    {
-        return dateDeletedOnline;
-    }
-
-    public String getVideoId()
-    {
-        return videoId;
     }
 
     public LocalTime getDuration()
@@ -207,24 +215,61 @@ public class Video extends YoutubeArchiverTrackedEntity
         return description;
     }
 
+    /// This will return the primary key (the use of the base class overlapped with integer primary keys). This
+    /// could be changed in the future when the database gets refactored.
+    ///
+    /// @return Primary key (String)
+    @Override
+    public String GetId()
+    {
+        return this.id;
+    }
 
+    /// Sets the primary key ID for the hierarchy - which may include several objects!
+    ///
+    /// @param primaryId Primary key for the object hierarchy
+    @Override
+    public void SetId(String primaryId)
+    {
+        this.id = primaryId;
+    }
+
+    /// This will be a display name for any derived entity
     @Override
     public String GetName()
     {
-        return this.getTitle();
+        return this.title;
     }
 
-    /// Returns true if this is offline data entity not associated with any online
-    /// web services.
+    /// Returns true if the entity is (not) an OnlineEntity (remote)
     @Override
-    public Boolean isLocal()
+    public boolean isLocal()
     {
-        return false;
+        return !this.apiCreated;
     }
 
     @Override
-    public void setHashValue(String hashValue)
+    public void setDateCreated(Instant value)
     {
+    }
 
+    @Override
+    public void setDateModified(Instant value)
+    {
+    }
+
+    @Override
+    public void setDateDeleted(Instant value)
+    {
+    }
+
+    @Override
+    public void setApiCreated(Boolean value)
+    {
+    }
+
+    @Override
+    public void setHashValue(String value)
+    {
     }
 }

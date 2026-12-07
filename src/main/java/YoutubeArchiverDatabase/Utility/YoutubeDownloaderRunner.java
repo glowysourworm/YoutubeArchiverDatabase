@@ -342,7 +342,7 @@ public abstract class YoutubeDownloaderRunner<T, TInit> extends ShellRunner impl
     /// @param fileName Name of the JSON file in the output directory
     /// @return Metadata object for the youtube video
     /// @throws Exception Any error may occur related to file location, reading, and parsing.
-    protected <T> T ParseDownloaderData(TypeReference<T> typeReference, Path executableTempDirectory, String fileName) throws Exception
+    protected <T> T ParseDownloaderData_JSON(TypeReference<T> typeReference, Path executableTempDirectory, String fileName) throws Exception
     {
         if (fileName == null || fileName.isBlank())
             throw new IllegalArgumentException("Invalid file name");
@@ -359,6 +359,48 @@ public abstract class YoutubeDownloaderRunner<T, TInit> extends ShellRunner impl
 
             // Deserialize Metadata:  as YoutubeVideoDownloaderMetadata
             return mapper.readValue(fileContents, typeReference);
+        }
+        catch (Exception e)
+        {
+            ApplicationHelpers.Log(LogMessage.Error("Error parsing video metadata", e));
+            throw e;
+        }
+    }
+
+    /// Parses any NDJSON (newline delimited) data file, produced by yt-dlp, from the executable temp directory and returns the result.
+    /// This may be used in any derived class; but the command line must be present for yt-dlp:  --write-info-json, or --write-subs, etc...
+    /// @param executableTempDirectory Temp directory for the shell run
+    /// @param typeReference TypeReference of (item) data to map from the NDJSON file
+    /// @param fileName Name of the JSON file in the output directory
+    /// @return List of type T for the entities parsed from the NDJSON file.
+    /// @throws Exception Any error may occur related to file location, reading, and parsing.
+    /// @param <T> Type of item to parse (each line will have one instance)
+    protected <T> List<T> ParseDownloaderData_NDJSON(TypeReference<T> typeReference, Path executableTempDirectory, String fileName) throws Exception
+    {
+        if (fileName == null || fileName.isBlank())
+            throw new IllegalArgumentException("Invalid file name");
+
+        try(var fileBuffer = new FileReader(Path.of(executableTempDirectory.toString(), fileName).toString()))
+        {
+            // Read Video Metadata
+            var fileContents = fileBuffer.readAllAsString();
+
+            fileBuffer.close();
+
+            // Create Mapper (ALLOW TYPE MISMATCH!)
+            var mapper = ApplicationHelpers.CreateMapper(true);
+            var result = new ArrayList<T>();
+
+            // NDJSON:  MappingIterator - (best to iterate records here for large files (??))
+            try (var iterator = mapper.readerFor(typeReference).readValues(fileContents))
+            {
+                while (iterator.hasNext())
+                {
+                    result.add((T)iterator.next());
+                }
+            }
+
+            return result;
         }
         catch (Exception e)
         {

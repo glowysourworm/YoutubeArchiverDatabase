@@ -9,9 +9,7 @@ import YoutubeArchiverDatabase.Utility.UtilityModel.YoutubeDownloader.YoutubeDow
 import tools.jackson.core.type.TypeReference;
 
 import java.nio.file.Path;
-import java.time.Instant;
 import java.util.ArrayList;
-import java.util.List;
 
 public class YoutubeVideoLiveChatRunner extends YoutubeDownloaderRunner<YoutubeLiveChat, String>
 {
@@ -68,41 +66,65 @@ public class YoutubeVideoLiveChatRunner extends YoutubeDownloaderRunner<YoutubeL
     {
         try
         {
-            var liveChatData = super.ParseDownloaderData(new TypeReference<List<YoutubeLiveChatRawMessage>>(){}, executableTempDirectory, this.videoId + ".live_chat.json");
+            var liveChatData = super.ParseDownloaderData_NDJSON(new TypeReference<YoutubeLiveChatRawMessage>(){}, executableTempDirectory, this.videoId + ".live_chat.json");
 
             if (liveChatData == null)
+            {
                 ApplicationHelpers.Log(LogMessage.Error("Error downloading live chat using yt-dlp"));
+                return null;
+            }
 
             var result = new ArrayList<YoutubeLiveChatMessage>();
 
             for (var chat :  liveChatData)
             {
+                if (chat.getReplayChatItemAction() == null)
+                    continue;
+
+                if (chat.getReplayChatItemAction().getActions() == null)
+                    continue;
+
                 for (var action : chat.getReplayChatItemAction().getActions())
                 {
                     var liveMessage = new YoutubeLiveChatMessage();
+
+                    if (action.getAddChatItemAction() == null)
+                        continue;
+
+                    if (action.getAddChatItemAction().getItem() == null)
+                        continue;
+
+                    if (action.getAddChatItemAction().getItem().getLiveChatTextMessageRenderer() == null)
+                        continue;
+
                     var body = action.getAddChatItemAction().getItem().getLiveChatTextMessageRenderer();
+
                     liveMessage.id = body.getId();
                     liveMessage.authorSimpleName = body.getAuthorName().getSimpleText();
                     liveMessage.authorChannelId = body.getAuthorExternalChannelId();
                     liveMessage.authorImageUrl = body.getAuthorPhoto().getThumbnails().getFirst().getUrl();
-                    liveMessage.messageTimestamp = Instant.ofEpochMilli((int)(Integer.parseInt(body.getTimestampUsec()) / 1000.0));
-                    liveMessage.videoTimestamp = Instant.ofEpochMilli(Integer.parseInt(chat.getReplayChatItemAction().getVideoOffsetTimeMsec()));
+                    liveMessage.messageTimestamp = DateTimeHelpers.ParseTimestamp_Microseconds(body.getTimestampUsec());
+                    liveMessage.videoTimestamp =  DateTimeHelpers.ParseTimestamp_Milliseconds(chat.getReplayChatItemAction().getVideoOffsetTimeMsec());
                     liveMessage.messageText = "";
 
                     // Emoji id's will be in the raw text. The glyphs will come from
                     // an external package.
-                    for (var run : body.getMessage().getRuns())
+                    //
+                    if (body.getMessage() != null &&
+                        body.getMessage().getRuns() != null)
                     {
-                        liveMessage.messageText += run.getText();
-                    };
-
-                    liveMessage.messageText = liveMessage.messageText.trim();
+                        for (var run : body.getMessage().getRuns())
+                        {
+                            if (run.getText() != null)
+                                liveMessage.messageText += run.getText();
+                        };
+                    }
 
                     result.add(liveMessage);
                 }
             }
 
-            return new YoutubeLiveChat(result);
+            return new YoutubeLiveChat(this.videoId, result);
         }
         catch (Exception e)
         {

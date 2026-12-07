@@ -15,6 +15,13 @@
         <class>YoutubeArchiverDatabase.Model.UserGroupUserMap</class>
         <class>YoutubeArchiverDatabase.Model.YoutubeVideoExtension</class>
         <class>YoutubeArchiverDatabase.Model.Video</class>
+        <class>YoutubeArchiverDatabase.Model.Youtubechat</class>
+        <class>YoutubeArchiverDatabase.Model.OnlineEntity</class>
+        <class>YoutubeArchiverDatabase.Model.SearchFilter</class>
+        <class>YoutubeArchiverDatabase.Model.ServiceRunner</class>
+        <class>YoutubeArchiverDatabase.Model.TrackedEntity</class>
+        <class>YoutubeArchiverDatabase.Model.YoutubeChat</class>
+        <class>YoutubeArchiverDatabase.Model.Channel</class>
         <properties>
             <property name="hibernate.connection.pool_size" value="10" />
             <property name="hibernate.connection.driver_class" value="org.mariadb.jdbc.Driver" />

@@ -4,13 +4,8 @@ package YoutubeArchiverDatabase.Service;
 import YoutubeArchiverDatabase.Configuration;
 import YoutubeArchiverDatabase.Model.YoutubeComment;
 import com.google.api.client.googleapis.javanet.GoogleNetHttpTransport;
-import com.google.api.client.json.JsonFactory;
 import com.google.api.client.json.gson.GsonFactory;
 import com.google.api.services.youtube.YouTube;
-import com.google.api.services.youtube.model.Channel;
-import com.google.api.services.youtube.model.Comment;
-import com.google.api.services.youtube.model.CommentThread;
-import com.google.api.services.youtube.model.Video;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -60,7 +55,7 @@ public class YoutubeService
             {
                 var comment = new YoutubeComment();
 
-                comment.setId(commentData.getId());
+                comment.SetId(commentData.getId());
 
                 result.add(comment);
             }

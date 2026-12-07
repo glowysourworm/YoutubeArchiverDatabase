@@ -1,179 +1,172 @@
 package YoutubeArchiverDatabase.Model;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.ColumnDefault;
 
 import java.time.Instant;
 
 @Entity
 @Table(name = "localcomment", schema = "youtubearchiver")
-public class LocalComment extends YoutubeArchiverTrackedEntity
+public class LocalComment extends YoutubeArchiverEntityBase
 {
-    public LocalComment()
-    {
-
-    }
-
     @Id
-    @Column(name = "id", nullable = false, length = 100)
-    private String id;
+    @Column(name = "trackedEntityId", nullable = false, length = 100)
+    private String trackedEntityId;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "userId")
-    private YoutubeUser user;
+    @MapsId
+    @OneToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "trackedEntityId", nullable = false)
+    private TrackedEntity trackedentity;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "channelId")
-    private YoutubeChannel channel;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @ColumnDefault("''")
+    @JoinColumn(name = "attachedTrackedEntityId", nullable = false)
+    private TrackedEntity attachedTrackedEntity;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "videoId")
-    private YoutubeVideo video;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "commentId")
-    private YoutubeComment comment;
-
-    @Column(name = "dateCreated", nullable = false)
-    private Instant dateCreated;
-
-    @Column(name = "dateModified", nullable = false)
-    private Instant dateModified;
-
-    @Column(name = "suspicious", nullable = false)
-    private Boolean suspicious;
-
-    @Column(name = "malicious", nullable = false)
-    private Boolean malicious;
-
-    @Column(name = "deleted")
-    private Boolean deleted;
+    @Column(name = "important", nullable = false)
+    private Boolean important;
 
     @Column(name = "text", length = 10000)
     private String text;
 
-    public String getId() {
-        return id;
+    public String getTrackedEntityId()
+    {
+        return trackedEntityId;
     }
 
-    public void setId(String id) {
-        this.id = id;
+    public void setTrackedEntityId(String trackedEntityId)
+    {
+        this.trackedEntityId = trackedEntityId;
     }
 
-    public YoutubeUser getUser() {
-        return user;
+    public TrackedEntity getTrackedentity()
+    {
+        return trackedentity;
     }
 
-    public void setUser(YoutubeUser user) {
-        this.user = user;
+    public void setTrackedentity(TrackedEntity trackedentity)
+    {
+        this.trackedentity = trackedentity;
     }
 
-    public YoutubeChannel getChannel() {
-        return channel;
+    public TrackedEntity getAttachedTrackedEntity()
+    {
+        return attachedTrackedEntity;
     }
 
-    public void setChannel(YoutubeChannel channel) {
-        this.channel = channel;
+    public void setAttachedTrackedEntity(TrackedEntity attachedTrackedEntity)
+    {
+        this.attachedTrackedEntity = attachedTrackedEntity;
     }
 
-    public YoutubeVideo getVideo() {
-        return video;
+    public Boolean getImportant()
+    {
+        return important;
     }
 
-    public void setVideo(YoutubeVideo video) {
-        this.video = video;
+    public void setImportant(Boolean important)
+    {
+        this.important = important;
     }
 
-    public YoutubeComment getComment() {
-        return comment;
-    }
-
-    public void setComment(YoutubeComment comment) {
-        this.comment = comment;
-    }
-
-    @Override
-    public Instant getDateCreated() {
-        return dateCreated;
-    }
-
-    public void setDateCreated(Instant dateCreated) {
-        this.dateCreated = dateCreated;
-    }
-
-    @Override
-    public Instant getDateModified() {
-        return dateModified;
-    }
-
-    public void setDateModified(Instant dateModified) {
-        this.dateModified = dateModified;
-    }
-
-    public Boolean getSuspicious() {
-        return suspicious;
-    }
-
-    public void setSuspicious(Boolean suspicious) {
-        this.suspicious = suspicious;
-    }
-
-    public Boolean getMalicious() {
-        return malicious;
-    }
-
-    public void setMalicious(Boolean malicious) {
-        this.malicious = malicious;
-    }
-
-    @Override
-    public Boolean getDeleted() {
-        return deleted;
-    }
-
-    public void setDeleted(Boolean deleted) {
-        this.deleted = deleted;
-    }
-
-    public String getText() {
+    public String getText()
+    {
         return text;
     }
 
-    public void setText(String text) {
+    public void setText(String text)
+    {
         this.text = text;
+    }
+
+    /// This will return the primary key (the use of the base class overlapped with integer primary keys). This
+    /// could be changed in the future when the database gets refactored.
+    ///
+    /// @return Primary key (String)
+    @Override
+    public String GetId()
+    {
+        return this.getTrackedEntityId();
+    }
+
+    /// Sets the primary key ID for the hierarchy - which may include several objects!
+    ///
+    /// @param primaryId Primary key for the object hierarchy
+    @Override
+    public void SetId(String primaryId)
+    {
+        this.trackedentity.SetId(primaryId);
     }
 
     @Override
     public String GetName()
     {
-        return this.getId().toString();
+        return this.getText();
     }
 
-    public Boolean isLocal()
+    @Override
+    public boolean isLocal()
     {
         return true;
     }
 
-    // Unused Override
-    public Boolean getDeletedOnline()
+    @Override
+    public Instant getDateCreated()
     {
-        return false;
+        return this.trackedentity.getDateCreated();
     }
 
-    // Unused Override
+    @Override
+    public Instant getDateModified()
+    {
+        return this.trackedentity.getDateModified();
+    }
+
+    @Override
+    public Instant getDateDeleted()
+    {
+        return this.trackedentity.getDateDeleted();
+    }
+
+    @Override
     public Boolean getApiCreated()
     {
-        return false;
+        return this.trackedentity.getApiCreated();
     }
 
-    // Unused Override
+    @Override
     public String getHashValue()
     {
-        return "";
+        return this.trackedentity.getHashValue();
     }
 
-    // Unused Override
+    @Override
+    public void setDateCreated(Instant value)
+    {
+        this.trackedentity.setDateCreated(value);
+    }
+
+    @Override
+    public void setDateModified(Instant value)
+    {
+        this.trackedentity.setDateModified(value);
+    }
+
+    @Override
+    public void setDateDeleted(Instant value)
+    {
+        this.trackedentity.setDateDeleted(value);
+    }
+
+    @Override
+    public void setApiCreated(Boolean value)
+    {
+        this.trackedentity.setApiCreated(value);
+    }
+
+    @Override
     public void setHashValue(String value)
     {
-
+        this.trackedentity.setHashValue(value);
     }
 }

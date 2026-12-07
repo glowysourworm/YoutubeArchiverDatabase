@@ -54,7 +54,7 @@ public class YoutubeVideoMetadataRunner extends YoutubeDownloaderRunner<YoutubeV
     {
         try
         {
-            return super.ParseDownloaderData(new TypeReference<YoutubeVideoMetadata>(){}, executableTempDirectory, this.videoId + ".info.json");
+            return super.ParseDownloaderData_JSON(new TypeReference<YoutubeVideoMetadata>(){}, executableTempDirectory, this.videoId + ".info.json");
         }
         catch (Exception e)
         {

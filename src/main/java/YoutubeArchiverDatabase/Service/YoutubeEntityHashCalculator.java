@@ -10,7 +10,7 @@ import java.util.Objects;
 /// getting and setting the "hashValue" (which relates to the etag).
 public final class YoutubeEntityHashCalculator
 {
-    public static String CreateHashValue(YoutubeArchiverHashedEntity entity)
+    public static String CreateHashValue(YoutubeArchiverEntityBase entity)
     {
         if (entity.getClass() == YoutubeChannel.class)
             return CreateHashValue((YoutubeChannel) entity);
@@ -108,9 +108,7 @@ public final class YoutubeEntityHashCalculator
         {
             // Field Values:  see yt-dlp. this data is kept online; and will be consistent with the method of download.
             return String.valueOf(Objects.hash(video.getTitle(),
-                                               video.getImageURL(),
-                                               video.getDeleted(),
-                                               video.getDeletedOnline()));
+                                               video.getImageURL()));
         }
     }
 }

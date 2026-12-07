@@ -56,7 +56,7 @@ public class YoutubeVideoCommentsRunner extends YoutubeDownloaderRunner<List<Com
     {
         try
         {
-            var metadata = super.ParseDownloaderData(new TypeReference<YoutubeVideoMetadata>(){}, executableTempDirectory, this.videoId + ".info.json");
+            var metadata = super.ParseDownloaderData_JSON(new TypeReference<YoutubeVideoMetadata>(){}, executableTempDirectory, this.videoId + ".info.json");
 
             if (metadata != null)
                 return metadata.comments;

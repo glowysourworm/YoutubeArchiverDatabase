@@ -5,9 +5,11 @@ import java.util.List;
 public class YoutubeLiveChat
 {
     public final List<YoutubeLiveChatMessage> liveChatMessages;
+    public final String videoId;
 
-    public YoutubeLiveChat(List<YoutubeLiveChatMessage> liveChatMessages)
+    public YoutubeLiveChat(String videoId, List<YoutubeLiveChatMessage> liveChatMessages)
     {
+        this.videoId = videoId;
         this.liveChatMessages = liveChatMessages;
     }
 }

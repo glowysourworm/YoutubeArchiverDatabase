@@ -2,15 +2,12 @@ package YoutubeArchiverDatabase.Model;
 
 import jakarta.persistence.*;
 
+import java.time.Instant;
+
 @Entity
 @Table(name = "youtubeuserchannelmap", schema = "youtubearchiver")
 public class YoutubeUserChannelMap extends YoutubeArchiverEntityBase
 {
-    public YoutubeUserChannelMap()
-    {
-
-    }
-
     @Id
     @Column(name = "id", nullable = false, length = 100)
     private String id;
@@ -23,33 +20,118 @@ public class YoutubeUserChannelMap extends YoutubeArchiverEntityBase
     @JoinColumn(name = "channelId", nullable = false)
     private YoutubeChannel channel;
 
-    public String getId() {
+    public String getId()
+    {
         return id;
     }
 
-    public void setId(String id) {
+    public void setId(String id)
+    {
         this.id = id;
     }
 
-    public YoutubeUser getUser() {
+    public YoutubeUser getUser()
+    {
         return user;
     }
 
-    public void setUser(YoutubeUser user) {
+    public void setUser(YoutubeUser user)
+    {
         this.user = user;
     }
 
-    public YoutubeChannel getChannel() {
+    public YoutubeChannel getChannel()
+    {
         return channel;
     }
 
-    public void setChannel(YoutubeChannel channel) {
+    public void setChannel(YoutubeChannel channel)
+    {
         this.channel = channel;
+    }
+
+    /// This will return the primary key (the use of the base class overlapped with integer primary keys). This
+    /// could be changed in the future when the database gets refactored.
+    ///
+    /// @return Primary key (String)
+    @Override
+    public String GetId()
+    {
+        return this.getId();
+    }
+
+    /// Sets the primary key ID for the hierarchy - which may include several objects!
+    ///
+    /// @param primaryId Primary key for the object hierarchy
+    @Override
+    public void SetId(String primaryId)
+    {
+        this.setId(primaryId);
     }
 
     @Override
     public String GetName()
     {
-        return this.getId().toString();
+        return this.getId();
+    }
+
+    @Override
+    public boolean isLocal()
+    {
+        return true;
+    }
+
+    @Override
+    public Instant getDateCreated()
+    {
+        return null;
+    }
+
+    @Override
+    public Instant getDateModified()
+    {
+        return null;
+    }
+
+    @Override
+    public Instant getDateDeleted()
+    {
+        return null;
+    }
+
+    @Override
+    public Boolean getApiCreated()
+    {
+        return null;
+    }
+
+    @Override
+    public String getHashValue()
+    {
+        return "";
+    }
+    @Override
+    public void setDateCreated(Instant value)
+    {
+    }
+
+    @Override
+    public void setDateModified(Instant value)
+    {
+    }
+
+    @Override
+    public void setDateDeleted(Instant value)
+    {
+    }
+
+    @Override
+    public void setApiCreated(Boolean value)
+    {
+    }
+
+    @Override
+    public void setHashValue(String value)
+    {
     }
 }

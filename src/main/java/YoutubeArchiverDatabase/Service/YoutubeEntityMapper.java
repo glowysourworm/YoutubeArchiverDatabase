@@ -24,15 +24,13 @@ public class YoutubeEntityMapper
         var result = new YoutubeChannel();
 
         // Required
-        result.setId(channelId);
+        result.SetId(channelId);
         result.setApiCreated(apiCreated);
         result.setDateCreated(Instant.now());
-        result.setDeleted(false);
-        result.setDeletedOnline(false);
+        result.setDateModified(Instant.now());
 
         // Nullable
-        result.setDateModified(null);
-        result.setDateDeletedOnline(null);
+        result.setDateDeleted(null);
         result.setDescription(null);
         result.setFollowerCount(null);
         result.setImageURL(null);
@@ -53,15 +51,13 @@ public class YoutubeEntityMapper
         var result = new YoutubeChannel();
 
         // Required
-        result.setId(metadata.channelId);
+        result.SetId(metadata.channelId);
         result.setApiCreated(false);
         result.setDateCreated(Instant.now());
-        result.setDeleted(false);
-        result.setDeletedOnline(false);
+        result.setDateModified(Instant.now());
 
         // Nullable
-        result.setDateModified(null);
-        result.setDateDeletedOnline(null);
+        result.setDateDeleted(null);
         result.setDescription(null);
         result.setFollowerCount(metadata.channelFollowerCount);
         result.setImageURL(null);
@@ -86,15 +82,14 @@ public class YoutubeEntityMapper
         var result = new YoutubeVideo();
 
         // Required
+        result.SetId(metadata.id);                                                      // Primary Key
         result.setApiCreated(false);
         result.setChannel(channel);
         result.setDateCreated(Instant.now());
-        result.setDeleted(false);
-        result.setDeletedOnline(false);
-        result.setId(metadata.id);                                                      // Primary Key
+        result.setDateModified(Instant.now());
 
         // Nullable
-        result.setDateDeletedOnline(null);
+        result.setDateDeleted(null);
         result.setImageURL(metadata.thumbnail);
         result.setDateModified(null);
         result.setTitle(metadata.title);
@@ -133,7 +128,7 @@ public class YoutubeEntityMapper
             result.setIsDownloaded(downloadIncluded);
             result.setIsLive(metadata.isLive);
             result.setLikeCount(metadata.likeCount);
-            result.setVideoId(video.getId());                                       // Primary (Foreign) Key
+            result.setVideoId(video.GetId());                                       // Primary (Foreign) Key
             result.setViewCount(metadata.viewCount);
             result.setWasLive(metadata.wasLive);
 
@@ -167,19 +162,19 @@ public class YoutubeEntityMapper
     {
         var result = new YoutubeComment();
 
-        result.setId(comment.id);
+        result.SetId(comment.id);
         result.setParent(parent);
-        result.setChannel(channel);
-        result.setVideo(video);
-        result.setUser(user);
+        result.setChannelId(channel.GetId());
+        result.setVideoId(video.GetId());
+        result.setUserId(user.GetId());
 
         result.setDateCreated(Instant.ofEpochSecond(comment.timestamp));
-        result.setDateModified(modified ? Instant.now() : null);
-        result.setDateDeletedOnline(null);
+
+        if (modified)
+            result.setDateModified(Instant.now());
 
         result.setApiCreated(false);
-        result.setDeleted(false);
-        result.setDeletedOnline(false);
+        result.setDateDeleted(null);
 
         result.setText(comment.text);
 
@@ -196,12 +191,11 @@ public class YoutubeEntityMapper
     {
         var result = new  YoutubeUser();
 
+        result.SetId(comment.authorId);
         result.setApiCreated(false);
         result.setDateCreated(Instant.now());
-        result.setDateModified(null);
-        result.setDeleted(false);
-        result.setDeletedOnline(false);
-        result.setId(comment.authorId);
+        result.setDateModified(Instant.now());
+        result.setDateDeleted(null);
         result.setName(comment.author);
         result.setUserIconURL(comment.authorThumbnail);
         result.setVerified(comment.authorIsVerified);

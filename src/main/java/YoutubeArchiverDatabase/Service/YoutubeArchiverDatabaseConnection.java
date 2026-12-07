@@ -142,6 +142,32 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
         return new ArrayList<>();
     }
 
+    /// Returns the live chat (session messages) for this video. Returns an empty list by default.
+    /// @param videoId Id of the video entity
+    /// @return Set of live chat messages for the video
+    public List<YoutubeChat> GetLiveChatForVideo(String videoId)
+    {
+        if (videoId == null ||  videoId.isBlank())
+            throw new IllegalArgumentException("Invalid video Id");
+
+        var result = new AtomicReference<List<YoutubeChat>>();
+
+        if (ExecuteDB(false,session ->
+        {
+            var query = String.format("SELECT * FROM %1s WHERE videoId='%2s';",
+                                      YoutubeChat.class.getSimpleName(),
+                                      videoId);
+
+            var collection = session.createNativeQuery(query, YoutubeChat.class)
+                                    .getResultList();
+
+            result.set(collection);
+        }))
+            return result.get();
+
+        return new ArrayList<>();
+    }
+
     /// Sets comment data to the database:  1) Existing comments will be checked for any
     /// changes to data. Historical comments will be created if there are changes + the
     /// caller's approval. 2) New comments will be persisted based on normal primary key
@@ -152,12 +178,12 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
     {
         return ExecuteDB(true, session ->
         {
-            var comment = session.find(YoutubeComment.class, commentData.getId());
+            var comment = session.find(YoutubeComment.class, commentData.GetId());
 
             // Add
             if (comment == null)
             {
-                ApplicationHelpers.Log(LogMessage.Info("Adding YoutubeComment entity to database:  %1s", commentData.getId()));
+                ApplicationHelpers.Log(LogMessage.Info("Adding YoutubeComment entity to database:  %1s", commentData.GetId()));
                 session.persist(commentData);
 
                 // Event Aggregator:  Update any listeners
@@ -174,18 +200,18 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
                 // -> Create Comment History
                 if (!oldHashValue.equals(newHashValue))
                 {
-                    ApplicationHelpers.Log(LogMessage.Info("Updating YoutubeComment entity (moving current to historical comment):  %1s", comment.getId()));
+                    ApplicationHelpers.Log(LogMessage.Info("Updating YoutubeComment entity (moving current to historical comment):  %1s", comment.GetId()));
 
                     // Create Historical Comment
                     var historicalComment = new YoutubeCommentHistorical();
 
                     // -> Map properties from current comment
                     historicalComment.setApiCreated(comment.getApiCreated());
-                    historicalComment.setCommentId(comment.getId());
+                    historicalComment.setComment(comment);
                     historicalComment.setHashValue(YoutubeEntityHashCalculator.CreateHashValue(comment));   // Calculate hash value
                     historicalComment.setDateCreated(Instant.now());
 
-                    ApplicationHelpers.Log(LogMessage.Info("Persisting YoutubeCommentHistorical:  %1s", historicalComment.getId()));
+                    ApplicationHelpers.Log(LogMessage.Info("Persisting YoutubeCommentHistorical:  %1s", historicalComment.GetId()));
 
                     // Persist Comment History
                     session.persist(historicalComment);
@@ -196,7 +222,7 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
                     // Map properties to new YoutubeComment
                     comment = mapper.convertValue(commentData, YoutubeComment.class);
 
-                    ApplicationHelpers.Log(LogMessage.Info("Persisting YoutubeComment:  %1s", historicalComment.getId()));
+                    ApplicationHelpers.Log(LogMessage.Info("Persisting YoutubeComment:  %1s", historicalComment.GetId()));
 
                     // Persist the entity (update)
                     session.persist(comment);
@@ -214,19 +240,19 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
     /// checks.
     /// @param entity Entity to be persisted (must inherit the hashedValue field)
     /// @return True if the database execution was successful
-    public boolean AddUpdateHashedEntity(YoutubeArchiverHashedEntity entity)
+    public boolean AddUpdateHashedEntity(YoutubeArchiverEntityBase entity)
     {
         if (YoutubeComment.class.isAssignableFrom(entity.getClass()))
             throw new IllegalArgumentException("Trying to Add/Update an comment using generic method. Please use AddUpdateComment() to track historical data");
 
         return ExecuteDB(true, session ->
         {
-            var existing = session.find(entity.getClass(), entity.getId());
+            var existing = session.find(entity.getClass(), entity.GetId());
 
             // Add
             if (existing == null)
             {
-                ApplicationHelpers.Log(LogMessage.Info("Adding %1s entity to database:  %2s", entity.getClass().getName(), entity.getId()));
+                ApplicationHelpers.Log(LogMessage.Info("Adding %1s entity to database:  %2s", entity.getClass().getName(), entity.GetId()));
                 session.persist(entity);
 
                 // Event Aggregator:  Update any listeners
@@ -243,7 +269,7 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
                 // -> User Changes
                 if (!oldHashValue.equals(newHashValue))
                 {
-                    ApplicationHelpers.Log(LogMessage.Info("Updating %1s entity:  %2s", entity.getClass().getName(), existing.getId()));
+                    ApplicationHelpers.Log(LogMessage.Info("Updating %1s entity:  %2s", entity.getClass().getName(), existing.GetId()));
 
                     // Map properties to new entity
                     var mapper = ApplicationHelpers.CreateMapper(false);
@@ -263,17 +289,17 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
 
     public <T extends YoutubeArchiverEntityBase> boolean AddUpdate(T entity)
     {
-        if (YoutubeArchiverHashedEntity.class.isAssignableFrom(entity.getClass()))
+        if (YoutubeArchiverEntityBase.class.isAssignableFrom(entity.getClass()))
             throw new IllegalArgumentException("Trying to Add/Update an entity that has hash value tracking. Please use AddUpdateHashedEntity()");
 
         return ExecuteDB(true, session ->
         {
-            var existing = session.find(entity.getClass(), entity.getId());
+            var existing = session.find(entity.getClass(), entity.GetId());
 
             // Add
             if (existing == null)
             {
-                ApplicationHelpers.Log(LogMessage.Info("Adding %1s entity to database:  %2s", entity.getClass().getName(), entity.getId()));
+                ApplicationHelpers.Log(LogMessage.Info("Adding %1s entity to database:  %2s", entity.getClass().getName(), entity.GetId()));
                 session.persist(entity);
 
                 // Event Aggregator:  Update any listeners
@@ -284,7 +310,7 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
             // Update
             else
             {
-                ApplicationHelpers.Log(LogMessage.Info("Updating %1s entity:  %2s", entity.getClass().getName(), existing.getId()));
+                ApplicationHelpers.Log(LogMessage.Info("Updating %1s entity:  %2s", entity.getClass().getName(), existing.GetId()));
 
                 // Create Mapper
                 var mapper = ApplicationHelpers.CreateMapper(false);
@@ -383,6 +409,7 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
             configuration.addAnnotatedClass(UserGroup.class);
             configuration.addAnnotatedClass(UserGroupUserMap.class);
             configuration.addAnnotatedClass(YoutubeChannel.class);
+            configuration.addAnnotatedClass(YoutubeChat.class);
             configuration.addAnnotatedClass(YoutubeComment.class);
             configuration.addAnnotatedClass(YoutubeCommentHistorical.class);
             configuration.addAnnotatedClass(YoutubeUser.class);

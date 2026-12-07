@@ -20,43 +20,107 @@ DROP DATABASE IF EXISTS `YoutubeArchiver`;
 CREATE DATABASE IF NOT EXISTS `youtubearchiver` /*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_uca1400_ai_ci */;
 USE `YoutubeArchiver`;
 
+-- Dumping structure for view YoutubeArchiver.channel
+DROP VIEW IF EXISTS `channel`;
+-- Creating temporary table to overcome VIEW dependency errors
+CREATE TABLE `channel` (
+	`id` VARCHAR(1) NOT NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`unread` BIT(1) NOT NULL,
+	`important` BIT(1) NOT NULL,
+	`suspicious` BIT(1) NOT NULL,
+	`malicious` BIT(1) NOT NULL,
+	`dateDeletedOnline` DATETIME NULL,
+	`dateCreated` DATETIME NOT NULL,
+	`dateModified` DATETIME NOT NULL,
+	`dateDeleted` DATETIME NULL,
+	`apiCreated` BIT(1) NOT NULL,
+	`hashValue` VARCHAR(1) NOT NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`name` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`imageURL` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`description` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`followerCount` INT(11) NULL,
+	`verified` BIT(1) NULL
+);
+
 -- Dumping structure for table YoutubeArchiver.localcomment
 DROP TABLE IF EXISTS `localcomment`;
 CREATE TABLE IF NOT EXISTS `localcomment` (
-  `id` varchar(100) NOT NULL,
-  `userId` varchar(100) DEFAULT NULL,
-  `channelId` varchar(100) DEFAULT NULL,
-  `videoId` varchar(100) DEFAULT NULL,
-  `commentId` varchar(100) DEFAULT NULL COMMENT 'This is implicitly a youtube comment id. The local comment is not, itself, a comment tree.',
-  `dateCreated` datetime NOT NULL,
-  `dateModified` datetime DEFAULT NULL COMMENT 'Null indicates first instance',
+  `trackedEntityId` varchar(100) NOT NULL,
+  `attachedTrackedEntityId` varchar(100) NOT NULL DEFAULT '',
+  `important` bit(1) NOT NULL,
+  `text` varchar(10000) DEFAULT NULL,
+  PRIMARY KEY (`trackedEntityId`),
+  KEY `LocalCommentAttached_TrackedEntity_FK` (`attachedTrackedEntityId`),
+  CONSTRAINT `LocalCommentAttached_TrackedEntity_FK` FOREIGN KEY (`attachedTrackedEntityId`) REFERENCES `trackedentity` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION,
+  CONSTRAINT `LocalComment_TrackedEntity_FK` FOREIGN KEY (`trackedEntityId`) REFERENCES `trackedentity` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci COMMENT='Comment that relates to any of the associated youtube entities; and allows offline data to be stored for reference.';
+
+-- Data exporting was unselected.
+
+-- Dumping structure for table YoutubeArchiver.onlineentity
+DROP TABLE IF EXISTS `onlineentity`;
+CREATE TABLE IF NOT EXISTS `onlineentity` (
+  `trackedEntityId` varchar(100) NOT NULL,
+  `unread` bit(1) NOT NULL,
+  `dateDeletedOnline` datetime DEFAULT NULL,
+  `important` bit(1) NOT NULL,
   `suspicious` bit(1) NOT NULL,
   `malicious` bit(1) NOT NULL,
-  `deleted` bit(1) NOT NULL,
-  `text` varchar(10000) DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  KEY `User_FK` (`userId`),
-  KEY `Channel_FK` (`channelId`),
-  KEY `Video_FK` (`videoId`),
-  KEY `Comment_FK` (`commentId`),
-  CONSTRAINT `Channel_FK` FOREIGN KEY (`channelId`) REFERENCES `youtubechannel` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION,
-  CONSTRAINT `Comment_FK` FOREIGN KEY (`commentId`) REFERENCES `youtubecomment` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION,
-  CONSTRAINT `User_FK` FOREIGN KEY (`userId`) REFERENCES `youtubeuser` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION,
-  CONSTRAINT `Video_FK` FOREIGN KEY (`videoId`) REFERENCES `youtubevideo` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci COMMENT='Comment that relates to any of the associated youtube entities; and allows offline data to be stored for reference.';
+  PRIMARY KEY (`trackedEntityId`),
+  CONSTRAINT `OnlineEntity_TrackedEntity_FK` FOREIGN KEY (`trackedEntityId`) REFERENCES `trackedentity` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci COMMENT='Tracked Entity that is remote data';
+
+-- Data exporting was unselected.
+
+-- Dumping structure for table YoutubeArchiver.searchfilter
+DROP TABLE IF EXISTS `searchfilter`;
+CREATE TABLE IF NOT EXISTS `searchfilter` (
+  `id` varchar(100) NOT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+
+-- Data exporting was unselected.
+
+-- Dumping structure for table YoutubeArchiver.servicerunner
+DROP TABLE IF EXISTS `servicerunner`;
+CREATE TABLE IF NOT EXISTS `servicerunner` (
+  `trackedEntityId` varchar(100) NOT NULL,
+  `videoMetadata` bit(1) NOT NULL,
+  `videoComments` bit(1) NOT NULL,
+  `videoLiveChats` bit(1) NOT NULL,
+  `videoDownload` bit(1) NOT NULL,
+  `videoDownloadAudioOnly` bit(1) NOT NULL,
+  `channelVideoList` bit(1) NOT NULL,
+  `averageTimeSeconds` double NOT NULL,
+  `attemptCount` int(11) NOT NULL,
+  PRIMARY KEY (`trackedEntityId`),
+  CONSTRAINT `ServiceRunner_TrackedEntity_FK` FOREIGN KEY (`trackedEntityId`) REFERENCES `trackedentity` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci COMMENT='Table for running a service for (some) online entities (videos, video related entities via yt-dlp, and channels). Some of these are mutually exclusive!';
+
+-- Data exporting was unselected.
+
+-- Dumping structure for table YoutubeArchiver.trackedentity
+DROP TABLE IF EXISTS `trackedentity`;
+CREATE TABLE IF NOT EXISTS `trackedentity` (
+  `id` varchar(100) NOT NULL,
+  `dateCreated` datetime NOT NULL,
+  `dateModified` datetime NOT NULL,
+  `dateDeleted` datetime DEFAULT NULL,
+  `apiCreated` bit(1) NOT NULL,
+  `hashValue` varchar(1000) NOT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci COMMENT='Base entity for tracking changes to derived entity (tables)';
 
 -- Data exporting was unselected.
 
 -- Dumping structure for table YoutubeArchiver.usergroup
 DROP TABLE IF EXISTS `usergroup`;
 CREATE TABLE IF NOT EXISTS `usergroup` (
-  `id` varchar(100) NOT NULL,
+  `trackedEntityId` varchar(100) NOT NULL,
   `name` varchar(100) NOT NULL,
   `description` varchar(1000) DEFAULT NULL,
-  `dateCreated` datetime NOT NULL,
-  `dateModified` datetime DEFAULT NULL COMMENT 'Null indicates first instance',
-  `deleted` bit(1) NOT NULL,
-  PRIMARY KEY (`id`)
+  PRIMARY KEY (`trackedEntityId`),
+  CONSTRAINT `UserGroup_TrackedEntity_FK` FOREIGN KEY (`trackedEntityId`) REFERENCES `trackedentity` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci COMMENT='Local collection of users associated with a video or channel.';
 
 -- Data exporting was unselected.
@@ -67,12 +131,11 @@ CREATE TABLE IF NOT EXISTS `usergroupusermap` (
   `id` varchar(100) NOT NULL,
   `userId` varchar(100) NOT NULL,
   `userGroupId` varchar(100) NOT NULL DEFAULT '',
-  `isLeader` bit(1) NOT NULL,
   PRIMARY KEY (`id`),
-  KEY `UserGroupMap_User_FK` (`userId`),
-  KEY `UserGroupMap_UserGroup_FK` (`userGroupId`),
-  CONSTRAINT `UserGroupMap_UserGroup_FK` FOREIGN KEY (`userGroupId`) REFERENCES `usergroup` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION,
-  CONSTRAINT `UserGroupMap_User_FK` FOREIGN KEY (`userId`) REFERENCES `youtubeuser` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
+  KEY `MAP_User_FK` (`userId`),
+  KEY `MAP_UserGroup_FK` (`userGroupId`),
+  CONSTRAINT `MAP_UserGroup_FK` FOREIGN KEY (`userGroupId`) REFERENCES `usergroup` (`trackedEntityId`) ON DELETE NO ACTION ON UPDATE NO ACTION,
+  CONSTRAINT `MAP_User_FK` FOREIGN KEY (`userId`) REFERENCES `youtubeuser` (`onlineEntityId`) ON DELETE NO ACTION ON UPDATE NO ACTION
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci COMMENT='Maps users to user groups (many to many)';
 
 -- Data exporting was unselected.
@@ -82,17 +145,18 @@ DROP VIEW IF EXISTS `video`;
 -- Creating temporary table to overcome VIEW dependency errors
 CREATE TABLE `video` (
 	`id` VARCHAR(1) NOT NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`unread` BIT(1) NOT NULL,
+	`important` BIT(1) NOT NULL,
+	`suspicious` BIT(1) NOT NULL,
+	`malicious` BIT(1) NOT NULL,
+	`dateCreated` DATETIME NOT NULL,
+	`dateModified` DATETIME NOT NULL,
+	`dateDeleted` DATETIME NULL,
+	`apiCreated` BIT(1) NOT NULL,
+	`hashValue` VARCHAR(1) NOT NULL COLLATE 'utf8mb4_uca1400_ai_ci',
 	`channelId` VARCHAR(1) NOT NULL COLLATE 'utf8mb4_uca1400_ai_ci',
 	`title` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci',
 	`imageURL` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci',
-	`hashValue` VARCHAR(1) NOT NULL COMMENT 'Independent of extension hash value' COLLATE 'utf8mb4_uca1400_ai_ci',
-	`apiCreated` BIT(1) NOT NULL,
-	`deleted` BIT(1) NOT NULL,
-	`deletedOnline` BIT(1) NOT NULL,
-	`dateCreated` DATETIME NOT NULL,
-	`dateModified` DATETIME NULL,
-	`dateDeletedOnline` DATETIME NULL,
-	`videoId` VARCHAR(1) NOT NULL COLLATE 'utf8mb4_uca1400_ai_ci',
 	`duration` TIME NULL,
 	`viewCount` INT(11) NULL,
 	`likeCount` INT(11) NULL,
@@ -110,49 +174,50 @@ CREATE TABLE `video` (
 -- Dumping structure for table YoutubeArchiver.youtubechannel
 DROP TABLE IF EXISTS `youtubechannel`;
 CREATE TABLE IF NOT EXISTS `youtubechannel` (
-  `id` varchar(100) NOT NULL,
+  `onlineEntityId` varchar(100) NOT NULL,
   `name` varchar(500) DEFAULT NULL,
   `imageURL` varchar(3000) DEFAULT NULL,
   `description` varchar(10000) DEFAULT NULL,
   `followerCount` int(11) DEFAULT NULL,
   `verified` bit(1) DEFAULT NULL,
-  `hashValue` varchar(1000) NOT NULL COMMENT 'etag or computed hash value',
-  `apiCreated` bit(1) NOT NULL,
-  `deleted` bit(1) NOT NULL,
-  `deletedOnline` bit(1) NOT NULL,
-  `dateCreated` datetime NOT NULL,
-  `dateModified` datetime DEFAULT NULL COMMENT 'Null indicates first instance',
-  `dateDeletedOnline` datetime DEFAULT NULL,
-  PRIMARY KEY (`id`)
+  PRIMARY KEY (`onlineEntityId`),
+  CONSTRAINT `YoutubeChannel_OnlineEntity_FK` FOREIGN KEY (`onlineEntityId`) REFERENCES `onlineentity` (`trackedEntityId`) ON DELETE NO ACTION ON UPDATE NO ACTION
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+
+-- Data exporting was unselected.
+
+-- Dumping structure for table YoutubeArchiver.youtubechat
+DROP TABLE IF EXISTS `youtubechat`;
+CREATE TABLE IF NOT EXISTS `youtubechat` (
+  `onlineEntityId` varchar(100) NOT NULL,
+  `videoId` varchar(100) NOT NULL,
+  `userChannelId` varchar(100) DEFAULT NULL,
+  `userSimpleName` varchar(100) NOT NULL,
+  `userImageUrl` varchar(3000) DEFAULT NULL,
+  `postedTimestamp` timestamp NULL DEFAULT NULL,
+  `videoTimestamp` timestamp NULL DEFAULT NULL,
+  `message` varchar(300) NOT NULL,
+  PRIMARY KEY (`onlineEntityId`),
+  KEY `YoutubeChat_YoutubeVideo_FK` (`videoId`),
+  CONSTRAINT `YoutubeChat_OnlineEntity_FK` FOREIGN KEY (`onlineEntityId`) REFERENCES `onlineentity` (`trackedEntityId`) ON DELETE NO ACTION ON UPDATE NO ACTION,
+  CONSTRAINT `YoutubeChat_YoutubeVideo_FK` FOREIGN KEY (`videoId`) REFERENCES `youtubevideo` (`onlineEntityId`) ON DELETE NO ACTION ON UPDATE NO ACTION
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci COMMENT='Chat message from a live chat session';
 
 -- Data exporting was unselected.
 
 -- Dumping structure for table YoutubeArchiver.youtubecomment
 DROP TABLE IF EXISTS `youtubecomment`;
 CREATE TABLE IF NOT EXISTS `youtubecomment` (
-  `id` varchar(100) NOT NULL DEFAULT '',
+  `onlineEntityId` varchar(100) NOT NULL DEFAULT '',
   `parentId` varchar(100) DEFAULT NULL,
   `userId` varchar(100) NOT NULL,
   `channelId` varchar(100) NOT NULL,
   `videoId` varchar(100) NOT NULL DEFAULT '',
-  `dateCreated` datetime NOT NULL,
-  `dateModified` datetime DEFAULT NULL COMMENT 'Null indicates first instance',
-  `dateDeletedOnline` datetime DEFAULT NULL,
-  `apiCreated` bit(1) NOT NULL,
-  `deleted` bit(1) NOT NULL,
-  `deletedOnline` bit(1) NOT NULL,
-  `hashValue` varchar(1000) NOT NULL,
   `text` varchar(10000) DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  KEY `Comment_Comment_FK` (`parentId`),
-  KEY `Comment_User_FK` (`userId`),
-  KEY `Comment_Channel_FK` (`channelId`),
-  KEY `Comment_Video_FK` (`videoId`),
-  CONSTRAINT `Comment_Channel_FK` FOREIGN KEY (`channelId`) REFERENCES `youtubechannel` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION,
-  CONSTRAINT `Comment_Comment_FK` FOREIGN KEY (`parentId`) REFERENCES `youtubecomment` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION,
-  CONSTRAINT `Comment_User_FK` FOREIGN KEY (`userId`) REFERENCES `youtubeuser` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION,
-  CONSTRAINT `Comment_Video_FK` FOREIGN KEY (`videoId`) REFERENCES `youtubevideo` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
+  PRIMARY KEY (`onlineEntityId`),
+  KEY `YoutubeComment_YoutubeComment_FK` (`parentId`),
+  CONSTRAINT `YoutubeComment_OnlineEntity_FK` FOREIGN KEY (`onlineEntityId`) REFERENCES `onlineentity` (`trackedEntityId`) ON DELETE NO ACTION ON UPDATE NO ACTION,
+  CONSTRAINT `YoutubeComment_YoutubeComment_FK` FOREIGN KEY (`parentId`) REFERENCES `youtubecomment` (`onlineEntityId`) ON DELETE NO ACTION ON UPDATE NO ACTION
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci COMMENT='This table is a combination of youtube comment / comment thread fields; and data to be used locally. The youtube ETag field is a youtube fingerprint that also shows if the comment was modified. The rest of the foreign key relationships are for local tables. API created comments imply that the associated user was parsed out of the comment data from the browser; and the created date corresponds to the date that the comment was parsed.';
 
 -- Data exporting was unselected.
@@ -160,13 +225,13 @@ CREATE TABLE IF NOT EXISTS `youtubecomment` (
 -- Dumping structure for table YoutubeArchiver.youtubecommenthistorical
 DROP TABLE IF EXISTS `youtubecommenthistorical`;
 CREATE TABLE IF NOT EXISTS `youtubecommenthistorical` (
-  `id` varchar(100) NOT NULL DEFAULT '',
+  `trackedEntityId` varchar(100) NOT NULL DEFAULT '',
   `commentId` varchar(100) NOT NULL,
-  `dateCreated` datetime NOT NULL,
-  `apiCreated` bit(1) NOT NULL,
-  `hashValue` varchar(1000) NOT NULL COMMENT 'etag or computed hash value',
   `text` varchar(10000) DEFAULT NULL,
-  PRIMARY KEY (`id`)
+  PRIMARY KEY (`trackedEntityId`),
+  KEY `YoutubeCommentHistorical_YoutubeComment_FK` (`commentId`),
+  CONSTRAINT `YoutubeCommentHistorical_TrackedEntity_FK` FOREIGN KEY (`trackedEntityId`) REFERENCES `trackedentity` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION,
+  CONSTRAINT `YoutubeCommentHistorical_YoutubeComment_FK` FOREIGN KEY (`commentId`) REFERENCES `youtubecomment` (`onlineEntityId`) ON DELETE NO ACTION ON UPDATE NO ACTION
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
 -- Data exporting was unselected.
@@ -174,18 +239,12 @@ CREATE TABLE IF NOT EXISTS `youtubecommenthistorical` (
 -- Dumping structure for table YoutubeArchiver.youtubeuser
 DROP TABLE IF EXISTS `youtubeuser`;
 CREATE TABLE IF NOT EXISTS `youtubeuser` (
-  `id` varchar(100) NOT NULL,
+  `onlineEntityId` varchar(100) NOT NULL,
   `name` varchar(100) NOT NULL,
   `userIconURL` varchar(3000) DEFAULT NULL,
   `verified` bit(1) NOT NULL,
-  `apiCreated` bit(1) NOT NULL,
-  `deleted` bit(1) NOT NULL,
-  `deletedOnline` bit(1) NOT NULL,
-  `dateCreated` datetime NOT NULL,
-  `dateModified` datetime DEFAULT NULL COMMENT 'Null indicates first instance',
-  `dateDeletedOnline` datetime DEFAULT NULL,
-  `hashValue` varchar(1000) NOT NULL DEFAULT '' COMMENT 'etag or computed application value',
-  PRIMARY KEY (`id`)
+  PRIMARY KEY (`onlineEntityId`),
+  CONSTRAINT `YoutubeUser_OnlineEntity_FK` FOREIGN KEY (`onlineEntityId`) REFERENCES `onlineentity` (`trackedEntityId`) ON DELETE NO ACTION ON UPDATE NO ACTION
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci COMMENT='This is a local collection of user data based on return values from the youtube google api.';
 
 -- Data exporting was unselected.
@@ -197,10 +256,10 @@ CREATE TABLE IF NOT EXISTS `youtubeuserchannelmap` (
   `userId` varchar(100) NOT NULL,
   `channelId` varchar(100) NOT NULL,
   PRIMARY KEY (`id`),
-  KEY `MAP_USER_FK` (`userId`),
-  KEY `MAP_CHANNEL_FK` (`channelId`),
-  CONSTRAINT `MAP_CHANNEL_FK` FOREIGN KEY (`channelId`) REFERENCES `youtubechannel` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION,
-  CONSTRAINT `MAP_USER_FK` FOREIGN KEY (`userId`) REFERENCES `youtubeuser` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
+  KEY `MAP_YoutubeUser_FK` (`userId`),
+  KEY `MAP_YoutubeChannel_FK` (`channelId`),
+  CONSTRAINT `MAP_YoutubeChannel_FK` FOREIGN KEY (`channelId`) REFERENCES `youtubechannel` (`onlineEntityId`) ON DELETE NO ACTION ON UPDATE NO ACTION,
+  CONSTRAINT `MAP_YoutubeUser_FK` FOREIGN KEY (`userId`) REFERENCES `youtubeuser` (`onlineEntityId`) ON DELETE NO ACTION ON UPDATE NO ACTION
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
 -- Data exporting was unselected.
@@ -208,20 +267,14 @@ CREATE TABLE IF NOT EXISTS `youtubeuserchannelmap` (
 -- Dumping structure for table YoutubeArchiver.youtubevideo
 DROP TABLE IF EXISTS `youtubevideo`;
 CREATE TABLE IF NOT EXISTS `youtubevideo` (
-  `id` varchar(100) NOT NULL,
+  `onlineEntityId` varchar(100) NOT NULL,
   `channelId` varchar(100) NOT NULL,
   `title` varchar(100) DEFAULT NULL,
   `imageURL` varchar(3000) DEFAULT NULL,
-  `hashValue` varchar(1000) NOT NULL COMMENT 'Independent of extension hash value',
-  `apiCreated` bit(1) NOT NULL,
-  `deleted` bit(1) NOT NULL,
-  `deletedOnline` bit(1) NOT NULL,
-  `dateCreated` datetime NOT NULL,
-  `dateModified` datetime DEFAULT NULL,
-  `dateDeletedOnline` datetime DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  KEY `VIDEO_CHANNEL_FK` (`channelId`),
-  CONSTRAINT `VIDEO_CHANNEL_FK` FOREIGN KEY (`channelId`) REFERENCES `youtubechannel` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
+  PRIMARY KEY (`onlineEntityId`),
+  KEY `YoutubeVideo_YoutubeChannel_FK` (`channelId`),
+  CONSTRAINT `YoutubeVideo_OnlineEntity_FK` FOREIGN KEY (`onlineEntityId`) REFERENCES `onlineentity` (`trackedEntityId`) ON DELETE NO ACTION ON UPDATE NO ACTION,
+  CONSTRAINT `YoutubeVideo_YoutubeChannel_FK` FOREIGN KEY (`channelId`) REFERENCES `youtubechannel` (`onlineEntityId`) ON DELETE NO ACTION ON UPDATE NO ACTION
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
 -- Data exporting was unselected.
@@ -243,16 +296,36 @@ CREATE TABLE IF NOT EXISTS `youtubevideoextension` (
   `fileName` varchar(300) DEFAULT NULL,
   `description` varchar(10000) DEFAULT NULL,
   PRIMARY KEY (`videoId`),
-  CONSTRAINT `VideoExtension_Video_FK` FOREIGN KEY (`videoId`) REFERENCES `youtubevideo` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
+  CONSTRAINT `YoutubeVideoExtension_YoutubeVideo_FK` FOREIGN KEY (`videoId`) REFERENCES `youtubevideo` (`onlineEntityId`) ON DELETE NO ACTION ON UPDATE NO ACTION
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci COMMENT='Extended properties for youtube video entities';
 
 -- Data exporting was unselected.
 
 -- Removing temporary table and create final VIEW structure
+DROP TABLE IF EXISTS `channel`;
+CREATE ALGORITHM=UNDEFINED SQL SECURITY DEFINER VIEW `channel` AS SELECT online.trackedEntityId id, online.unread, online.important, online.suspicious, online.malicious, online.dateDeletedOnline,
+		 entity.dateCreated, entity.dateModified, entity.dateDeleted, entity.apiCreated, entity.hashValue,
+		 yc.`name`, yc.imageURL, yc.`description`, yc.followerCount, yc.verified
+		 
+FROM youtubechannel yc 
+JOIN onlineentity online ON yc.onlineEntityId = online.trackedEntityId 
+JOIN trackedentity entity ON online.trackedEntityId = entity.id 
+;
+
+-- Removing temporary table and create final VIEW structure
 DROP TABLE IF EXISTS `video`;
-CREATE ALGORITHM=UNDEFINED SQL SECURITY DEFINER VIEW `video` AS SELECT * FROM youtubevideo video
-JOIN youtubevideoextension videoExtension 
-ON video.id = videoExtension.videoId 
+CREATE ALGORITHM=UNDEFINED SQL SECURITY DEFINER VIEW `video` AS SELECT entity.trackedEntityId id, entity.unread, entity.important, entity.suspicious, entity.malicious, 
+		 tracked.dateCreated, tracked.dateModified, tracked.dateDeleted, tracked.apiCreated, tracked.hashValue,
+	    video.channelId channelId, video.title, video.imageURL, 
+	    videoExtension.duration, videoExtension.viewCount, videoExtension.likeCount,
+	    videoExtension.commentCount, videoExtension.isLive, videoExtension.wasLive,
+	    videoExtension.isDownloaded, videoExtension.isAudioOnlyDownload, videoExtension.formatExtension,
+	    videoExtension.fullTitle, videoExtension.fileName, videoExtension.`description`
+	    
+FROM youtubevideo video
+JOIN youtubevideoextension videoExtension ON video.onlineEntityId = videoExtension.videoId 
+JOIN onlineentity entity ON video.onlineEntityId = entity.trackedEntityId
+JOIN trackedentity tracked ON entity.trackedEntityId = tracked.id 
 ;
 
 /*!40103 SET TIME_ZONE=IFNULL(@OLD_TIME_ZONE, 'system') */;

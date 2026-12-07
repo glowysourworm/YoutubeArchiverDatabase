@@ -8,6 +8,7 @@ module YoutubeArchiverDatabase {
     requires tools.jackson.databind;
     requires google.api.client;
     requires java.desktop;
+    requires jakarta.transaction;
 
     // Jakarta / Hibernate Issue:  It's trying to reflect the private fields rather that use the properties. So,
     //                             instead of making them public, we'll follow the suggested route of "opening the

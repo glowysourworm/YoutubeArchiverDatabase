@@ -5,11 +5,13 @@ import YoutubeArchiverDatabase.IYoutubeArchiverInitializer;
 import YoutubeArchiverDatabase.Logging.LogMessage;
 import YoutubeArchiverDatabase.Model.*;
 import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
+import YoutubeArchiverDatabase.Utility.UtilityModel.YoutubeDownloader.LiveChat.YoutubeLiveChat;
 import YoutubeArchiverDatabase.Utility.UtilityModel.YoutubeDownloader.VideoMetadata.YoutubeVideoMetadata;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 public class YoutubeEntityService implements IYoutubeArchiverInitializer
@@ -55,7 +57,7 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
                 this.localComments.putAll(entities
                                   .stream()
                                   .map(LocalComment.class::cast)
-                                  .collect(Collectors.toMap(item -> ((LocalComment)item).getId(),
+                                  .collect(Collectors.toMap(item -> ((LocalComment)item).GetId(),
                                                             item -> item)));
             }
             else if (entityType == UserGroup.class)
@@ -64,7 +66,7 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
                 this.userGroups.putAll(entities
                                .stream()
                                .map(UserGroup.class::cast)
-                               .collect(Collectors.toMap(item -> ((UserGroup)item).getId(),
+                               .collect(Collectors.toMap(item -> ((UserGroup)item).GetId(),
                                                          item -> item)));
             }
             else if (entityType == YoutubeChannel.class)
@@ -73,7 +75,7 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
                 this.youtubeChannels.putAll(entities
                                .stream()
                                .map(YoutubeChannel.class::cast)
-                               .collect(Collectors.toMap(item -> ((YoutubeChannel)item).getId(),
+                               .collect(Collectors.toMap(item -> ((YoutubeChannel)item).GetId(),
                                                          item -> item)));
             }
             else if (entityType == YoutubeComment.class)
@@ -82,7 +84,7 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
                 this.youtubeComments.putAll(entities
                                .stream()
                                .map(YoutubeComment.class::cast)
-                               .collect(Collectors.toMap(item -> ((YoutubeComment)item).getId(),
+                               .collect(Collectors.toMap(item -> ((YoutubeComment)item).GetId(),
                                                          item -> item)));
             }
             else if (entityType == YoutubeCommentHistorical.class)
@@ -91,7 +93,7 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
                 this.youtubeCommentHistoricals.putAll(entities
                                .stream()
                                .map(YoutubeCommentHistorical.class::cast)
-                               .collect(Collectors.toMap(item -> ((YoutubeCommentHistorical)item).getId(),
+                               .collect(Collectors.toMap(item -> ((YoutubeCommentHistorical)item).GetId(),
                                                          item -> item)));
             }
             else if (entityType == YoutubeUser.class)
@@ -100,7 +102,7 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
                 this.youtubeUsers.putAll(entities
                                .stream()
                                .map(YoutubeUser.class::cast)
-                               .collect(Collectors.toMap(item -> ((YoutubeUser)item).getId(),
+                               .collect(Collectors.toMap(item -> ((YoutubeUser)item).GetId(),
                                                          item -> item)));
             }
             else if (entityType == YoutubeVideo.class)
@@ -109,7 +111,7 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
                 this.youtubeVideos.putAll(entities
                                .stream()
                                .map(YoutubeVideo.class::cast)
-                               .collect(Collectors.toMap(item -> ((YoutubeVideo)item).getId(),
+                               .collect(Collectors.toMap(item -> ((YoutubeVideo)item).GetId(),
                                                          item -> item)));
             }
             else if (entityType == YoutubeVideoExtension.class)
@@ -118,7 +120,7 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
                 this.youtubeVideoExtensions.putAll(entities
                                .stream()
                                .map(YoutubeVideoExtension.class::cast)
-                               .collect(Collectors.toMap(item -> ((YoutubeVideoExtension)item).getId(),
+                               .collect(Collectors.toMap(item -> ((YoutubeVideoExtension)item).GetId(),
                                                          item -> item)));
             }
 
@@ -232,6 +234,30 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
         }
     }
 
+    public List<YoutubeChat> GetVideoLiveChat(String videoId)
+    {
+        // Cached Entities
+//        if (this.youtubeVideos.containsKey(videoId))
+//        {
+//            return this.youtubeComments
+//                        .values()
+//                        .stream()
+//                        .filter(comment -> comment.getVideo().getId().equals(videoId))
+//                        .collect(Collectors.toList());
+//        }
+
+        // Database (we'll figure out what to do to re-cache later) (TODO: Database Triggers / Re-Cache)
+        try(var connection = new YoutubeArchiverDatabaseConnection(this.configuration))
+        {
+            return connection.GetLiveChatForVideo(videoId);
+        }
+        catch (Exception e)
+        {
+            ApplicationHelpers.Log(LogMessage.Error("Error reading entity data from database:  " + e.getMessage(), e));
+            return new ArrayList<>();
+        }
+    }
+
     /// Initializes the component with the application configuration
     ///
     /// @param configuration Application configuration
@@ -248,7 +274,7 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
         return this.configuration != null;
     }
 
-    /// Applys yt-dlp metadata result to the proper database entities
+    /// Applies yt-dlp metadata result to the proper database entities
     /// @param metadata Result entity from yt-dlp service
     /// @return True / False for success or failure
     public boolean ApplyMetadataResult(YoutubeVideoMetadata metadata)
@@ -359,6 +385,50 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
             return true;
         }
         catch ( Exception e)
+        {
+            ApplicationHelpers.Log(LogMessage.Error("Error updating Youtube Archiver Database:  " + e.getMessage(), e));
+            return false;
+        }
+    }
+
+    /// Applies live chat messages from the yt-dlp service
+    /// @param liveChat Live chat messages and related data
+    /// @return success / failure
+    public boolean ApplyLiveChatResult(YoutubeLiveChat liveChat)
+    {
+        try(var connection = new YoutubeArchiverDatabaseConnection(this.configuration))
+        {
+            // Verify YoutubeVideo
+            var youtubeVideo = connection.GetEntity(YoutubeVideo.class, liveChat.videoId);
+
+            if (youtubeVideo == null)
+            {
+                ApplicationHelpers.Log(LogMessage.Error("Cannot find YoutubeVideo:  " + liveChat.videoId));
+                return false;
+            }
+
+            // Add / Update YoutubeChat(s)
+            for (var chat : liveChat.liveChatMessages)
+            {
+                var youtubeChat = new YoutubeChat();
+
+                youtubeChat.SetId(UUID.randomUUID().toString());
+                youtubeChat.setMessage(chat.messageText);
+                youtubeChat.setPostedTimestamp(chat.messageTimestamp);
+                youtubeChat.setUserChannelId(chat.authorChannelId);
+                youtubeChat.setUserImageUrl(chat.authorImageUrl);
+                youtubeChat.setUserSimpleName(chat.authorSimpleName);
+                youtubeChat.setVideo(youtubeVideo);
+                youtubeChat.setVideoTimestamp(chat.videoTimestamp);
+
+                if (YoutubeEntityValidator.Validate(youtubeChat))
+                    connection.AddUpdateHashedEntity(youtubeChat);
+                else
+                    ApplicationHelpers.Log(LogMessage.Error("Invalid Youtube Chat Message (cannot perform insert)"));
+            }
+            return true;
+        }
+        catch (Exception e)
         {
             ApplicationHelpers.Log(LogMessage.Error("Error updating Youtube Archiver Database:  " + e.getMessage(), e));
             return false;
