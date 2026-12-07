@@ -396,6 +396,8 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
     /// @return success / failure
     public boolean ApplyLiveChatResult(YoutubeLiveChat liveChat)
     {
+        var entityValidator = new YoutubeEntityValidator();
+
         try(var connection = new YoutubeArchiverDatabaseConnection(this.configuration))
         {
             // Verify YoutubeVideo
@@ -421,10 +423,10 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
                 youtubeChat.setVideo(youtubeVideo);
                 youtubeChat.setVideoTimestamp(chat.videoTimestamp);
 
-                if (YoutubeEntityValidator.Validate(youtubeChat))
+                if (entityValidator.Validate(youtubeChat))
                     connection.AddUpdateHashedEntity(youtubeChat);
                 else
-                    ApplicationHelpers.Log(LogMessage.Error("Invalid Youtube Chat Message (cannot perform insert)"));
+                    ApplicationHelpers.Log(LogMessage.Error("Invalid Youtube Chat Message (cannot perform insert):  " + entityValidator.GetLastValidationMessage()));
             }
             return true;
         }

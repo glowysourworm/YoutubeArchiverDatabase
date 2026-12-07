@@ -164,9 +164,9 @@ public class YoutubeEntityMapper
 
         result.SetId(comment.id);
         result.setParent(parent);
-        result.setChannelId(channel.GetId());
-        result.setVideoId(video.GetId());
-        result.setUserId(user.GetId());
+        result.setChannel(channel);
+        result.setVideo(video);
+        result.setUser(user);
 
         result.setDateCreated(Instant.ofEpochSecond(comment.timestamp));
 

@@ -38,4 +38,5 @@ public abstract class YoutubeArchiverEntityBase
     public abstract void setDateDeleted(Instant value);
     public abstract void setApiCreated(Boolean value);
     public abstract void setHashValue(String vlaue);
+
 }

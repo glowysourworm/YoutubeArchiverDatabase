@@ -24,15 +24,18 @@ public class YoutubeComment extends YoutubeArchiverEntityBase
     @JoinColumn(name = "parentId")
     private YoutubeComment parent;
 
-    @Column(name = "userId", nullable = false, length = 100)
-    private String userId;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "userId", nullable = false)
+    private YoutubeUser user;
 
-    @Column(name = "channelId", nullable = false, length = 100)
-    private String channelId;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "channelId", nullable = false)
+    private YoutubeChannel channel;
 
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @ColumnDefault("''")
-    @Column(name = "videoId", nullable = false, length = 100)
-    private String videoId;
+    @JoinColumn(name = "videoId", nullable = false)
+    private YoutubeVideo video;
 
     @Column(name = "text", length = 10000)
     private String text;
@@ -67,34 +70,34 @@ public class YoutubeComment extends YoutubeArchiverEntityBase
         this.parent = parent;
     }
 
-    public String getUserId()
+    public YoutubeUser getUser()
     {
-        return userId;
+        return user;
     }
 
-    public void setUserId(String userId)
+    public void setUser(YoutubeUser user)
     {
-        this.userId = userId;
+        this.user = user;
     }
 
-    public String getChannelId()
+    public YoutubeChannel getChannel()
     {
-        return channelId;
+        return channel;
     }
 
-    public void setChannelId(String channelId)
+    public void setChannel(YoutubeChannel channel)
     {
-        this.channelId = channelId;
+        this.channel = channel;
     }
 
-    public String getVideoId()
+    public YoutubeVideo getVideo()
     {
-        return videoId;
+        return video;
     }
 
-    public void setVideoId(String videoId)
+    public void setVideo(YoutubeVideo video)
     {
-        this.videoId = videoId;
+        this.video = video;
     }
 
     public String getText()

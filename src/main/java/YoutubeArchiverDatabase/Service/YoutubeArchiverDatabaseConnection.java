@@ -405,9 +405,15 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
             configuration.addProperties(properties);
 
             // ORM Classes
+            configuration.addAnnotatedClass(Channel.class);
             configuration.addAnnotatedClass(LocalComment.class);
+            configuration.addAnnotatedClass(OnlineEntity.class);
+            configuration.addAnnotatedClass(SearchFilter.class);
+            configuration.addAnnotatedClass(ServiceRunner.class);
+            configuration.addAnnotatedClass(TrackedEntity.class);
             configuration.addAnnotatedClass(UserGroup.class);
             configuration.addAnnotatedClass(UserGroupUserMap.class);
+            configuration.addAnnotatedClass(Video.class);
             configuration.addAnnotatedClass(YoutubeChannel.class);
             configuration.addAnnotatedClass(YoutubeChat.class);
             configuration.addAnnotatedClass(YoutubeComment.class);
@@ -416,7 +422,6 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
             configuration.addAnnotatedClass(YoutubeUserChannelMap.class);
             configuration.addAnnotatedClass(YoutubeVideo.class);
             configuration.addAnnotatedClass(YoutubeVideoExtension.class);
-            configuration.addAnnotatedClass(Video.class);
 
             sessionFactory = configuration.buildSessionFactory();
         }
