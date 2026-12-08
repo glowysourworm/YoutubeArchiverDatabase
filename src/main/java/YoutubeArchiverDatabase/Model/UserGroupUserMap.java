@@ -22,6 +22,12 @@ public class UserGroupUserMap extends YoutubeArchiverEntityBase
     @JoinColumn(name = "userGroupId", nullable = false)
     private UserGroup userGroup;
 
+    public UserGroupUserMap()
+    {
+        this.user = new YoutubeUser();
+        this.userGroup = new UserGroup();
+    }
+
     public String getId()
     {
         return id;
@@ -69,6 +75,20 @@ public class UserGroupUserMap extends YoutubeArchiverEntityBase
     public void SetId(String primaryId)
     {
         this.setId(primaryId);
+    }
+
+    /// Returns the OnlineEntity (Base) associated with this entity hierarchy
+    @Override
+    public OnlineEntity GetOnlineEntity()
+    {
+        return null;
+    }
+
+    /// Returns the TrackedEntity (Base) associated with this entity hierarchy
+    @Override
+    public TrackedEntity GetTrackedEntity()
+    {
+        return null;
     }
 
     @Override

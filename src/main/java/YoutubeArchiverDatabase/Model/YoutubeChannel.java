@@ -32,6 +32,16 @@ public class YoutubeChannel extends YoutubeArchiverEntityBase
     @Column(name = "verified")
     private Boolean verified;
 
+    public YoutubeChannel()
+    {
+        this.onlineentity = new OnlineEntity();
+        this.verified = false;
+        this.followerCount = 0;
+        this.description = "";
+        this.imageURL = "";
+        this.name = "";
+    }
+
     public String getOnlineEntityId()
     {
         return onlineEntityId;
@@ -118,7 +128,22 @@ public class YoutubeChannel extends YoutubeArchiverEntityBase
     @Override
     public void SetId(String primaryId)
     {
+        this.onlineEntityId = primaryId;
         this.onlineentity.SetId(primaryId);
+    }
+
+    /// Returns the OnlineEntity (Base) associated with this entity hierarchy
+    @Override
+    public OnlineEntity GetOnlineEntity()
+    {
+        return this.onlineentity;
+    }
+
+    /// Returns the TrackedEntity (Base) associated with this entity hierarchy
+    @Override
+    public TrackedEntity GetTrackedEntity()
+    {
+        return this.onlineentity.GetTrackedEntity();
     }
 
     @Override

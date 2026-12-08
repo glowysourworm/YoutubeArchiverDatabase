@@ -17,6 +17,57 @@ public class YoutubeEntityValidator
         return this.validationMessage;
     }
 
+    public <T extends YoutubeArchiverEntityBase> boolean Validate(T entity)
+    {
+        if (entity.getClass().equals(LocalComment.class))
+            return Validate((LocalComment) entity);
+
+        else if (entity.getClass().equals(SearchFilter.class))
+            return Validate((SearchFilter) entity);
+
+        else if (entity.getClass().equals(ServiceRunner.class))
+            return Validate((ServiceRunner) entity);
+
+        else if (entity.getClass().equals(YoutubeUser.class))
+            return Validate((YoutubeUser) entity);
+
+        else if (entity.getClass().equals(UserGroup.class))
+            return Validate((UserGroup) entity);
+
+        else if (entity.getClass().equals(YoutubeUserChannelMap.class))
+            return Validate((YoutubeUserChannelMap) entity);
+
+        else if (entity.getClass().equals(UserGroupUserMap.class))
+            return Validate((UserGroupUserMap) entity);
+
+        else if (entity.getClass().equals(YoutubeComment.class))
+            return Validate((YoutubeComment) entity);
+
+        else if (entity.getClass().equals(YoutubeCommentHistorical.class))
+            return Validate((YoutubeCommentHistorical) entity);
+
+        else if (entity.getClass().equals(YoutubeChannel.class))
+            return Validate((YoutubeChannel) entity);
+
+        else if (entity.getClass().equals(YoutubeVideo.class))
+            return Validate((YoutubeVideo) entity);
+
+        else if (entity.getClass().equals(YoutubeVideoExtension.class))
+            return Validate((YoutubeVideoExtension) entity);
+
+        else if (entity.getClass().equals(YoutubeChat.class))
+            return Validate((YoutubeChat) entity);
+
+        else if (entity.getClass().equals(OnlineEntity.class))
+            return Validate((OnlineEntity) entity);
+
+        else if (entity.getClass().equals(TrackedEntity.class))
+            return Validate((TrackedEntity) entity);
+
+        else
+            throw new IllegalArgumentException("Unknown entity type");
+    }
+
     public boolean Validate(LocalComment entity)
     {
         if (entity == null)

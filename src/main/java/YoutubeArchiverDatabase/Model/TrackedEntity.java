@@ -30,6 +30,15 @@ public class TrackedEntity extends YoutubeArchiverEntityBase
     @Column(name = "hashValue", nullable = false, length = 1000)
     private String hashValue;
 
+    public TrackedEntity()
+    {
+        this.dateCreated =  Instant.now();
+        this.dateModified = Instant.now();
+        this.dateDeleted = null;
+        this.apiCreated = false;
+        this.hashValue = "";
+    }
+
     public String getId()
     {
         return id;
@@ -107,6 +116,20 @@ public class TrackedEntity extends YoutubeArchiverEntityBase
     public void SetId(String primaryId)
     {
         this.setId(primaryId);
+    }
+
+    /// Returns the OnlineEntity (Base) associated with this entity hierarchy
+    @Override
+    public OnlineEntity GetOnlineEntity()
+    {
+        return null;
+    }
+
+    /// Returns the TrackedEntity (Base) associated with this entity hierarchy
+    @Override
+    public TrackedEntity GetTrackedEntity()
+    {
+        return this;
     }
 
     @Override

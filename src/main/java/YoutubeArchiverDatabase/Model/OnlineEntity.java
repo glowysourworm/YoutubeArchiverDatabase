@@ -32,6 +32,16 @@ public class OnlineEntity extends YoutubeArchiverEntityBase
     @Column(name = "malicious", nullable = false)
     private Boolean malicious;
 
+    public OnlineEntity()
+    {
+        this.trackedentity = new TrackedEntity();
+        this.unread = false;
+        this.important = false;
+        this.suspicious = false;
+        this.malicious = false;
+        this.dateDeletedOnline = null;
+    }
+
     public String getTrackedEntityId()
     {
         return trackedEntityId;
@@ -118,7 +128,22 @@ public class OnlineEntity extends YoutubeArchiverEntityBase
     @Override
     public void SetId(String primaryId)
     {
+        this.trackedEntityId = primaryId;
         this.trackedentity.SetId(primaryId);
+    }
+
+    /// Returns the OnlineEntity (Base) associated with this entity hierarchy
+    @Override
+    public OnlineEntity GetOnlineEntity()
+    {
+        return this;
+    }
+
+    /// Returns the TrackedEntity (Base) associated with this entity hierarchy
+    @Override
+    public TrackedEntity GetTrackedEntity()
+    {
+        return this.trackedentity;
     }
 
     @Override

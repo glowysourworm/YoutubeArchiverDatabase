@@ -54,6 +54,11 @@ public class YoutubeVideoExtension extends YoutubeArchiverEntityBase
     @Column(name = "description", length = 10000)
     private String description;
 
+    public YoutubeVideoExtension()
+    {
+        this.youtubevideo = new YoutubeVideo();
+    }
+
     public String getVideoId()
     {
         return videoId;
@@ -210,7 +215,24 @@ public class YoutubeVideoExtension extends YoutubeArchiverEntityBase
     @Override
     public void SetId(String primaryId)
     {
+        this.videoId = primaryId;
         this.youtubevideo.SetId(primaryId);
+    }
+
+    /// Returns the OnlineEntity (Base) associated with this entity hierarchy
+    @Override
+    public OnlineEntity GetOnlineEntity()
+    {
+        // This is an extension table
+        return null;
+    }
+
+    /// Returns the TrackedEntity (Base) associated with this entity hierarchy
+    @Override
+    public TrackedEntity GetTrackedEntity()
+    {
+        // This is an extension table
+        return null;
     }
 
     @Override

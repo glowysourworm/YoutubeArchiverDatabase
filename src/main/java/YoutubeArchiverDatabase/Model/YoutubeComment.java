@@ -40,6 +40,16 @@ public class YoutubeComment extends YoutubeArchiverEntityBase
     @Column(name = "text", length = 10000)
     private String text;
 
+    public YoutubeComment()
+    {
+        this.onlineentity = new  OnlineEntity();
+        this.video = new  YoutubeVideo();
+        this.channel = new  YoutubeChannel();
+        this.user = new YoutubeUser();
+        this.parent = null;
+        this.text = "";
+    }
+
     public String getOnlineEntityId()
     {
         return onlineEntityId;
@@ -126,7 +136,22 @@ public class YoutubeComment extends YoutubeArchiverEntityBase
     @Override
     public void SetId(String primaryId)
     {
+        this.onlineEntityId = primaryId;
         this.onlineentity.SetId(primaryId);
+    }
+
+    /// Returns the OnlineEntity (Base) associated with this entity hierarchy
+    @Override
+    public OnlineEntity GetOnlineEntity()
+    {
+        return this.onlineentity;
+    }
+
+    /// Returns the TrackedEntity (Base) associated with this entity hierarchy
+    @Override
+    public TrackedEntity GetTrackedEntity()
+    {
+        return this.onlineentity.GetTrackedEntity();
     }
 
     @Override

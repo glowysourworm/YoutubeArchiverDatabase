@@ -27,6 +27,9 @@ public final class YoutubeEntityHashCalculator
         else if (entity.getClass() == YoutubeVideo.class)
             return CreateHashValue((YoutubeVideo) entity);
 
+        else if (entity.getClass() == YoutubeVideoExtension.class)
+            return CreateHashValue((YoutubeVideoExtension) entity);
+
         else
             throw new IllegalArgumentException("Entity type not recognized:  Must derive from YoutubeArchiverHashedEntity");
     }
@@ -43,10 +46,10 @@ public final class YoutubeEntityHashCalculator
         else
         {
             return String.valueOf(Objects.hash(channel.getDescription(),
-                                    channel.getImageURL(),
-                                    channel.getName(),
-                                    channel.getFollowerCount(),
-                                    channel.getVerified()));
+                                               channel.getImageURL(),
+                                               channel.getName(),
+                                               channel.getFollowerCount(),
+                                               channel.getVerified()));
         }
     }
 
@@ -109,6 +112,33 @@ public final class YoutubeEntityHashCalculator
             // Field Values:  see yt-dlp. this data is kept online; and will be consistent with the method of download.
             return String.valueOf(Objects.hash(video.getTitle(),
                                                video.getImageURL()));
+        }
+    }
+
+    /// Creates the hash value for the entity YoutubeVideoExtension (takes into account the logic of how the entity was created)
+    /// @param videoExtension The videoExtension which is to be directly persisted
+    /// @return Calculated hash value
+    public static String CreateHashValue(YoutubeVideoExtension videoExtension)
+    {
+        if (videoExtension.getApiCreated())
+        {
+            return videoExtension.getHashValue();
+        }
+        else
+        {
+            // Field Values:  see yt-dlp. this data is kept online; and will be consistent with the method of download.
+            return String.valueOf(Objects.hash(videoExtension.getDuration(),
+                                               videoExtension.getViewCount(),
+                                               videoExtension.getLikeCount(),
+                                               videoExtension.getCommentCount(),
+                                               videoExtension.getIsLive(),
+                                               videoExtension.getWasLive(),
+                                               videoExtension.getIsDownloaded(),
+                                               videoExtension.getIsAudioOnlyDownload(),
+                                               videoExtension.getFormatExtension(),
+                                               videoExtension.getFullTitle(),
+                                               videoExtension.getFileName(),
+                                               videoExtension.getDescription()));
         }
     }
 }

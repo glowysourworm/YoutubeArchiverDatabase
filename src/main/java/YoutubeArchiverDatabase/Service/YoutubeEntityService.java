@@ -289,7 +289,7 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
             if (youtubeChannel == null)
             {
                 youtubeChannel = YoutubeEntityMapper.Map(metadata);
-                connection.AddUpdateHashedEntity(youtubeChannel);
+                connection.AddUpdateOnlineEntity(youtubeChannel);
             }
 
             // YoutubeVideo (hashed) <- YoutubeVideoExtension (non-hashed)
@@ -299,7 +299,7 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
             {
                 youtubeVideo = YoutubeEntityMapper.Map(youtubeChannel, metadata);
 
-                connection.AddUpdateHashedEntity(youtubeVideo);
+                connection.AddUpdateOnlineEntity(youtubeVideo);
             }
 
             // YoutubeVideoExtension: Add / Update
@@ -344,7 +344,7 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
                     youtubeUser = YoutubeEntityMapper.MapToUser(comment);
 
                 // -> Add / Update:  YoutubeUser
-                connection.AddUpdateHashedEntity(youtubeUser);
+                connection.AddUpdateOnlineEntity(youtubeUser);
 
                 // NOTE:  Setting parent intentionally to null - set in the second loop.
                 if (youtubeComment == null)
@@ -424,7 +424,7 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
                 youtubeChat.setVideoTimestamp(chat.videoTimestamp);
 
                 if (entityValidator.Validate(youtubeChat))
-                    connection.AddUpdateHashedEntity(youtubeChat);
+                    connection.AddUpdateTrackedEntity(youtubeChat);
                 else
                     ApplicationHelpers.Log(LogMessage.Error("Invalid Youtube Chat Message (cannot perform insert):  " + entityValidator.GetLastValidationMessage()));
             }

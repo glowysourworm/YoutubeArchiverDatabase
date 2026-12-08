@@ -29,6 +29,14 @@ public class LocalComment extends YoutubeArchiverEntityBase
     @Column(name = "text", length = 10000)
     private String text;
 
+    public LocalComment()
+    {
+        this.trackedentity = new TrackedEntity();
+        this.attachedTrackedEntity = new TrackedEntity();
+        this.important = false;
+        this.text = "";
+    }
+
     public String getTrackedEntityId()
     {
         return trackedEntityId;
@@ -95,7 +103,22 @@ public class LocalComment extends YoutubeArchiverEntityBase
     @Override
     public void SetId(String primaryId)
     {
+        this.trackedEntityId = primaryId;
         this.trackedentity.SetId(primaryId);
+    }
+
+    /// Returns the OnlineEntity (Base) associated with this entity hierarchy
+    @Override
+    public OnlineEntity GetOnlineEntity()
+    {
+        return null;
+    }
+
+    /// Returns the TrackedEntity (Base) associated with this entity hierarchy
+    @Override
+    public TrackedEntity GetTrackedEntity()
+    {
+        return this.trackedentity;
     }
 
     @Override

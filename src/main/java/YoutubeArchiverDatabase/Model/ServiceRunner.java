@@ -41,6 +41,19 @@ public class ServiceRunner extends YoutubeArchiverEntityBase
     @Column(name = "attemptCount", nullable = false)
     private Integer attemptCount;
 
+    public ServiceRunner()
+    {
+        this.trackedentity = new TrackedEntity();
+        this.videoMetadata = false;
+        this.videoComments = false;
+        this.videoLiveChats = false;
+        this.videoDownload = false;
+        this.videoDownloadAudioOnly = false;
+        this.channelVideoList = false;
+        this.averageTimeSeconds = 0.0;
+        this.attemptCount = 0;
+    }
+
     public String getTrackedEntityId()
     {
         return trackedEntityId;
@@ -157,7 +170,22 @@ public class ServiceRunner extends YoutubeArchiverEntityBase
     @Override
     public void SetId(String primaryId)
     {
+        this.trackedEntityId = primaryId;
         this.trackedentity.SetId(primaryId);
+    }
+
+    /// Returns the OnlineEntity (Base) associated with this entity hierarchy
+    @Override
+    public OnlineEntity GetOnlineEntity()
+    {
+        return null;
+    }
+
+    /// Returns the TrackedEntity (Base) associated with this entity hierarchy
+    @Override
+    public TrackedEntity GetTrackedEntity()
+    {
+        return this.trackedentity;
     }
 
     @Override

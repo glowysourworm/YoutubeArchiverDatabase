@@ -62,6 +62,11 @@ public class Channel extends YoutubeArchiverEntityBase
     @Column(name = "verified")
     private Boolean verified;
 
+    public Channel()
+    {
+
+    }
+
     public String getId()
     {
         return id;
@@ -189,6 +194,20 @@ public class Channel extends YoutubeArchiverEntityBase
     public String GetName()
     {
         return this.getName();
+    }
+
+    /// Returns the OnlineEntity (Base) associated with this entity hierarchy
+    @Override
+    public OnlineEntity GetOnlineEntity()
+    {
+        return null;
+    }
+
+    /// Returns the TrackedEntity (Base) associated with this entity hierarchy
+    @Override
+    public TrackedEntity GetTrackedEntity()
+    {
+        return null;
     }
 
     /// Returns true if the entity is (not) an OnlineEntity (remote)

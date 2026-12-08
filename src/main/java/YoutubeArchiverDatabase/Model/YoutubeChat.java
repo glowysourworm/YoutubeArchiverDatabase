@@ -39,6 +39,18 @@ public class YoutubeChat extends YoutubeArchiverEntityBase
     @Column(name = "message", nullable = false, length = 300)
     private String message;
 
+    public YoutubeChat()
+    {
+        this.onlineentity = new OnlineEntity();
+        this.video = new YoutubeVideo();
+        this.userChannelId = "";
+        this.userSimpleName = "";
+        this.userImageUrl = "";
+        this.postedTimestamp = Instant.now();
+        this.videoTimestamp = Instant.now();
+        this.message = "";
+    }
+
     public String getOnlineEntityId()
     {
         return onlineEntityId;
@@ -145,7 +157,22 @@ public class YoutubeChat extends YoutubeArchiverEntityBase
     @Override
     public void SetId(String primaryId)
     {
+        this.onlineEntityId = primaryId;
         this.onlineentity.SetId(primaryId);
+    }
+
+    /// Returns the OnlineEntity (Base) associated with this entity hierarchy
+    @Override
+    public OnlineEntity GetOnlineEntity()
+    {
+        return this.onlineentity;
+    }
+
+    /// Returns the TrackedEntity (Base) associated with this entity hierarchy
+    @Override
+    public TrackedEntity GetTrackedEntity()
+    {
+        return this.onlineentity.GetTrackedEntity();
     }
 
     @Override

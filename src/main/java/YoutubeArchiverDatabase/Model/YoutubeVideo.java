@@ -27,6 +27,14 @@ public class YoutubeVideo extends YoutubeArchiverEntityBase
     @Column(name = "imageURL", length = 3000)
     private String imageURL;
 
+    public YoutubeVideo()
+    {
+        this.onlineentity = new OnlineEntity();
+        this.channel = new YoutubeChannel();
+        this.title = "";
+        this.imageURL = "";
+    }
+
     public String getOnlineEntityId()
     {
         return onlineEntityId;
@@ -93,7 +101,22 @@ public class YoutubeVideo extends YoutubeArchiverEntityBase
     @Override
     public void SetId(String primaryId)
     {
+        this.onlineEntityId = primaryId;
         this.onlineentity.SetId(primaryId);
+    }
+
+    /// Returns the OnlineEntity (Base) associated with this entity hierarchy
+    @Override
+    public OnlineEntity GetOnlineEntity()
+    {
+        return this.onlineentity;
+    }
+
+    /// Returns the TrackedEntity (Base) associated with this entity hierarchy
+    @Override
+    public TrackedEntity GetTrackedEntity()
+    {
+        return this.onlineentity.GetTrackedEntity();
     }
 
     @Override
