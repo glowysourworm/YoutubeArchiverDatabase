@@ -55,7 +55,7 @@ public class YoutubeService
             {
                 var comment = new YoutubeComment();
 
-                comment.SetId(commentData.getId());
+                comment.setOnlineEntityId(commentData.getId());
 
                 result.add(comment);
             }

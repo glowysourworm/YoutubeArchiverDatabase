@@ -31,114 +31,79 @@ public final class YoutubeEntityHashCalculator
             return CreateHashValue((YoutubeVideoExtension) entity);
 
         else
-            throw new IllegalArgumentException("Entity type not recognized:  Must derive from YoutubeArchiverHashedEntity");
+            throw new IllegalArgumentException(
+                    "Entity type not recognized:  Must derive from YoutubeArchiverHashedEntity");
     }
 
     /// Creates the hash value for the entity YoutubeChannel (takes into account the logic of how the entity was created)
+    ///
     /// @param channel The channel which is to be directly persisted
     /// @return Calculated hash value
     public static String CreateHashValue(YoutubeChannel channel)
     {
-        if (channel.getApiCreated())
-        {
-            return channel.getHashValue();
-        }
-        else
-        {
-            return String.valueOf(Objects.hash(channel.getDescription(),
-                                               channel.getImageURL(),
-                                               channel.getName(),
-                                               channel.getFollowerCount(),
-                                               channel.getVerified()));
-        }
+        return String.valueOf(Objects.hash(channel.getDescription(),
+                                           channel.getImageURL(),
+                                           channel.getName(),
+                                           channel.getFollowerCount(),
+                                           channel.getVerified()));
     }
 
     /// Creates the hash value for the entity YoutubeComment (takes into account the logic of how the entity was created)
+    ///
     /// @param comment The comment which is to be directly persisted
     /// @return Calculated hash value
     public static String CreateHashValue(YoutubeComment comment)
     {
-        if (comment.getApiCreated())
-        {
-            return comment.getHashValue();
-        }
-        else
-        {
-            return String.valueOf(Objects.hash(comment.getText()));
-        }
+        return String.valueOf(Objects.hash(comment.getText()));
     }
 
     /// Creates the hash value for the entity YoutubeCommentHistorical (takes into account the logic of how the entity was created)
+    ///
     /// @param comment The comment which is to be directly persisted
     /// @return Calculated hash value
     public static String CreateHashValue(YoutubeCommentHistorical comment)
     {
-        if (comment.getApiCreated())
-        {
-            return comment.getHashValue();
-        }
-        else
-        {
-            return String.valueOf(Objects.hash(comment.getText()));
-        }
+        return String.valueOf(Objects.hash(comment.getText()));
     }
 
     /// Creates the hash value for the entity YoutubeUser (takes into account the logic of how the entity was created)
+    ///
     /// @param user The user which is to be directly persisted
     /// @return Calculated hash value
     public static String CreateHashValue(YoutubeUser user)
     {
-        if (user.getApiCreated())
-        {
-            return user.getHashValue();
-        }
-        else
-        {
-            return String.valueOf(Objects.hash(user.getName(), user.getUserIconURL(), user.getVerified()));
-        }
+        return String.valueOf(Objects.hash(user.getName(), user.getUserIconURL(), user.getVerified()));
     }
 
     /// Creates the hash value for the entity YoutubeVideo (takes into account the logic of how the entity was created)
+    ///
     /// @param video The video which is to be directly persisted
     /// @return Calculated hash value
     public static String CreateHashValue(YoutubeVideo video)
     {
-        if (video.getApiCreated())
-        {
-            return video.getHashValue();
-        }
-        else
-        {
-            // Field Values:  see yt-dlp. this data is kept online; and will be consistent with the method of download.
-            return String.valueOf(Objects.hash(video.getTitle(),
-                                               video.getImageURL()));
-        }
+        // Field Values:  see yt-dlp. this data is kept online; and will be consistent with the method of download.
+        return String.valueOf(Objects.hash(video.getTitle(),
+                                           video.getImageURL()));
     }
 
     /// Creates the hash value for the entity YoutubeVideoExtension (takes into account the logic of how the entity was created)
+    ///
     /// @param videoExtension The videoExtension which is to be directly persisted
     /// @return Calculated hash value
     public static String CreateHashValue(YoutubeVideoExtension videoExtension)
     {
-        if (videoExtension.getApiCreated())
-        {
-            return videoExtension.getHashValue();
-        }
-        else
-        {
-            // Field Values:  see yt-dlp. this data is kept online; and will be consistent with the method of download.
-            return String.valueOf(Objects.hash(videoExtension.getDuration(),
-                                               videoExtension.getViewCount(),
-                                               videoExtension.getLikeCount(),
-                                               videoExtension.getCommentCount(),
-                                               videoExtension.getIsLive(),
-                                               videoExtension.getWasLive(),
-                                               videoExtension.getIsDownloaded(),
-                                               videoExtension.getIsAudioOnlyDownload(),
-                                               videoExtension.getFormatExtension(),
-                                               videoExtension.getFullTitle(),
-                                               videoExtension.getFileName(),
-                                               videoExtension.getDescription()));
-        }
+        // Field Values:  see yt-dlp. this data is kept online; and will be consistent with the method of download.
+        return String.valueOf(Objects.hash(videoExtension.getDuration(),
+                                           videoExtension.getViewCount(),
+                                           videoExtension.getLikeCount(),
+                                           videoExtension.getCommentCount(),
+                                           videoExtension.getIsLive(),
+                                           videoExtension.getWasLive(),
+                                           videoExtension.getIsDownloaded(),
+                                           videoExtension.getIsAudioOnlyDownload(),
+                                           videoExtension.getFormatExtension(),
+                                           videoExtension.getFullTitle(),
+                                           videoExtension.getFileName(),
+                                           videoExtension.getDescription()));
     }
 }

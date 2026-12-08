@@ -1,8 +1,10 @@
 package YoutubeArchiverDatabase.Model;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 
-import java.time.Instant;
 import java.time.LocalTime;
 
 @Entity
@@ -12,11 +14,6 @@ public class YoutubeVideoExtension extends YoutubeArchiverEntityBase
     @Id
     @Column(name = "videoId", nullable = false, length = 100)
     private String videoId;
-
-    @MapsId
-    @OneToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "videoId", nullable = false)
-    private YoutubeVideo youtubevideo;
 
     @Column(name = "duration")
     private LocalTime duration;
@@ -54,11 +51,6 @@ public class YoutubeVideoExtension extends YoutubeArchiverEntityBase
     @Column(name = "description", length = 10000)
     private String description;
 
-    public YoutubeVideoExtension()
-    {
-        this.youtubevideo = new YoutubeVideo();
-    }
-
     public String getVideoId()
     {
         return videoId;
@@ -67,16 +59,6 @@ public class YoutubeVideoExtension extends YoutubeArchiverEntityBase
     public void setVideoId(String videoId)
     {
         this.videoId = videoId;
-    }
-
-    public YoutubeVideo getYoutubevideo()
-    {
-        return youtubevideo;
-    }
-
-    public void setYoutubevideo(YoutubeVideo youtubevideo)
-    {
-        this.youtubevideo = youtubevideo;
     }
 
     public LocalTime getDuration()
@@ -209,101 +191,10 @@ public class YoutubeVideoExtension extends YoutubeArchiverEntityBase
         return this.getVideoId();
     }
 
-    /// Sets the primary key ID for the hierarchy - which may include several objects!
-    ///
-    /// @param primaryId Primary key for the object hierarchy
-    @Override
-    public void SetId(String primaryId)
-    {
-        this.videoId = primaryId;
-        this.youtubevideo.SetId(primaryId);
-    }
-
-    /// Returns the OnlineEntity (Base) associated with this entity hierarchy
-    @Override
-    public OnlineEntity GetOnlineEntity()
-    {
-        // This is an extension table
-        return null;
-    }
-
-    /// Returns the TrackedEntity (Base) associated with this entity hierarchy
-    @Override
-    public TrackedEntity GetTrackedEntity()
-    {
-        // This is an extension table
-        return null;
-    }
-
+    /// This will be a display name for any derived entity
     @Override
     public String GetName()
     {
         return this.getFullTitle();
-    }
-
-    @Override
-    public boolean isLocal()
-    {
-        return !this.youtubevideo.getApiCreated();
-    }
-
-    @Override
-    public Instant getDateCreated()
-    {
-        return this.youtubevideo.getDateCreated();
-    }
-
-    @Override
-    public Instant getDateModified()
-    {
-        return this.youtubevideo.getDateModified();
-    }
-
-    @Override
-    public Instant getDateDeleted()
-    {
-        return this.youtubevideo.getDateDeleted();
-    }
-
-    @Override
-    public Boolean getApiCreated()
-    {
-        return this.youtubevideo.getApiCreated();
-    }
-
-    @Override
-    public String getHashValue()
-    {
-        return this.youtubevideo.getHashValue();
-    }
-
-    @Override
-    public void setDateCreated(Instant value)
-    {
-        this.youtubevideo.setDateCreated(value);
-    }
-
-    @Override
-    public void setDateModified(Instant value)
-    {
-        this.youtubevideo.setDateModified(value);
-    }
-
-    @Override
-    public void setDateDeleted(Instant value)
-    {
-        this.youtubevideo.setDateDeleted(value);
-    }
-
-    @Override
-    public void setApiCreated(Boolean value)
-    {
-        this.youtubevideo.setApiCreated(value);
-    }
-
-    @Override
-    public void setHashValue(String value)
-    {
-        this.youtubevideo.setHashValue(value);
     }
 }

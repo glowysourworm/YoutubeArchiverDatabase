@@ -1,8 +1,9 @@
 package YoutubeArchiverDatabase.Model;
 
-import jakarta.persistence.*;
-
-import java.time.Instant;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "youtubevideo", schema = "youtubearchiver")
@@ -12,28 +13,14 @@ public class YoutubeVideo extends YoutubeArchiverEntityBase
     @Column(name = "onlineEntityId", nullable = false, length = 100)
     private String onlineEntityId;
 
-    @MapsId
-    @OneToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "onlineEntityId", nullable = false)
-    private OnlineEntity onlineentity;
-
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "channelId", nullable = false)
-    private YoutubeChannel channel;
+    @Column(name = "channelId", nullable = false)
+    private String channelId;
 
     @Column(name = "title", length = 100)
     private String title;
 
     @Column(name = "imageURL", length = 3000)
     private String imageURL;
-
-    public YoutubeVideo()
-    {
-        this.onlineentity = new OnlineEntity();
-        this.channel = new YoutubeChannel();
-        this.title = "";
-        this.imageURL = "";
-    }
 
     public String getOnlineEntityId()
     {
@@ -45,24 +32,14 @@ public class YoutubeVideo extends YoutubeArchiverEntityBase
         this.onlineEntityId = onlineEntityId;
     }
 
-    public OnlineEntity getOnlineentity()
+    public String getChannelId()
     {
-        return onlineentity;
+        return channelId;
     }
 
-    public void setOnlineentity(OnlineEntity onlineentity)
+    public void setChannelId(String channelId)
     {
-        this.onlineentity = onlineentity;
-    }
-
-    public YoutubeChannel getChannel()
-    {
-        return channel;
-    }
-
-    public void setChannel(YoutubeChannel channel)
-    {
-        this.channel = channel;
+        this.channelId = channelId;
     }
 
     public String getTitle()
@@ -95,99 +72,10 @@ public class YoutubeVideo extends YoutubeArchiverEntityBase
         return this.getOnlineEntityId();
     }
 
-    /// Sets the primary key ID for the hierarchy - which may include several objects!
-    ///
-    /// @param primaryId Primary key for the object hierarchy
-    @Override
-    public void SetId(String primaryId)
-    {
-        this.onlineEntityId = primaryId;
-        this.onlineentity.SetId(primaryId);
-    }
-
-    /// Returns the OnlineEntity (Base) associated with this entity hierarchy
-    @Override
-    public OnlineEntity GetOnlineEntity()
-    {
-        return this.onlineentity;
-    }
-
-    /// Returns the TrackedEntity (Base) associated with this entity hierarchy
-    @Override
-    public TrackedEntity GetTrackedEntity()
-    {
-        return this.onlineentity.GetTrackedEntity();
-    }
-
+    /// This will be a display name for any derived entity
     @Override
     public String GetName()
     {
         return this.getTitle();
-    }
-
-    @Override
-    public boolean isLocal()
-    {
-        return !this.onlineentity.getApiCreated();
-    }
-
-    @Override
-    public Instant getDateCreated()
-    {
-        return this.onlineentity.getDateCreated();
-    }
-
-    @Override
-    public Instant getDateModified()
-    {
-        return this.onlineentity.getDateModified();
-    }
-
-    @Override
-    public Instant getDateDeleted()
-    {
-        return this.onlineentity.getDateDeleted();
-    }
-
-    @Override
-    public Boolean getApiCreated()
-    {
-        return this.onlineentity.getApiCreated();
-    }
-
-    @Override
-    public String getHashValue()
-    {
-        return this.onlineentity.getHashValue();
-    }
-
-    @Override
-    public void setDateCreated(Instant value)
-    {
-        this.onlineentity.setDateCreated(value);
-    }
-
-    @Override
-    public void setDateModified(Instant value)
-    {
-        this.onlineentity.setDateModified(value);
-    }
-
-    @Override
-    public void setDateDeleted(Instant value)
-    {
-        this.onlineentity.setDateDeleted(value);
-    }
-
-    @Override
-    public void setApiCreated(Boolean value)
-    {
-        this.onlineentity.setApiCreated(value);
-    }
-
-    @Override
-    public void setHashValue(String value)
-    {
-        this.onlineentity.setHashValue(value);
     }
 }

@@ -6,6 +6,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 import java.time.Instant;
+import java.util.UUID;
 
 @Entity
 @Table(name = "trackedentity", schema = "youtubearchiver")
@@ -32,7 +33,18 @@ public class TrackedEntity extends YoutubeArchiverEntityBase
 
     public TrackedEntity()
     {
-        this.dateCreated =  Instant.now();
+        this.id = UUID.randomUUID().toString();
+        this.dateCreated = Instant.now();
+        this.dateModified = Instant.now();
+        this.dateDeleted = null;
+        this.apiCreated = false;
+        this.hashValue = "";
+    }
+
+    public TrackedEntity(String id)
+    {
+        this.id = id;
+        this.dateCreated = Instant.now();
         this.dateModified = Instant.now();
         this.dateDeleted = null;
         this.apiCreated = false;
@@ -109,38 +121,10 @@ public class TrackedEntity extends YoutubeArchiverEntityBase
         return this.getId();
     }
 
-    /// Sets the primary key ID for the hierarchy - which may include several objects!
-    ///
-    /// @param primaryId Primary key for the object hierarchy
-    @Override
-    public void SetId(String primaryId)
-    {
-        this.setId(primaryId);
-    }
-
-    /// Returns the OnlineEntity (Base) associated with this entity hierarchy
-    @Override
-    public OnlineEntity GetOnlineEntity()
-    {
-        return null;
-    }
-
-    /// Returns the TrackedEntity (Base) associated with this entity hierarchy
-    @Override
-    public TrackedEntity GetTrackedEntity()
-    {
-        return this;
-    }
-
+    /// This will be a display name for any derived entity
     @Override
     public String GetName()
     {
         return this.getId();
-    }
-
-    @Override
-    public boolean isLocal()
-    {
-        return true;
     }
 }

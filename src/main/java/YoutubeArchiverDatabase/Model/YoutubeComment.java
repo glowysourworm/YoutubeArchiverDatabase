@@ -1,9 +1,10 @@
 package YoutubeArchiverDatabase.Model;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 import org.hibernate.annotations.ColumnDefault;
-
-import java.time.Instant;
 
 @Entity
 @Table(name = "youtubecomment", schema = "youtubearchiver")
@@ -14,41 +15,21 @@ public class YoutubeComment extends YoutubeArchiverEntityBase
     @Column(name = "onlineEntityId", nullable = false, length = 100)
     private String onlineEntityId;
 
-    @MapsId
-    @OneToOne(fetch = FetchType.LAZY, optional = false)
+    @Column(name = "parentId")
+    private String parentId;
+
+    @Column(name = "userId", nullable = false)
+    private String userId;
+
+    @Column(name = "channelId", nullable = false)
+    private String channelId;
+
     @ColumnDefault("''")
-    @JoinColumn(name = "onlineEntityId", nullable = false)
-    private OnlineEntity onlineentity;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "parentId")
-    private YoutubeComment parent;
-
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "userId", nullable = false)
-    private YoutubeUser user;
-
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "channelId", nullable = false)
-    private YoutubeChannel channel;
-
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @ColumnDefault("''")
-    @JoinColumn(name = "videoId", nullable = false)
-    private YoutubeVideo video;
+    @Column(name = "videoId", nullable = false)
+    private String videoId;
 
     @Column(name = "text", length = 10000)
     private String text;
-
-    public YoutubeComment()
-    {
-        this.onlineentity = new  OnlineEntity();
-        this.video = new  YoutubeVideo();
-        this.channel = new  YoutubeChannel();
-        this.user = new YoutubeUser();
-        this.parent = null;
-        this.text = "";
-    }
 
     public String getOnlineEntityId()
     {
@@ -60,54 +41,44 @@ public class YoutubeComment extends YoutubeArchiverEntityBase
         this.onlineEntityId = onlineEntityId;
     }
 
-    public OnlineEntity getOnlineentity()
+    public String getParentId()
     {
-        return onlineentity;
+        return parentId;
     }
 
-    public void setOnlineentity(OnlineEntity onlineentity)
+    public void setParentId(String parentId)
     {
-        this.onlineentity = onlineentity;
+        this.parentId = parentId;
     }
 
-    public YoutubeComment getParent()
+    public String getUserId()
     {
-        return parent;
+        return userId;
     }
 
-    public void setParent(YoutubeComment parent)
+    public void setUserId(String userId)
     {
-        this.parent = parent;
+        this.userId = userId;
     }
 
-    public YoutubeUser getUser()
+    public String getChannelId()
     {
-        return user;
+        return channelId;
     }
 
-    public void setUser(YoutubeUser user)
+    public void setChannelId(String channelId)
     {
-        this.user = user;
+        this.channelId = channelId;
     }
 
-    public YoutubeChannel getChannel()
+    public String getVideoId()
     {
-        return channel;
+        return videoId;
     }
 
-    public void setChannel(YoutubeChannel channel)
+    public void setVideoId(String videoId)
     {
-        this.channel = channel;
-    }
-
-    public YoutubeVideo getVideo()
-    {
-        return video;
-    }
-
-    public void setVideo(YoutubeVideo video)
-    {
-        this.video = video;
+        this.videoId = videoId;
     }
 
     public String getText()
@@ -127,102 +98,13 @@ public class YoutubeComment extends YoutubeArchiverEntityBase
     @Override
     public String GetId()
     {
-        return this.getOnlineEntityId();
+        return this.onlineEntityId;
     }
 
-    /// Sets the primary key ID for the hierarchy - which may include several objects!
-    ///
-    /// @param primaryId Primary key for the object hierarchy
-    @Override
-    public void SetId(String primaryId)
-    {
-        this.onlineEntityId = primaryId;
-        this.onlineentity.SetId(primaryId);
-    }
-
-    /// Returns the OnlineEntity (Base) associated with this entity hierarchy
-    @Override
-    public OnlineEntity GetOnlineEntity()
-    {
-        return this.onlineentity;
-    }
-
-    /// Returns the TrackedEntity (Base) associated with this entity hierarchy
-    @Override
-    public TrackedEntity GetTrackedEntity()
-    {
-        return this.onlineentity.GetTrackedEntity();
-    }
-
+    /// This will be a display name for any derived entity
     @Override
     public String GetName()
     {
-        return this.getText();
-    }
-
-    @Override
-    public boolean isLocal()
-    {
-        return !this.onlineentity.getApiCreated();
-    }
-
-    @Override
-    public Instant getDateCreated()
-    {
-        return this.onlineentity.getDateCreated();
-    }
-
-    @Override
-    public Instant getDateModified()
-    {
-        return this.onlineentity.getDateModified();
-    }
-
-    @Override
-    public Instant getDateDeleted()
-    {
-        return this.onlineentity.getDateDeleted();
-    }
-
-    @Override
-    public Boolean getApiCreated()
-    {
-        return this.onlineentity.getApiCreated();
-    }
-
-    @Override
-    public String getHashValue()
-    {
-        return this.onlineentity.getHashValue();
-    }
-
-    @Override
-    public void setDateCreated(Instant value)
-    {
-        this.onlineentity.setDateCreated(value);
-    }
-
-    @Override
-    public void setDateModified(Instant value)
-    {
-        this.onlineentity.setDateModified(value);
-    }
-
-    @Override
-    public void setDateDeleted(Instant value)
-    {
-        this.onlineentity.setDateDeleted(value);
-    }
-
-    @Override
-    public void setApiCreated(Boolean value)
-    {
-        this.onlineentity.setApiCreated(value);
-    }
-
-    @Override
-    public void setHashValue(String value)
-    {
-        this.onlineentity.setHashValue(value);
+        return this.getOnlineEntityId();
     }
 }

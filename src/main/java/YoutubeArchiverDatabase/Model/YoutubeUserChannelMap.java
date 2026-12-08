@@ -1,8 +1,9 @@
 package YoutubeArchiverDatabase.Model;
 
-import jakarta.persistence.*;
-
-import java.time.Instant;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "youtubeuserchannelmap", schema = "youtubearchiver")
@@ -12,19 +13,11 @@ public class YoutubeUserChannelMap extends YoutubeArchiverEntityBase
     @Column(name = "id", nullable = false, length = 100)
     private String id;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "userId", nullable = false)
-    private YoutubeUser user;
+    @Column(name = "userId", nullable = false)
+    private String userId;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "channelId", nullable = false)
-    private YoutubeChannel channel;
-
-    public YoutubeUserChannelMap()
-    {
-        this.user = new YoutubeUser();
-        this.channel = new YoutubeChannel();
-    }
+    @Column(name = "channelId", nullable = false)
+    private String channelId;
 
     public String getId()
     {
@@ -36,24 +29,24 @@ public class YoutubeUserChannelMap extends YoutubeArchiverEntityBase
         this.id = id;
     }
 
-    public YoutubeUser getUser()
+    public String getUserId()
     {
-        return user;
+        return userId;
     }
 
-    public void setUser(YoutubeUser user)
+    public void setUserId(String userId)
     {
-        this.user = user;
+        this.userId = userId;
     }
 
-    public YoutubeChannel getChannel()
+    public String getChannelId()
     {
-        return channel;
+        return channelId;
     }
 
-    public void setChannel(YoutubeChannel channel)
+    public void setChannelId(String channelId)
     {
-        this.channel = channel;
+        this.channelId = channelId;
     }
 
     /// This will return the primary key (the use of the base class overlapped with integer primary keys). This
@@ -66,92 +59,11 @@ public class YoutubeUserChannelMap extends YoutubeArchiverEntityBase
         return this.getId();
     }
 
-    /// Sets the primary key ID for the hierarchy - which may include several objects!
-    ///
-    /// @param primaryId Primary key for the object hierarchy
-    @Override
-    public void SetId(String primaryId)
-    {
-        this.setId(primaryId);
-    }
-
-    /// Returns the OnlineEntity (Base) associated with this entity hierarchy
-    @Override
-    public OnlineEntity GetOnlineEntity()
-    {
-        return null;
-    }
-
-    /// Returns the TrackedEntity (Base) associated with this entity hierarchy
-    @Override
-    public TrackedEntity GetTrackedEntity()
-    {
-        return null;
-    }
-
+    /// This will be a display name for any derived entity
     @Override
     public String GetName()
     {
-        return this.getId();
-    }
-
-    @Override
-    public boolean isLocal()
-    {
-        return true;
-    }
-
-    @Override
-    public Instant getDateCreated()
-    {
-        return null;
-    }
-
-    @Override
-    public Instant getDateModified()
-    {
-        return null;
-    }
-
-    @Override
-    public Instant getDateDeleted()
-    {
-        return null;
-    }
-
-    @Override
-    public Boolean getApiCreated()
-    {
-        return null;
-    }
-
-    @Override
-    public String getHashValue()
-    {
         return "";
     }
-    @Override
-    public void setDateCreated(Instant value)
-    {
-    }
 
-    @Override
-    public void setDateModified(Instant value)
-    {
-    }
-
-    @Override
-    public void setDateDeleted(Instant value)
-    {
-    }
-
-    @Override
-    public void setApiCreated(Boolean value)
-    {
-    }
-
-    @Override
-    public void setHashValue(String value)
-    {
-    }
 }

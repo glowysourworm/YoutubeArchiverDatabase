@@ -6,14 +6,51 @@ import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
 import YoutubeArchiverDatabase.Utility.UtilityModel.YoutubeDownloader.VideoMetadata.Comments;
 import YoutubeArchiverDatabase.Utility.UtilityModel.YoutubeDownloader.VideoMetadata.YoutubeVideoMetadata;
 
-import java.time.Instant;
 import java.time.LocalTime;
 
 /// Maps types to <-> from YoutubeArchiverDatabase entities
 public class YoutubeEntityMapper
 {
+    /// Returns true if the entity shares a table hierarchy with TrackedEntity. (This will include any
+    /// tables that share a hierarchy with OnlineEntity).
+    /// @param type Type of entity
+    /// @return True if the entity shares a table hierarchy with TrackedEntity
+    /// @param <T> Type of entity
+    public static <T extends YoutubeArchiverEntityBase> boolean IsTrackedEntity(Class<T> type)
+    {
+        return !type.equals(ChannelView.class) &&
+                !type.equals(CommentHistoricalView.class) &&
+                !type.equals(CommentView.class) &&
+                !type.equals(LiveChatView.class) &&
+                !type.equals(LocalCommentView.class) &&
+                !type.equals(SearchFilter.class) &&
+                !type.equals(UserGroupUserMap.class) &&
+                !type.equals(UserGroupView.class) &&
+                !type.equals(UserView.class) &&
+                !type.equals(VideoView.class);
+    }
+
+    /// Returns true if the entity shares a table hierarchy with OnlineEntity - which will include all
+    /// TrackedEntity instances.
+    /// @param type Type of entity
+    /// @return True if the entity shares a table hierarchy with OnlineEntity
+    /// @param <T> Type of entity
+    public static <T extends YoutubeArchiverEntityBase> boolean IsOnlineEntity(Class<T> type)
+    {
+        // NOTE:  The YoutubeVideo is an OnlineEntity; but the YoutubeVideoExtension does not itself carry
+        //        any tracking information. That is left to the hash value calculation of the YoutubeVideo.
+
+        return type.equals(OnlineEntity.class) ||
+                type.equals(YoutubeChannel.class) ||
+                type.equals(YoutubeChat.class) ||
+                type.equals(YoutubeComment.class) ||
+                type.equals(YoutubeUser.class) ||
+                type.equals(YoutubeVideo.class);
+    }
+
+
     /// Maps every property from source -> destination except for the hash value (which varies per entity)
-    private static void Map(TrackedEntity source, TrackedEntity destination)
+    public static void Map(TrackedEntity source, TrackedEntity destination)
     {
         destination.setId(source.getId());
         destination.setApiCreated(source.getApiCreated());
@@ -26,15 +63,13 @@ public class YoutubeEntityMapper
     }
 
     /// Maps every property from source -> destination except for the hash value (which varies per entity)
-    private static void Map(OnlineEntity source, OnlineEntity destination)
+    public static void Map(OnlineEntity source, OnlineEntity destination)
     {
-        // Tracked Entity
-        Map(source.getTrackedentity(),destination.getTrackedentity());
-
         destination.setImportant(source.getImportant());
         destination.setMalicious(source.getMalicious());
         destination.setSuspicious(source.getSuspicious());
         destination.setUnread(source.getUnread());
+        destination.setDateDeletedOnline(source.getDateDeletedOnline());
     }
 
     /// Creates a new entity based on the entity passed here
@@ -44,13 +79,12 @@ public class YoutubeEntityMapper
     {
         var result = new YoutubeChannel();
 
+        result.setOnlineEntityId(entity.getOnlineEntityId());
         result.setName(entity.getName());
         result.setImageURL(entity.getImageURL());
         result.setDescription(entity.getDescription());
         result.setFollowerCount(entity.getFollowerCount());
         result.setVerified(entity.getVerified());
-
-        Map(entity.GetOnlineEntity(), result.GetOnlineEntity());
 
         return result;
     }
@@ -62,11 +96,10 @@ public class YoutubeEntityMapper
     {
         var result = new YoutubeVideo();
 
-        result.setChannel(entity.getChannel());
+        result.setOnlineEntityId(entity.getOnlineEntityId());
+        result.setChannelId(entity.getChannelId());
         result.setTitle(entity.getTitle());
         result.setImageURL(entity.getImageURL());
-
-        Map(entity.GetOnlineEntity(), result.GetOnlineEntity());
 
         return result;
     }
@@ -79,7 +112,6 @@ public class YoutubeEntityMapper
         var result = new YoutubeVideoExtension();
 
         result.setVideoId(entity.getVideoId());
-        result.setYoutubevideo(entity.getYoutubevideo());
         result.setDuration(entity.getDuration());
         result.setViewCount(entity.getViewCount());
         result.setLikeCount(entity.getLikeCount());
@@ -93,8 +125,6 @@ public class YoutubeEntityMapper
         result.setFileName(entity.getFileName());
         result.setDescription(entity.getDescription());
 
-        Map(entity.GetOnlineEntity(), result.GetOnlineEntity());
-
         return result;
     }
 
@@ -105,11 +135,10 @@ public class YoutubeEntityMapper
     {
         var result = new YoutubeUser();
 
+        result.setOnlineEntityId(entity.getOnlineEntityId());
         result.setName(entity.getName());
         result.setUserIconURL(entity.getUserIconURL());
         result.setVerified(entity.getVerified());
-
-        Map(entity.GetOnlineEntity(), result.GetOnlineEntity());
 
         return result;
     }
@@ -121,13 +150,12 @@ public class YoutubeEntityMapper
     {
         var result = new YoutubeComment();
 
-        result.setParent(entity.getParent());
-        result.setUser(entity.getUser());
-        result.setChannel(entity.getChannel());
-        result.setVideo(entity.getVideo());
+        result.setOnlineEntityId(entity.getOnlineEntityId());
+        result.setParentId(entity.getParentId());
+        result.setUserId(entity.getUserId());
+        result.setChannelId(entity.getChannelId());
+        result.setVideoId(entity.getVideoId());
         result.setText(entity.getText());
-
-        Map(entity.GetOnlineEntity(), result.GetOnlineEntity());
 
         return result;
     }
@@ -139,15 +167,14 @@ public class YoutubeEntityMapper
     {
         var result = new YoutubeChat();
 
-        result.setVideo(entity.getVideo());
+        result.setOnlineEntityId(entity.getOnlineEntityId());
+        result.setVideoId(entity.getVideoId());
         result.setUserChannelId(entity.getUserChannelId());
         result.setUserSimpleName(entity.getUserSimpleName());
         result.setUserImageUrl(entity.getUserImageUrl());
         result.setPostedTimestamp(entity.getPostedTimestamp());
         result.setVideoTimestamp(entity.getVideoTimestamp());
         result.setMessage(entity.getMessage());
-
-        Map(entity.GetOnlineEntity(), result.GetOnlineEntity());
 
         return result;
     }
@@ -189,7 +216,6 @@ public class YoutubeEntityMapper
         var result = new YoutubeChannel();
 
         // Nullable
-        result.setDateDeleted(null);
         result.setDescription(null);
         result.setFollowerCount(null);
         result.setImageURL(null);
@@ -197,11 +223,7 @@ public class YoutubeEntityMapper
         result.setVerified(null);
 
         // Required
-        result.SetId(channelId);
-        result.setApiCreated(apiCreated);
-
-        // HASH VALUE:  This must be set last using the calculator!
-        result.setHashValue(YoutubeEntityHashCalculator.CreateHashValue(result));
+        result.setOnlineEntityId(channelId);
 
         return result;
     }
@@ -222,10 +244,7 @@ public class YoutubeEntityMapper
         result.setVerified(metadata.channelIsVerified);
 
         // Sets Base Entity Ids (required)
-        result.SetId(metadata.channelId);
-
-        // HASH VALUE:  This must be set last using the calculator!
-        result.setHashValue(YoutubeEntityHashCalculator.CreateHashValue(result));
+        result.setOnlineEntityId(metadata.channelId);
 
         return result;
     }
@@ -247,16 +266,8 @@ public class YoutubeEntityMapper
         result.setTitle(metadata.title);
 
         // Sets Base Entity Ids (required)
-        result.SetId(metadata.id);
-
-        // Required
-        result.setApiCreated(false);
-        result.setChannel(channel);
-        result.setDateCreated(Instant.now());
-        result.setDateModified(Instant.now());
-
-        // HASH VALUE:  This must be set last using the calculator!
-        result.setHashValue(YoutubeEntityHashCalculator.CreateHashValue(result));
+        result.setOnlineEntityId(metadata.id);
+        result.setChannelId(metadata.channelId);
 
         return result;
     }
@@ -281,7 +292,7 @@ public class YoutubeEntityMapper
             var result = new  YoutubeVideoExtension();
 
             // Sets Base Entity Ids (required)
-            result.SetId(video.GetId());
+            result.setVideoId(video.GetId());
 
             result.setCommentCount(metadata.commentCount);
             result.setDescription(metadata.description);
@@ -297,12 +308,6 @@ public class YoutubeEntityMapper
             result.setViewCount(metadata.viewCount);
             result.setWasLive(metadata.wasLive);
 
-            // TODO: This was required. I'd rather use the id's directly than the related entity
-            result.setYoutubevideo(video);
-
-            // HASH VALUE:  This must be set last using the calculator!
-            result.setHashValue(YoutubeEntityHashCalculator.CreateHashValue(result));
-
             return result;
         }
         catch ( Exception e)
@@ -315,42 +320,28 @@ public class YoutubeEntityMapper
 
     /// Maps the comment data to the final YoutubeComment entity
     /// @param comment Input comment from yt-dlp
-    /// @param parent YoutubeComment that was the parent (NULLABLE)
-    /// @param channel YoutubeChannel related to the comment (NOT NULLABLE)
-    /// @param video YoutubeVideo related to the comment (NOT NULLABLE)
-    /// @param user YoutubeUser related to the comment (NOT NULLABLE)
-    /// @param modified Was this a modified comment? (NULLABLE)
+    /// @param parentId YoutubeComment ID that was the parent (NULLABLE)
+    /// @param channelId YoutubeChannel ID related to the comment (NOT NULLABLE)
+    /// @param videoId YoutubeVideo ID related to the comment (NOT NULLABLE)
+    /// @param userId YoutubeUser ID related to the comment (NOT NULLABLE)
     /// @return YoutubeComment entity valid for insertion into the database
     public static YoutubeComment Map(Comments comment,
-                                      YoutubeComment parent,
-                                      YoutubeChannel channel,
-                                      YoutubeVideo video,
-                                      YoutubeUser user,
-                                      boolean modified)
+                                     String parentId,
+                                     String channelId,
+                                     String videoId,
+                                     String userId)
     {
         // Sets Base Entity Defaults (valid) (will require PK using SetId)
         var result = new YoutubeComment();
 
         // Sets Base Entity Ids (required)
-        result.SetId(comment.id);
-        result.setParent(parent);
-        result.setChannel(channel);
-        result.setVideo(video);
-        result.setUser(user);
+        result.setOnlineEntityId(comment.id);
+        result.setParentId(parentId);
+        result.setChannelId(channelId);
+        result.setVideoId(videoId);
+        result.setUserId(userId);
 
-        result.setDateCreated(Instant.ofEpochSecond(comment.timestamp));
-        result.setDateModified(Instant.ofEpochSecond(comment.timestamp));
-        result.setApiCreated(false);
-
-        // Modified!
-        if (modified)
-            result.setDateModified(Instant.now());
-
-        result.setDateDeleted(null);
         result.setText(comment.text);
-
-        // Must set this after the rest of the fields - using the hash calculator!
-        result.setHashValue(YoutubeEntityHashCalculator.CreateHashValue(result));
 
         return result;
     }
@@ -364,16 +355,10 @@ public class YoutubeEntityMapper
         var result = new  YoutubeUser();
 
         // Sets Base Entity Ids (required)
-        result.SetId(comment.authorId);
-        result.setApiCreated(false);
-        result.setDateCreated(Instant.now());
-        result.setDateModified(Instant.now());
-        result.setDateDeleted(null);
+        result.setOnlineEntityId(comment.authorId);
         result.setName(comment.author);
         result.setUserIconURL(comment.authorThumbnail);
         result.setVerified(comment.authorIsVerified);
-
-        result.setHashValue(YoutubeEntityHashCalculator.CreateHashValue(result));
 
         return result;
     }

@@ -2,6 +2,8 @@ package YoutubeArchiverDatabase.Service;
 
 import YoutubeArchiverDatabase.Model.*;
 
+import java.time.Instant;
+
 public class YoutubeEntityValidator
 {
     private String validationMessage;
@@ -73,106 +75,35 @@ public class YoutubeEntityValidator
         if (entity == null)
             throw new IllegalArgumentException("LocalComment entity is null");
 
-        // Tracked Entity (Base)
-        if (entity.getTrackedentity() == null)
-        {
-            this.validationMessage = "LocalComment base TrackedEntity is null";
-            return false;
-        }
-
-        if (!ValidateTrackedEntity(entity.getTrackedentity()))
-            return false;
-
-        // Non Nullable:  attachedTrackedEntity (FK), important
-        if (entity.getAttachedTrackedEntity() == null)
-        {
-            this.validationMessage = "LocalComment AttachedTrackedEntity (FK) is null";
-            return false;
-        }
-        if (entity.getImportant() == null)
-        {
-            this.validationMessage = "Boolean LocalComment Important is null";
-            return false;
-        }
-
-        if (!ValidateTrackedEntity(entity.getAttachedTrackedEntity()))
-            return false;
-
-        return true;
+        // Non Nullable: PK,  attachedTrackedEntity (FK), important
+        return Validate(entity, "TrackedEntityId", entity.getTrackedEntityId()) &&
+               Validate(entity, "AttachedTrackedEntityId", entity.getAttachedTrackedEntityId()) &&
+               Validate(entity, "Important", entity.getImportant());
     }
     public boolean Validate(SearchFilter entity)
     {
         if (entity == null)
             throw new IllegalArgumentException("SearchFilter entity is null");
 
-        if (entity.getId() == null || entity.getId().isBlank())
-        {
-            this.validationMessage = "SearchFilter id is null or invalid";
-            return false;
-        }
-
-        return true;
+        return Validate(entity, "Id", entity.getId());
     }
     public boolean Validate(ServiceRunner entity)
     {
         if (entity == null)
             throw new IllegalArgumentException("ServiceRunner entity is null");
 
-        // Tracked Entity (Base)
-        if (entity.getTrackedentity() == null)
-        {
-            this.validationMessage = "ServiceRunner base TrackedEntity is null";
-            return false;
-        }
-
-        if (!ValidateTrackedEntity(entity.getTrackedentity()))
-            return false;
-
-        // Non Nullable:  videoMetadata, videoComments, videoLiveChats, videoDownload,
+        // Non Nullable: PK,  videoMetadata, videoComments, videoLiveChats, videoDownload,
         //                videoDownloadAudioOnly, channelVideoList, averageTimeSeconds, attemptCount
         //
-        if (entity.getVideoMetadata() == null)
-        {
-            this.validationMessage = "Boolean ServiceRunner videoMetadata is null";
-            return false;
-        }
-        if (entity.getVideoComments() == null)
-        {
-            this.validationMessage = "Boolean ServiceRunner videoComments is null";
-            return false;
-        }
-        if (entity.getVideoLiveChats() == null)
-        {
-            this.validationMessage = "Boolean ServiceRunner videoLiveChats is null";
-            return false;
-        }
-        if (entity.getVideoDownload() == null)
-        {
-            this.validationMessage = "Boolean ServiceRunner videoDownload is null";
-            return false;
-        }
-        if (entity.getVideoDownloadAudioOnly() == null)
-        {
-            this.validationMessage = "Boolean ServiceRunner videoDownloadAudioOnly is null";
-            return false;
-        }
-        if (entity.getChannelVideoList() == null)
-        {
-            this.validationMessage = "Boolean ServiceRunner channelVideoList is null";
-            return false;
-        }
-        if (entity.getAverageTimeSeconds() == null)
-        {
-            this.validationMessage = "Boolean ServiceRunner averageTimeSeconds is null";
-            return false;
-        }
-        if (entity.getAttemptCount() == null)
-        {
-            this.validationMessage = "Boolean ServiceRunner attemptCount is null";
-            return false;
-        }
-
-        return true;
+        return Validate(entity, "TrackedEntityId", entity.getTrackedEntityId()) &&
+                Validate(entity, "VideoMetadata", entity.getVideoMetadata()) &&
+                Validate(entity, "VideoComments", entity.getVideoComments()) &&
+                Validate(entity, "VideoLiveChats", entity.getVideoLiveChats()) &&
+                Validate(entity, "VideoDownload", entity.getVideoDownload()) &&
+                Validate(entity, "VideoAudioDownloadOnly", entity.getVideoDownloadAudioOnly()) &&
+                Validate(entity, "ChannelVideoList", entity.getChannelVideoList()) &&
+                Validate(entity, "AverageTimeSeconds", entity.getAverageTimeSeconds()) &&
+                Validate(entity, "AttemptCount", entity.getAttemptCount());
     }
 
     public boolean Validate(YoutubeUser entity)
@@ -180,30 +111,10 @@ public class YoutubeEntityValidator
         if (entity == null)
             throw new IllegalArgumentException("YoutubeUser entity is null");
 
-        // Online Entity (PK Base)
-        if (entity.getOnlineentity() == null)
-        {
-            this.validationMessage = "YoutubeUser base entity OnlineEntity is null";
-            return false;
-        }
-
-        // Online Entity (PK Base)
-        if (!ValidateOnlineEntity(entity.getOnlineentity()))
-            return false;
-
         // Non Nullable:  (PK Base), name, verified
-        if (entity.getName() == null || entity.getName().isBlank())
-        {
-            this.validationMessage = "YoutubeUser name is null or invalid";
-            return false;
-        }
-        if (entity.getVerified() == null)
-        {
-            this.validationMessage = "Boolean YoutubeUser verified is null";
-            return false;
-        }
-
-        return true;
+        return Validate(entity, "OnlineEntityId", entity.getOnlineEntityId()) &&
+                Validate(entity, "Name", entity.getName()) &&
+                Validate(entity, "Verified", entity.getVerified());
     }
 
     public boolean Validate(UserGroup entity)
@@ -211,24 +122,9 @@ public class YoutubeEntityValidator
         if (entity == null)
             throw new IllegalArgumentException("UserGroup entity is null");
 
-        // Tracked Entity (Base)
-        if (entity.getTrackedentity() == null)
-        {
-            this.validationMessage = "UserGroup base TrackedEntity is null";
-            return false;
-        }
-
-        if (!ValidateTrackedEntity(entity.getTrackedentity()))
-            return false;
-
         // Non Nullable:  (PK Base), name
-        if (entity.getName() == null || entity.getName().isBlank())
-        {
-            this.validationMessage = "UserGroup name is null or invalid";
-            return false;
-        }
-
-        return true;
+        return Validate(entity, "TrackedEntityId", entity.getTrackedEntityId()) &&
+                Validate(entity, "Name", entity.getName());
     }
 
     public boolean Validate(YoutubeUserChannelMap entity)
@@ -237,28 +133,9 @@ public class YoutubeEntityValidator
             throw new IllegalArgumentException("YoutubeUserChannelMap entity is null");
 
         // Non Nullable:  All fields and FK's
-
-        if (entity.getId() == null || entity.getId().isBlank())
-        {
-            this.validationMessage = "YoutubeUserChannelMap entity id is null or invalid";
-            return false;
-        }
-        if (entity.getUser() == null)
-        {
-            this.validationMessage = "YoutubeUserChannel YoutubeUser (FK) is null";
-            return false;
-        }
-        if (entity.getChannel() == null)
-        {
-            this.validationMessage = "YoutubeUserChannel YoutubeChannel (FK) is null";
-            return false;
-        }
-
-        if (!Validate(entity.getChannel()) ||
-            !Validate(entity.getUser()))
-            return false;
-
-        return true;
+        return Validate(entity, "Id", entity.getId()) &&
+                Validate(entity, "ChannelId", entity.getChannelId()) &&
+                Validate(entity, "UserId", entity.getUserId());
     }
 
     public boolean Validate(UserGroupUserMap entity)
@@ -267,28 +144,9 @@ public class YoutubeEntityValidator
             throw new IllegalArgumentException("UserGroupUserMap entity is null");
 
         // Non Nullable:  All fields and FK's
-
-        if (entity.getId() == null || entity.getId().isBlank())
-        {
-            this.validationMessage = "UserGroupUserMap entity id is null or invalid";
-            return false;
-        }
-        if (entity.getUser() == null)
-        {
-            this.validationMessage = "UserGroupUserMap YoutubeUser (FK) is null";
-            return false;
-        }
-        if (entity.getUserGroup() == null)
-        {
-            this.validationMessage = "UserGroupUserMap YoutubeGroup (FK) is null";
-            return false;
-        }
-
-        if (!Validate(entity.getUser()) ||
-            !Validate(entity.getUserGroup()))
-            return false;
-
-        return true;
+        return Validate(entity, "Id", entity.getId()) &&
+                Validate(entity, "UserGroupId", entity.getUserGroupId()) &&
+                Validate(entity, "UserId", entity.getUserId());
     }
 
     public boolean Validate(YoutubeComment entity)
@@ -296,40 +154,13 @@ public class YoutubeEntityValidator
         if (entity == null)
             throw new IllegalArgumentException("YoutubeComment entity is null");
 
-        // Online Entity (PK Base)
-        if (entity.getOnlineentity() == null)
-        {
-            this.validationMessage = "YoutubeComment base entity OnlineEntity is null";
-            return false;
-        }
-
-        // Online Entity (PK Base)
-        if (!ValidateOnlineEntity(entity.getOnlineentity()))
-            return false;
-
         // Non Nullable:  (PK Base) (userId, channelId, videoId) (and all FK's)
-        if (entity.getUser() == null)
-        {
-            this.validationMessage = "YoutubeVideo User (FK) is null";
-            return false;
-        }
-        if (entity.getChannel() == null)
-        {
-            this.validationMessage = "YoutubeVideo Channel (FK) is null";
-            return false;
-        }
-        if (entity.getVideo() == null)
-        {
-            this.validationMessage = "YoutubeVideo Video (FK) is null";
-            return false;
-        }
-
-        if (!Validate(entity.getVideo()) ||
-            !Validate(entity.getChannel()) ||
-            !Validate(entity.getUser()))
-            return false;
-
-        return true;
+        return Validate(entity, "OnlineEntityId", entity.getOnlineEntityId()) &&
+                Validate(entity, "ParentId", entity.getParentId()) &&
+                Validate(entity, "ChannelId", entity.getChannelId()) &&
+                Validate(entity, "UserId", entity.getUserId()) &&
+                Validate(entity, "VideoId", entity.getVideoId()) &&
+                Validate(entity, "Text", entity.getText());
     }
 
     public boolean Validate(YoutubeCommentHistorical entity)
@@ -337,27 +168,10 @@ public class YoutubeEntityValidator
         if (entity == null)
             throw new IllegalArgumentException("YoutubeCommentHistorical entity is null");
 
-        // Tracked Entity (Base)
-        if (entity.getTrackedentity() == null)
-        {
-            this.validationMessage = "YoutubeCommentHistorical base TrackedEntity is null";
-            return false;
-        }
-
-        if (!ValidateTrackedEntity(entity.getTrackedentity()))
-            return false;
-
         // Non Nullable:  YoutubeComment (FK)
-        if (entity.getComment() == null)
-        {
-            this.validationMessage = "YoutubeCommentHistory YoutubeComment (FK) is null";
-            return false;
-        }
-
-        if (!Validate(entity.getComment()))
-            return false;
-
-        return true;
+        return Validate(entity, "TrackedEntityId", entity.getTrackedEntityId()) &&
+                Validate(entity, "CommentId", entity.getCommentId()) &&
+                Validate(entity, "Text", entity.getText());
     }
 
     public boolean Validate(YoutubeChannel entity)
@@ -365,20 +179,7 @@ public class YoutubeEntityValidator
         if (entity == null)
             throw new IllegalArgumentException("YoutubeChannel entity is null");
 
-        // Online Entity (PK Base)
-        if (entity.getOnlineentity() == null)
-        {
-            this.validationMessage = "YoutubeVideo base entity OnlineEntity is null";
-            return false;
-        }
-
-        // Online Entity (PK Base)
-        if (!ValidateOnlineEntity(entity.getOnlineentity()))
-            return false;
-
-        // Non Nullable:  (PK Base) (nothing else to do)
-
-        return true;
+        return Validate(entity, "OnlineEntityId", entity.getOnlineEntityId());
     }
 
     public boolean Validate(YoutubeVideo entity)
@@ -386,27 +187,9 @@ public class YoutubeEntityValidator
         if (entity == null)
             throw new IllegalArgumentException("YoutubeVideo entity is null");
 
-        // Online Entity (PK Base)
-        if (entity.getOnlineentity() == null)
-        {
-            this.validationMessage = "YoutubeVideo base entity OnlineEntity is null";
-            return false;
-        }
-
-        if (!ValidateOnlineEntity(entity.getOnlineentity()))
-            return false;
-
-        if (entity.getChannel() == null)
-        {
-            this.validationMessage = "YoutubeVideo channel is null";
-            return false;
-        }
-
         // Non Nullable:  (PK Base), YoutubeChannel (FK)
-        if (!Validate(entity.getChannel()))
-            return false;
-
-        return true;
+        return Validate(entity, "OnlineEntityId", entity.getOnlineEntityId()) &&
+                Validate(entity, "ChannelId", entity.getChannelId());
     }
 
     public boolean Validate(YoutubeVideoExtension entity)
@@ -414,24 +197,8 @@ public class YoutubeEntityValidator
         if (entity == null)
             throw new IllegalArgumentException("YoutubeVideoExtension entity is null");
 
-        // YoutubeVideo (PK Base)
-        if (entity.getYoutubevideo() == null)
-        {
-            this.validationMessage = "YoutubeVideoExtension base entity YoutubeVideo is null";
-            return false;
-        }
-
-        if (!Validate(entity.getYoutubevideo()))
-            return false;
-
         // Non Nullable:  (PK Base), videoId (as PK, and FK)
-        if (entity.getVideoId() == null || entity.getVideoId().isBlank())
-        {
-            this.validationMessage = "YoutubeVideoExtension videoId is null or invalid";
-            return false;
-        }
-
-        return true;
+        return Validate(entity, "VideoId", entity.getVideoId());
     }
 
     public boolean Validate(YoutubeChat entity)
@@ -439,114 +206,77 @@ public class YoutubeEntityValidator
         if (entity == null)
             throw new IllegalArgumentException("YoutubeChat entity is null");
 
-        // Online Entity (PK Base)
-        if (entity.getOnlineentity() == null)
-        {
-            this.validationMessage = "YoutubeChat base entity OnlineEntity is null";
-            return false;
-        }
-
-        if (!ValidateOnlineEntity(entity.getOnlineentity()))
-            return false;
-
         // Non-Nullable: (PK Base),  YoutubeVideo (FK), userSimpleName, message
-        if (entity.getVideo() == null)
-        {
-            this.validationMessage = "YoutubeChat video is null";
-            return false;
-        }
-
-        if (!Validate(entity.getVideo()))
-            return false;
-
-        if (entity.getUserSimpleName() == null)
-        {
-            this.validationMessage = "userSimpleName is null";
-            return false;
-        }
-        if (entity.getMessage() == null)
-        {
-            this.validationMessage = "message is null";
-            return false;
-        }
-
-        return true;
+        return Validate(entity, "OnlineEntityId", entity.getOnlineEntityId()) &&
+                Validate(entity, "UserSimpleName", entity.getUserSimpleName()) &&
+                Validate(entity, "Message", entity.getMessage());
     }
 
     private boolean ValidateOnlineEntity(OnlineEntity entity)
     {
-        // Tracked Entity (Base)
-        if (entity.getTrackedentity() == null)
-        {
-            this.validationMessage = "OnlineEntity base TrackedEntity is null";
-            return false;
-        }
-
-        if (!ValidateTrackedEntity(entity.getTrackedentity()))
-            return false;
-
         // Non Nullable:  trackedEntityId, unread, important, suspicious, malicious
         //
-        if (entity.getTrackedEntityId() == null || entity.getTrackedEntityId().isBlank())
-        {
-            this.validationMessage = "Tracked entity id is null or invalid";
-            return false;
-        }
-        if (entity.getImportant() == null)
-        {
-            this.validationMessage = "Boolean Important is null";
-            return false;
-        }
-        if (entity.getMalicious() == null)
-        {
-            this.validationMessage = "Boolean Malicious is null";
-            return false;
-        }
-        if (entity.getSuspicious() == null)
-        {
-            this.validationMessage = "Boolean Suspicious is null";
-            return false;
-        }
-        if (entity.getUnread() == null)
-        {
-            this.validationMessage = "Boolean Unread is null";
-            return false;
-        }
-
-        return true;
+        return Validate(entity, "TrackedEntityId", entity.getTrackedEntityId()) &&
+                Validate(entity, "Unread", entity.getUnread()) &&
+                Validate(entity, "Suspicious", entity.getSuspicious()) &&
+                Validate(entity, "Malicious", entity.getMalicious()) &&
+                Validate(entity, "Important", entity.getImportant());
     }
 
     private boolean ValidateTrackedEntity(TrackedEntity entity)
     {
         // Non Nullable:  id, dateCreated, dateModified, apiCreated, hashValue
         //
+        return Validate(entity, "Id", entity.getId()) &&
+                Validate(entity, "DateCreated", entity.getDateCreated()) &&
+                Validate(entity, "DateModified", entity.getDateModified()) &&
+                Validate(entity, "ApiCreated", entity.getApiCreated()) &&
+                Validate(entity, "HashValue", entity.getHashValue());
+    }
 
-        if (entity.getId() == null ||  entity.getId().isBlank())
+    private boolean Validate(Object entity, String property, Boolean value)
+    {
+        if (value == null)
         {
-            this.validationMessage = "Tracked Entity Id is Null or Invalid";
+            this.validationMessage = String.format("%1s %2s (Boolean) value is null", entity.getClass().getSimpleName(), property);
             return false;
         }
-        if (entity.getApiCreated() == null)
+        return true;
+    }
+    private boolean Validate(Object entity, String property, Integer value)
+    {
+        if (value == null)
         {
-            this.validationMessage = "Boolean Api created is null";
+            this.validationMessage = String.format("%1s %2s (Integer) value is null", entity.getClass().getSimpleName(), property);
             return false;
         }
-        if (entity.getDateCreated() == null)
+        return true;
+    }
+    private boolean Validate(Object entity, String property, Double value)
+    {
+        if (value == null)
         {
-            this.validationMessage = "Instant Date created is null";
+            this.validationMessage = String.format("%1s %2s (Double) value is null", entity.getClass().getSimpleName(), property);
             return false;
         }
-        if (entity.getDateModified() == null)
+        return true;
+    }
+    private boolean Validate(Object entity, String property, Instant value)
+    {
+        if (value == null)
         {
-            this.validationMessage = "Instant Date modified is null";
+            this.validationMessage = String.format("%1s %2s value is null", entity.getClass().getSimpleName(), property);
             return false;
         }
-        if (entity.getHashValue() == null || entity.getHashValue().isBlank())
+        return true;
+    }
+    private boolean Validate(Object entity, String property, String value)
+    {
+        if (value == null || value.isBlank())
         {
-            this.validationMessage = "Hash value is null or invalid";
+            this.validationMessage = String.format("%1s %2s value is null or invalid", entity.getClass().getSimpleName(), property);
             return false;
         }
-
         return true;
     }
 }

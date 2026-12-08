@@ -1,8 +1,9 @@
 package YoutubeArchiverDatabase.Model;
 
-import jakarta.persistence.*;
-
-import java.time.Instant;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "servicerunner", schema = "youtubearchiver")
@@ -11,11 +12,6 @@ public class ServiceRunner extends YoutubeArchiverEntityBase
     @Id
     @Column(name = "trackedEntityId", nullable = false, length = 100)
     private String trackedEntityId;
-
-    @MapsId
-    @OneToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "trackedEntityId", nullable = false)
-    private TrackedEntity trackedentity;
 
     @Column(name = "videoMetadata", nullable = false)
     private Boolean videoMetadata;
@@ -41,19 +37,6 @@ public class ServiceRunner extends YoutubeArchiverEntityBase
     @Column(name = "attemptCount", nullable = false)
     private Integer attemptCount;
 
-    public ServiceRunner()
-    {
-        this.trackedentity = new TrackedEntity();
-        this.videoMetadata = false;
-        this.videoComments = false;
-        this.videoLiveChats = false;
-        this.videoDownload = false;
-        this.videoDownloadAudioOnly = false;
-        this.channelVideoList = false;
-        this.averageTimeSeconds = 0.0;
-        this.attemptCount = 0;
-    }
-
     public String getTrackedEntityId()
     {
         return trackedEntityId;
@@ -62,16 +45,6 @@ public class ServiceRunner extends YoutubeArchiverEntityBase
     public void setTrackedEntityId(String trackedEntityId)
     {
         this.trackedEntityId = trackedEntityId;
-    }
-
-    public TrackedEntity getTrackedentity()
-    {
-        return trackedentity;
-    }
-
-    public void setTrackedentity(TrackedEntity trackedentity)
-    {
-        this.trackedentity = trackedentity;
     }
 
     public Boolean getVideoMetadata()
@@ -164,99 +137,10 @@ public class ServiceRunner extends YoutubeArchiverEntityBase
         return this.getTrackedEntityId();
     }
 
-    /// Sets the primary key ID for the hierarchy - which may include several objects!
-    ///
-    /// @param primaryId Primary key for the object hierarchy
-    @Override
-    public void SetId(String primaryId)
-    {
-        this.trackedEntityId = primaryId;
-        this.trackedentity.SetId(primaryId);
-    }
-
-    /// Returns the OnlineEntity (Base) associated with this entity hierarchy
-    @Override
-    public OnlineEntity GetOnlineEntity()
-    {
-        return null;
-    }
-
-    /// Returns the TrackedEntity (Base) associated with this entity hierarchy
-    @Override
-    public TrackedEntity GetTrackedEntity()
-    {
-        return this.trackedentity;
-    }
-
+    /// This will be a display name for any derived entity
     @Override
     public String GetName()
     {
         return this.getTrackedEntityId();
-    }
-
-    @Override
-    public boolean isLocal()
-    {
-        return true;
-    }
-
-    @Override
-    public Instant getDateCreated()
-    {
-        return this.trackedentity.getDateCreated();
-    }
-
-    @Override
-    public Instant getDateModified()
-    {
-        return this.trackedentity.getDateModified();
-    }
-
-    @Override
-    public Instant getDateDeleted()
-    {
-        return this.trackedentity.getDateDeleted();
-    }
-
-    @Override
-    public Boolean getApiCreated()
-    {
-        return this.trackedentity.getApiCreated();
-    }
-
-    @Override
-    public String getHashValue()
-    {
-        return this.trackedentity.getHashValue();
-    }
-
-    @Override
-    public void setDateCreated(Instant value)
-    {
-        this.trackedentity.setDateCreated(value);
-    }
-
-    @Override
-    public void setDateModified(Instant value)
-    {
-        this.trackedentity.setDateModified(value);
-    }
-
-    @Override
-    public void setDateDeleted(Instant value)
-    {
-        this.trackedentity.setDateDeleted(value);
-    }
-
-    @Override
-    public void setApiCreated(Boolean value)
-    {
-        this.trackedentity.setApiCreated(value);
-    }
-
-    @Override
-    public void setHashValue(String value)
-    {
-        this.trackedentity.setHashValue(value);
     }
 }

@@ -10,12 +10,36 @@ import java.time.Instant;
 
 @Entity
 @Immutable
-@Table(name = "channel", schema = "youtubearchiver")
-public class Channel extends YoutubeArchiverEntityBase
+@Table(name = "livechatview", schema = "youtubearchiver")
+public class LiveChatView extends YoutubeArchiverViewBase
 {
     @Id
     @Column(name = "id", nullable = false, length = 100)
     private String id;
+
+    @Column(name = "videoId", nullable = false, length = 100)
+    private String videoId;
+
+    @Column(name = "userChannelId", length = 100)
+    private String userChannelId;
+
+    @Column(name = "userSimpleName", nullable = false, length = 100)
+    private String userSimpleName;
+
+    @Column(name = "userImageUrl", length = 3000)
+    private String userImageUrl;
+
+    @Column(name = "postedTimestamp")
+    private Instant postedTimestamp;
+
+    @Column(name = "videoTimestamp")
+    private Instant videoTimestamp;
+
+    @Column(name = "message", nullable = false, length = 300)
+    private String message;
+
+    @Column(name = "dateDeletedOnline")
+    private Instant dateDeletedOnline;
 
     @Column(name = "unread", nullable = false)
     private Boolean unread;
@@ -28,9 +52,6 @@ public class Channel extends YoutubeArchiverEntityBase
 
     @Column(name = "malicious", nullable = false)
     private Boolean malicious;
-
-    @Column(name = "dateDeletedOnline")
-    private Instant dateDeletedOnline;
 
     @Column(name = "dateCreated", nullable = false)
     private Instant dateCreated;
@@ -47,29 +68,49 @@ public class Channel extends YoutubeArchiverEntityBase
     @Column(name = "hashValue", nullable = false, length = 1000)
     private String hashValue;
 
-    @Column(name = "name", length = 500)
-    private String name;
-
-    @Column(name = "imageURL", length = 3000)
-    private String imageURL;
-
-    @Column(name = "description", length = 10000)
-    private String description;
-
-    @Column(name = "followerCount")
-    private Integer followerCount;
-
-    @Column(name = "verified")
-    private Boolean verified;
-
-    public Channel()
-    {
-
-    }
-
     public String getId()
     {
         return id;
+    }
+
+    public String getVideoId()
+    {
+        return videoId;
+    }
+
+    public String getUserChannelId()
+    {
+        return userChannelId;
+    }
+
+    public String getUserSimpleName()
+    {
+        return userSimpleName;
+    }
+
+    public String getUserImageUrl()
+    {
+        return userImageUrl;
+    }
+
+    public Instant getPostedTimestamp()
+    {
+        return postedTimestamp;
+    }
+
+    public Instant getVideoTimestamp()
+    {
+        return videoTimestamp;
+    }
+
+    public String getMessage()
+    {
+        return message;
+    }
+
+    public Instant getDateDeletedOnline()
+    {
+        return dateDeletedOnline;
     }
 
     public Boolean getUnread()
@@ -90,11 +131,6 @@ public class Channel extends YoutubeArchiverEntityBase
     public Boolean getMalicious()
     {
         return malicious;
-    }
-
-    public Instant getDateDeletedOnline()
-    {
-        return dateDeletedOnline;
     }
 
     public Instant getDateCreated()
@@ -122,57 +158,6 @@ public class Channel extends YoutubeArchiverEntityBase
         return hashValue;
     }
 
-    @Override
-    public void setDateCreated(Instant value)
-    {
-    }
-
-    @Override
-    public void setDateModified(Instant value)
-    {
-    }
-
-    @Override
-    public void setDateDeleted(Instant value)
-    {
-    }
-
-    @Override
-    public void setApiCreated(Boolean value)
-    {
-    }
-
-    @Override
-    public void setHashValue(String value)
-    {
-
-    }
-
-    public String getName()
-    {
-        return name;
-    }
-
-    public String getImageURL()
-    {
-        return imageURL;
-    }
-
-    public String getDescription()
-    {
-        return description;
-    }
-
-    public Integer getFollowerCount()
-    {
-        return followerCount;
-    }
-
-    public Boolean getVerified()
-    {
-        return verified;
-    }
-
     /// This will return the primary key (the use of the base class overlapped with integer primary keys). This
     /// could be changed in the future when the database gets refactored.
     ///
@@ -180,40 +165,13 @@ public class Channel extends YoutubeArchiverEntityBase
     @Override
     public String GetId()
     {
-        return this.getId();
-    }
-
-    @Override
-    public void SetId(String primaryId)
-    {
-        this.id = primaryId;
+        return this.id;
     }
 
     /// This will be a display name for any derived entity
     @Override
     public String GetName()
     {
-        return this.getName();
-    }
-
-    /// Returns the OnlineEntity (Base) associated with this entity hierarchy
-    @Override
-    public OnlineEntity GetOnlineEntity()
-    {
-        return null;
-    }
-
-    /// Returns the TrackedEntity (Base) associated with this entity hierarchy
-    @Override
-    public TrackedEntity GetTrackedEntity()
-    {
-        return null;
-    }
-
-    /// Returns true if the entity is (not) an OnlineEntity (remote)
-    @Override
-    public boolean isLocal()
-    {
-        return !this.getApiCreated();
+        return this.id;
     }
 }

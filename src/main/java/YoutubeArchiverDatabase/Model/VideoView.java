@@ -11,8 +11,8 @@ import java.time.LocalTime;
 
 @Entity
 @Immutable
-@Table(name = "video", schema = "youtubearchiver")
-public class Video extends YoutubeArchiverEntityBase
+@Table(name = "videoview", schema = "youtubearchiver")
+public class VideoView extends YoutubeArchiverViewBase
 {
     @Id
     @Column(name = "id", nullable = false, length = 100)
@@ -89,10 +89,6 @@ public class Video extends YoutubeArchiverEntityBase
 
     @Column(name = "description", length = 10000)
     private String description;
-
-    public Video()
-    {}
-
 
     public String getId()
     {
@@ -229,29 +225,6 @@ public class Video extends YoutubeArchiverEntityBase
         return this.id;
     }
 
-    /// Sets the primary key ID for the hierarchy - which may include several objects!
-    ///
-    /// @param primaryId Primary key for the object hierarchy
-    @Override
-    public void SetId(String primaryId)
-    {
-        this.id = primaryId;
-    }
-
-    /// Returns the OnlineEntity (Base) associated with this entity hierarchy
-    @Override
-    public OnlineEntity GetOnlineEntity()
-    {
-        return null;
-    }
-
-    /// Returns the TrackedEntity (Base) associated with this entity hierarchy
-    @Override
-    public TrackedEntity GetTrackedEntity()
-    {
-        return null;
-    }
-
     /// This will be a display name for any derived entity
     @Override
     public String GetName()
@@ -259,35 +232,9 @@ public class Video extends YoutubeArchiverEntityBase
         return this.title;
     }
 
-    /// Returns true if the entity is (not) an OnlineEntity (remote)
     @Override
-    public boolean isLocal()
+    public Instant getDateDeletedOnline()
     {
-        return !this.apiCreated;
-    }
-
-    @Override
-    public void setDateCreated(Instant value)
-    {
-    }
-
-    @Override
-    public void setDateModified(Instant value)
-    {
-    }
-
-    @Override
-    public void setDateDeleted(Instant value)
-    {
-    }
-
-    @Override
-    public void setApiCreated(Boolean value)
-    {
-    }
-
-    @Override
-    public void setHashValue(String value)
-    {
+        return null;
     }
 }

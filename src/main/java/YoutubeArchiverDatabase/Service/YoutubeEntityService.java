@@ -8,10 +8,7 @@ import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
 import YoutubeArchiverDatabase.Utility.UtilityModel.YoutubeDownloader.LiveChat.YoutubeLiveChat;
 import YoutubeArchiverDatabase.Utility.UtilityModel.YoutubeDownloader.VideoMetadata.YoutubeVideoMetadata;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
 import java.util.stream.Collectors;
 
 public class YoutubeEntityService implements IYoutubeArchiverInitializer
@@ -186,7 +183,7 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
         }
     }
 
-    public List<Video> GetChannelVideos(String channelId)
+    public List<VideoView> GetChannelVideos(String channelId)
     {
         // Cached Entities
 //        if (this.youtubeChannels.containsKey(channelId))
@@ -210,7 +207,7 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
         }
     }
 
-    public List<YoutubeComment> GetVideoComments(String videoId)
+    public List<CommentView> GetVideoComments(String videoId)
     {
         // Cached Entities
 //        if (this.youtubeVideos.containsKey(videoId))
@@ -298,15 +295,12 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
             if (youtubeVideo == null)
             {
                 youtubeVideo = YoutubeEntityMapper.Map(youtubeChannel, metadata);
-
                 connection.AddUpdateOnlineEntity(youtubeVideo);
             }
 
             // YoutubeVideoExtension: Add / Update
             if (youtubeVideoExt == null)
             {
-                // NOTE:  Have to requery "transient" instance of the YoutubeVideo
-                youtubeVideo = connection.GetEntity(YoutubeVideo.class, metadata.id);
                 youtubeVideoExt = YoutubeEntityMapper.Map(youtubeVideo, metadata, "", false, false);
 
                 // Already logged
@@ -323,18 +317,14 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
             // YoutubeComment(s)
             for (var comment : metadata.comments)
             {
-                // Procedure: Query all entities into the context before
-                //            committing new comment to the database. This
-                //            includes parent comment. The parent linked
-                //            comments will be re-queried in a second loop.
+                // Procedure: Complete the related entities for each comment. The parent linked comments
+                //            will be re-queried in a second loop.
                 //
                 // 1) User:  Add / Update
                 // 2) Video: (already ready)
                 // 3) Channel: (already ready)
                 // 4) Comment (parent):  Query
                 //
-                youtubeChannel = connection.GetEntity(YoutubeChannel.class, metadata.channelId);
-                youtubeVideo = connection.GetEntity(YoutubeVideo.class, metadata.id);
 
                 var youtubeUser = connection.GetEntity(YoutubeUser.class, comment.authorId);
                 var youtubeComment = connection.GetEntity(YoutubeComment.class, comment.id);
@@ -349,9 +339,7 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
                 // NOTE:  Setting parent intentionally to null - set in the second loop.
                 if (youtubeComment == null)
                 {
-                    // NOTE:  Have to requery "transient" instance of the YoutubeVideo
-                    youtubeUser = connection.GetEntity(YoutubeUser.class, comment.authorId);
-                    youtubeComment = YoutubeEntityMapper.Map(comment, null, youtubeChannel, youtubeVideo, youtubeUser, true);
+                    youtubeComment = YoutubeEntityMapper.Map(comment, null, youtubeChannel.GetId(), youtubeVideo.GetId(), youtubeUser.GetId());
                 }
 
                 // -> Add / Update:  YoutubeComment
@@ -363,7 +351,7 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
             {
                 var youtubeComment = connection.GetEntity(YoutubeComment.class, comment.id);
 
-                if (youtubeComment.getParent() == null &&
+                if (youtubeComment.getParentId() == null &&
                     comment.parent != null &&
                    !comment.parent.isBlank() &&
                    !comment.parent.equals(YOUTUBE_DOWNLOADER_ROOT_ID))
@@ -376,7 +364,7 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
                     // Update
                     else
                     {
-                        youtubeComment.setParent(youtubeCommentParent);
+                        youtubeComment.setParentId(youtubeCommentParent.GetId());
                         connection.AddUpdateComment(youtubeComment);
                     }
                 }
@@ -414,17 +402,17 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
             {
                 var youtubeChat = new YoutubeChat();
 
-                youtubeChat.SetId(UUID.randomUUID().toString());
+                youtubeChat.setOnlineEntityId(UUID.randomUUID().toString());
                 youtubeChat.setMessage(chat.messageText);
                 youtubeChat.setPostedTimestamp(chat.messageTimestamp);
                 youtubeChat.setUserChannelId(chat.authorChannelId);
                 youtubeChat.setUserImageUrl(chat.authorImageUrl);
                 youtubeChat.setUserSimpleName(chat.authorSimpleName);
-                youtubeChat.setVideo(youtubeVideo);
+                youtubeChat.setVideoId(youtubeVideo.GetId());
                 youtubeChat.setVideoTimestamp(chat.videoTimestamp);
 
                 if (entityValidator.Validate(youtubeChat))
-                    connection.AddUpdateTrackedEntity(youtubeChat);
+                    connection.AddUpdateOnlineEntity(youtubeChat);
                 else
                     ApplicationHelpers.Log(LogMessage.Error("Invalid Youtube Chat Message (cannot perform insert):  " + entityValidator.GetLastValidationMessage()));
             }

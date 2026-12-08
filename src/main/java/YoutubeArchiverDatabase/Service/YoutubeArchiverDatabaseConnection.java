@@ -11,12 +11,13 @@ import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 
 import java.io.Closeable;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Properties;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
-import java.util.function.Consumer;
+import java.util.function.Function;
 
 public class YoutubeArchiverDatabaseConnection implements AutoCloseable
 {
@@ -52,6 +53,8 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
                                     .getResultList();
 
             result.set(collection);
+
+            return true;
         }))
             return result.get();
 
@@ -67,7 +70,11 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
     {
         var result = new AtomicReference<T>();
 
-        if (ExecuteDB(false, session -> result.set(session.find(type, id))))
+        if (ExecuteDB(false, session ->
+        {
+            result.set(session.find(type, id));
+            return true;
+        }))
             return result.get();
 
         return null;
@@ -83,6 +90,8 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
                                .getSingleResult();
 
             result.set(((Number)count).intValue());
+
+            return true;
         }))
             return result.get();
 
@@ -92,23 +101,25 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
     /// Returns list of videos for the provided channel
     /// @param channelId Id of the channel (in the local database)
     /// @return List of videos currently retrieved for the channel
-    public List<Video> GetVideosForChannel(String channelId)
+    public List<VideoView> GetVideosForChannel(String channelId)
     {
         if (channelId == null ||  channelId.isBlank())
             throw new IllegalArgumentException("Invalid channel id");
 
-        var result = new AtomicReference<List<Video>>();
+        var result = new AtomicReference<List<VideoView>>();
 
         if (ExecuteDB(false,session ->
         {
             var query = String.format("SELECT * FROM %1s WHERE channelId='%2s';",
-                                       Video.class.getSimpleName(),
+                                       VideoView.class.getSimpleName(),
                                        channelId);
 
-            var collection = session.createNativeQuery(query, Video.class)
+            var collection = session.createNativeQuery(query, VideoView.class)
                                     .getResultList();
 
             result.set(collection);
+
+            return true;
         }))
             return result.get();
 
@@ -118,23 +129,25 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
     /// Returns list of comments for the provided video
     /// @param videoId Id of the channel (in the local database)
     /// @return List of comments currently retrieved for the video
-    public List<YoutubeComment> GetCommentsForVideo(String videoId)
+    public List<CommentView> GetCommentsForVideo(String videoId)
     {
         if (videoId == null ||  videoId.isBlank())
             throw new IllegalArgumentException("Invalid video Id");
 
-        var result = new AtomicReference<List<YoutubeComment>>();
+        var result = new AtomicReference<List<CommentView>>();
 
         if (ExecuteDB(false,session ->
         {
-            var query = String.format("SELECT * FROM %1s WHERE onlineEntityId='%2s';",
-                                       YoutubeComment.class.getSimpleName(),
+            var query = String.format("SELECT * FROM %1s WHERE videoId='%2s';",
+                                       CommentView.class.getSimpleName(),
                                        videoId);
 
-            var collection = session.createNativeQuery(query, YoutubeComment.class)
+            var collection = session.createNativeQuery(query, CommentView.class)
                                     .getResultList();
 
             result.set(collection);
+
+            return true;
         }))
             return result.get();
 
@@ -161,6 +174,8 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
                                     .getResultList();
 
             result.set(collection);
+
+            return true;
         }))
             return result.get();
 
@@ -178,11 +193,8 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
         var entityValidator = new YoutubeEntityValidator();
 
         // Validate
-        if (!entityValidator.Validate(commentData))
-        {
-            ApplicationHelpers.Log(LogMessage.Error(entityValidator.GetLastValidationMessage()));
+        if (!Validate(commentData))
             return false;
-        }
 
         return ExecuteDB(true, session ->
         {
@@ -191,22 +203,43 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
             // Add
             if (comment == null)
             {
-                ApplicationHelpers.Log(LogMessage.Info("Adding YoutubeComment entity to database:  %1s", commentData.GetId()));
+                // Constructors carry valid defaults
+                var trackedEntity = new TrackedEntity(commentData.GetId());
+                var onlineEntity = new OnlineEntity(commentData.GetId());
+
+                // Hash Value:  This carries the relevant information about what values we're tracking
+                //              for "what constitutes modification" of the entity
+                trackedEntity.setHashValue(YoutubeEntityHashCalculator.CreateHashValue(commentData));
+
+                // Online Entity:  Mark Unread
+                onlineEntity.setUnread(true);
 
                 // Table Hierarchy: Tracked Entity <- Online Entity <- Entity X
-                session.persist(commentData.GetTrackedEntity());
-                session.persist(commentData.GetOnlineEntity());
-                session.persist(commentData);
-
-                // Event Aggregator:  Update any listeners
-                if (EventAggregator.HasEvent(DatabaseChangedEvent.class))
-                    EventAggregator.GetEvent(DatabaseChangedEvent.class).Publish(new DatabaseChangedEventData(true, false));
+                return Add(session, trackedEntity) &&
+                       Add(session, onlineEntity) &&
+                       Add(session, commentData);
             }
 
             // Update
             else
             {
-                var oldHashValue = comment.getHashValue();
+                // Tracked Entity
+                var trackedEntity = session.find(TrackedEntity.class, commentData.GetId());
+                var onlineEntity = session.find(OnlineEntity.class, commentData.GetId());
+
+                if (trackedEntity == null)
+                {
+                    ApplicationHelpers.Log(LogMessage.Error("TrackedEntity missing for comment:  " + commentData.GetId()));
+                    throw new RuntimeException("TrackedEntity missing for comment: " + commentData.GetId());
+                }
+                if (onlineEntity == null)
+                {
+                    ApplicationHelpers.Log(LogMessage.Error("OnlineEntity missing for comment:  " + commentData.GetId()));
+                    throw new RuntimeException("OnlineEntity missing for comment: " + commentData.GetId());
+                }
+
+                // Tracked Entity:  Compare hash values
+                var oldHashValue = trackedEntity.getHashValue();
                 var newHashValue = YoutubeEntityHashCalculator.CreateHashValue(commentData);
 
                 // -> Create Comment History
@@ -214,44 +247,54 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
                 {
                     ApplicationHelpers.Log(LogMessage.Info("Updating YoutubeComment entity (moving current to historical comment):  %1s", comment.GetId()));
 
-                    // Create Historical Comment (valid defaults are set for TrackedEntity + OnlineEntity)
+                    // Create Historical Comment (valid defaults are set for TrackedEntity)
+                    var historicalCommentTrackedEntity = new TrackedEntity();
                     var historicalComment = new YoutubeCommentHistorical();
 
+                    // -> ID is consistent for the hierarchy
+                    historicalComment.setTrackedEntityId(historicalCommentTrackedEntity.getId());
+
+                    // -> Map Tracking Information (for this historical comment)
+                    historicalCommentTrackedEntity.setApiCreated(trackedEntity.getApiCreated());
+                    historicalCommentTrackedEntity.setDateDeleted(null);
+
                     // -> Map properties from current comment
-                    historicalComment.setApiCreated(comment.getApiCreated());
-                    historicalComment.setComment(comment);
                     historicalComment.setText(comment.getText());
-                    historicalComment.setHashValue(YoutubeEntityHashCalculator.CreateHashValue(comment));   // Calculate hash value
+
+                    // Hash Value:  Create tracking information for the historical comment
+                    historicalCommentTrackedEntity.setHashValue(YoutubeEntityHashCalculator.CreateHashValue(historicalComment));   // Calculate hash value
 
                     // Validate
-                    if (!entityValidator.Validate(historicalComment))
+                    if (!entityValidator.Validate(historicalComment) ||
+                        !entityValidator.Validate(historicalCommentTrackedEntity))
                     {
                         ApplicationHelpers.Log(LogMessage.Error(entityValidator.GetLastValidationMessage()));
-                        return;
+                        return false;
                     }
 
-                    ApplicationHelpers.Log(LogMessage.Info("Persisting YoutubeCommentHistorical:  %1s", historicalComment.GetId()));
-
                     // Persist Comment History
-                    session.persist(historicalComment);
+                    var result = Add(session, historicalCommentTrackedEntity) &&
+                                 Add(session, historicalComment);
 
-                    // Map Values: Maps through the table hierarchy
+                    if (!result)
+                        return false;
+
+                    // Map Values: Scalars for the YoutubeComment
                     comment = YoutubeEntityMapper.Map(commentData);
 
+                    // Tracked Entity: Update the modification date
+                    trackedEntity.setDateModified(Instant.now());
+
+                    // Online Entity:  Set "unread" to notify user of change
+                    onlineEntity.setUnread(true);
+
                     // Table Hierarchy: Tracked Entity <- Online Entity <- Entity X
-                    session.merge(comment.GetTrackedEntity());
-                    session.merge(comment.GetOnlineEntity());
-                    session.merge(comment);
-
-                    ApplicationHelpers.Log(LogMessage.Info("Persisting YoutubeComment:  %1s", historicalComment.GetId()));
-
-                    // Persist the entity (update)
-                    session.merge(comment);
-
-                    // Event Aggregator:  Update any listeners
-                    if (EventAggregator.HasEvent(DatabaseChangedEvent.class))
-                        EventAggregator.GetEvent(DatabaseChangedEvent.class).Publish(new DatabaseChangedEventData(false, true));
+                    return Update(session, trackedEntity) &&
+                           Update(session, onlineEntity) &&
+                           Update(session, comment);
                 }
+                else
+                    return true;
             }
         });
     }
@@ -263,23 +306,16 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
     /// @return True if the database execution was successful
     public boolean AddUpdateTrackedEntity(YoutubeArchiverEntityBase entity)
     {
-        if (entity.GetTrackedEntity() == null)
-            throw new IllegalArgumentException("Trying to Add/Update where GetTrackedEntity() is null");
-
-        if (entity.GetOnlineEntity() != null)
-            throw new IllegalArgumentException("Trying to Add/Update using improper method:   Please use AddUpdateOnlineEntity");
+        if (!YoutubeEntityMapper.IsTrackedEntity(entity.getClass()) ||
+             YoutubeEntityMapper.IsOnlineEntity(entity.getClass()))
+            throw new IllegalArgumentException("Trying to Add/Update as a TrackedEntity. Please use the appropriate method.");
 
         if (YoutubeComment.class.isAssignableFrom(entity.getClass()))
             throw new IllegalArgumentException("Trying to Add/Update a comment using generic method. Please use AddUpdateComment() to track historical data");
 
-        var entityValidator = new YoutubeEntityValidator();
-
         // Validate
-        if (!entityValidator.Validate(entity))
-        {
-            ApplicationHelpers.Log(LogMessage.Error(entityValidator.GetLastValidationMessage()));
+        if (!Validate(entity))
             return false;
-        }
 
         return ExecuteDB(true, session ->
         {
@@ -288,39 +324,49 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
             // Add
             if (existing == null)
             {
-                ApplicationHelpers.Log(LogMessage.Info("Adding %1s entity to database:  %2s", entity.getClass().getName(), entity.GetId()));
+                // Constructors carry valid defaults
+                var trackedEntity = new TrackedEntity(entity.GetId());
 
-                // Table Hierarchy: Tracked Entity <- Online Entity <- Entity X
-                session.persist(entity.GetTrackedEntity());
-                session.persist(entity);
+                // Hash Value:  This carries the relevant information about what values we're tracking
+                //              for "what constitutes modification" of the entity
+                trackedEntity.setHashValue(YoutubeEntityHashCalculator.CreateHashValue(entity));
 
-                // Event Aggregator:  Update any listeners
-                if (EventAggregator.HasEvent(DatabaseChangedEvent.class))
-                    EventAggregator.GetEvent(DatabaseChangedEvent.class).Publish(new DatabaseChangedEventData(true, false));
+                // Table Hierarchy: Tracked Entity <- Entity X
+                return Add(session, trackedEntity) &&
+                       Add(session, entity);
             }
 
             // Update
             else
             {
-                var oldHashValue = existing.getHashValue();
+                // Tracked Entity
+                var trackedEntity = session.find(TrackedEntity.class, existing.GetId());
+
+                if (trackedEntity == null)
+                {
+                    ApplicationHelpers.Log(LogMessage.Error("TrackedEntity missing for comment:  " + existing.GetId()));
+                    throw new RuntimeException("TrackedEntity missing for comment: " + existing.GetId());
+                }
+
+                var oldHashValue = trackedEntity.getHashValue();
                 var newHashValue = YoutubeEntityHashCalculator.CreateHashValue(entity);
 
-                // -> User Changes
+                // Tracked Entity:  Update the hash value
                 if (!oldHashValue.equals(newHashValue))
                 {
-                    ApplicationHelpers.Log(LogMessage.Info("Updating %1s entity:  %2s", entity.getClass().getName(), existing.GetId()));
-
                     // Map Values: Maps through the table hierarchy
                     existing = YoutubeEntityMapper.Map(entity);
 
-                    // Table Hierarchy: Tracked Entity <- Online Entity <- Entity X
-                    session.merge(existing.GetTrackedEntity());
-                    session.merge(existing);
+                    // Tracked Entity: Update tracking information
+                    trackedEntity.setHashValue(newHashValue);
+                    trackedEntity.setDateModified(Instant.now());
 
-                    // Event Aggregator:  Update any listeners
-                    if (EventAggregator.HasEvent(DatabaseChangedEvent.class))
-                        EventAggregator.GetEvent(DatabaseChangedEvent.class).Publish(new DatabaseChangedEventData(false, true));
+                    // Table Hierarchy: Tracked Entity <- Entity X
+                    return Update(session, trackedEntity) &&
+                           Update(session, existing);
                 }
+                else
+                    return true;
             }
         });
     }
@@ -332,20 +378,15 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
     /// @return True if the database execution was successful
     public boolean AddUpdateOnlineEntity(YoutubeArchiverEntityBase entity)
     {
-        if (entity.GetOnlineEntity() == null)
-            throw new IllegalArgumentException("Trying to Add/Update where GetOnlineEntity() is null. Please verify valid entity and proper method use.");
+        if (!YoutubeEntityMapper.IsOnlineEntity(entity.getClass()))
+            throw new IllegalArgumentException("Trying to Add/Update non-OnlineEntity using AddUpdateOnlineEntity(). Please use appropriate method.");
 
         if (YoutubeComment.class.isAssignableFrom(entity.getClass()))
             throw new IllegalArgumentException("Trying to Add/Update an comment using generic method. Please use AddUpdateComment() to track historical data");
 
-        var entityValidator = new YoutubeEntityValidator();
-
-        // Validate: (also validates table hierarchy)
-        if (!entityValidator.Validate(entity))
-        {
-            ApplicationHelpers.Log(LogMessage.Error(entityValidator.GetLastValidationMessage()));
+        // Validate
+        if (!Validate(entity))
             return false;
-        }
 
         return ExecuteDB(true, session ->
         {
@@ -354,41 +395,64 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
             // Add
             if (existing == null)
             {
-                ApplicationHelpers.Log(LogMessage.Info("Adding %1s entity to database:  %2s", entity.getClass().getName(), entity.GetId()));
+                // Constructors carry valid defaults
+                var trackedEntity = new TrackedEntity(entity.GetId());
+                var onlineEntity = new OnlineEntity(entity.GetId());
+
+                // Hash Value:  This carries the relevant information about what values we're tracking
+                //              for "what constitutes modification" of the entity
+                trackedEntity.setHashValue(YoutubeEntityHashCalculator.CreateHashValue(entity));
+
+                // Online Entity:  Mark Unread
+                onlineEntity.setUnread(true);
 
                 // Table Hierarchy: Tracked Entity <- Online Entity <- Entity X
-                session.persist(entity.GetTrackedEntity());
-                session.persist(entity.GetOnlineEntity());
-                session.persist(entity);
-
-                // Event Aggregator:  Update any listeners
-                if (EventAggregator.HasEvent(DatabaseChangedEvent.class))
-                    EventAggregator.GetEvent(DatabaseChangedEvent.class).Publish(new DatabaseChangedEventData(true, false));
+                return Add(session, trackedEntity) &&
+                       Add(session, onlineEntity) &&
+                       Add(session, entity);
             }
 
             // Update
             else
             {
-                var oldHashValue = existing.getHashValue();
+                // Tracked Entity
+                var trackedEntity = session.find(TrackedEntity.class, existing.GetId());
+                var onlineEntity = session.find(OnlineEntity.class, existing.GetId());
+
+                if (trackedEntity == null)
+                {
+                    ApplicationHelpers.Log(LogMessage.Error("TrackedEntity missing for comment:  " + existing.GetId()));
+                    throw new RuntimeException("TrackedEntity missing for comment: " + existing.GetId());
+                }
+                if (onlineEntity == null)
+                {
+                    ApplicationHelpers.Log(LogMessage.Error("OnlineEntity missing for comment:  " + existing.GetId()));
+                    throw new RuntimeException("OnlineEntity missing for comment: " + existing.GetId());
+                }
+
+                var oldHashValue = trackedEntity.getHashValue();
                 var newHashValue = YoutubeEntityHashCalculator.CreateHashValue(entity);
 
                 // Tracked Entity:  Update the hash value
                 if (!oldHashValue.equals(newHashValue))
                 {
-                    ApplicationHelpers.Log(LogMessage.Info("Updating %1s entity:  %2s", entity.getClass().getName(), existing.GetId()));
-
                     // Map Values: Maps through the table hierarchy
                     existing = YoutubeEntityMapper.Map(entity);
 
-                    // Table Hierarchy: Tracked Entity <- Online Entity <- Entity X
-                    session.merge(existing.GetTrackedEntity());
-                    session.merge(existing.GetOnlineEntity());
-                    session.merge(existing);
+                    // Tracked Entity: Update tracking information
+                    trackedEntity.setHashValue(newHashValue);
+                    trackedEntity.setDateModified(Instant.now());
 
-                    // Event Aggregator:  Update any listeners
-                    if (EventAggregator.HasEvent(DatabaseChangedEvent.class))
-                        EventAggregator.GetEvent(DatabaseChangedEvent.class).Publish(new DatabaseChangedEventData(false, true));
+                    // Online Entity:  Mark Unread
+                    onlineEntity.setUnread(true);
+
+                    // Table Hierarchy: Tracked Entity <- Online Entity <- Entity X
+                    return Update(session, trackedEntity) &&
+                           Update(session, onlineEntity) &&
+                           Update(session, existing);
                 }
+                else
+                    return true;
             }
         });
     }
@@ -398,14 +462,9 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
         if (TrackedEntity.class.isAssignableFrom(entity.getClass()))
             throw new IllegalArgumentException("Trying to Add/Update an entity that has hash value tracking. Please use AddUpdateTrackedEntity()");
 
-        var entityValidator = new YoutubeEntityValidator();
-
-        // Validate
-        if (!entityValidator.Validate(entity))
-        {
-            ApplicationHelpers.Log(LogMessage.Error(entityValidator.GetLastValidationMessage()));
+        // Validation
+        if (!Validate(entity))
             return false;
-        }
 
         return ExecuteDB(true, session ->
         {
@@ -413,37 +472,56 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
 
             // Add
             if (existing == null)
-            {
-                ApplicationHelpers.Log(LogMessage.Info("Adding %1s entity to database:  %2s", entity.getClass().getName(), entity.GetId()));
-                session.persist(entity);
-
-                // Event Aggregator:  Update any listeners
-                if (EventAggregator.HasEvent(DatabaseChangedEvent.class))
-                    EventAggregator.GetEvent(DatabaseChangedEvent.class).Publish(new DatabaseChangedEventData(true, false));
-            }
+                return Add(session, entity);
 
             // Update
             else
             {
-                ApplicationHelpers.Log(LogMessage.Info("Updating %1s entity:  %2s", entity.getClass().getName(), existing.GetId()));
-
-                // Create Mapper
-                var mapper = ApplicationHelpers.CreateMapper(false);
-
                 // Map properties to new entity
-                existing = mapper.convertValue(entity, entity.getClass());
+                existing = YoutubeEntityMapper.Map(entity);
 
-                // Persist the entity (update)
-                session.merge(existing);
-
-                // Event Aggregator:  Update any listeners
-                if (EventAggregator.HasEvent(DatabaseChangedEvent.class))
-                    EventAggregator.GetEvent(DatabaseChangedEvent.class).Publish(new DatabaseChangedEventData(false, true));
+                // Merge
+                return Update(session,existing);
             }
         });
     }
 
-    public boolean ExecuteDB(boolean withTransaction, Consumer<Session> callback)
+    private boolean Add(Session session, YoutubeArchiverEntityBase entity)
+    {
+        if (Validate(entity))
+        {
+            ApplicationHelpers.Log(LogMessage.Info("Adding %1s entity to database:  %2s", entity.getClass().getName(), entity.GetId()));
+            session.persist(entity);
+            return true;
+        }
+
+        return false;
+    }
+    private boolean Update(Session session, YoutubeArchiverEntityBase entity)
+    {
+        if (Validate(entity))
+        {
+            ApplicationHelpers.Log(LogMessage.Info("Updating %1s entity:  %2s", entity.getClass().getName(), entity.GetId()));
+            session.merge(entity);
+            return true;
+        }
+
+        return false;
+    }
+    private boolean Validate(YoutubeArchiverEntityBase entity)
+    {
+        var validator = new  YoutubeEntityValidator();
+
+        if (!validator.Validate(entity))
+        {
+            ApplicationHelpers.Log(LogMessage.Error("Entity validation error:  " + validator.GetLastValidationMessage()));
+            return false;
+        }
+
+        return true;
+    }
+
+    private boolean ExecuteDB(boolean withTransaction, Function<Session, Boolean> callback)
     {
         // Create SessionFactory and auto-close with try-with-resources.
         try
@@ -467,20 +545,25 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
 
             if (withTransaction)
             {
-                //ApplicationHelpers.Log(LogMessage.Info("Database transaction started:  " + session.toString()));
                 session.beginTransaction();
             }
 
             // Execute User Code
-            callback.accept(session);
+            var result = callback.apply(session);
 
             if (withTransaction)
             {
+                var changes = session.isDirty();
+
+                // Complete Transaction
                 session.getTransaction().commit();
-                //ApplicationHelpers.Log(LogMessage.Info("Database transaction completed:  " + session.toString()));
+
+                // Event Aggregator:  Update any listeners
+                if (changes && EventAggregator.HasEvent(DatabaseChangedEvent.class))
+                    EventAggregator.GetEvent(DatabaseChangedEvent.class).Publish(new DatabaseChangedEventData(true, false));
             }
 
-            return true;
+            return result;
         }
         catch (Exception e)
         {
@@ -520,15 +603,21 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
             configuration.addProperties(properties);
 
             // ORM Classes
-            configuration.addAnnotatedClass(Channel.class);
+            configuration.addAnnotatedClass(ChannelView.class);
+            configuration.addAnnotatedClass(CommentHistoricalView.class);
+            configuration.addAnnotatedClass(CommentView.class);
+            configuration.addAnnotatedClass(LiveChatView.class);
             configuration.addAnnotatedClass(LocalComment.class);
+            configuration.addAnnotatedClass(LocalCommentView.class);
             configuration.addAnnotatedClass(OnlineEntity.class);
             configuration.addAnnotatedClass(SearchFilter.class);
             configuration.addAnnotatedClass(ServiceRunner.class);
             configuration.addAnnotatedClass(TrackedEntity.class);
             configuration.addAnnotatedClass(UserGroup.class);
             configuration.addAnnotatedClass(UserGroupUserMap.class);
-            configuration.addAnnotatedClass(Video.class);
+            configuration.addAnnotatedClass(UserGroupView.class);
+            configuration.addAnnotatedClass(UserView.class);
+            configuration.addAnnotatedClass(VideoView.class);
             configuration.addAnnotatedClass(YoutubeChannel.class);
             configuration.addAnnotatedClass(YoutubeChat.class);
             configuration.addAnnotatedClass(YoutubeComment.class);
