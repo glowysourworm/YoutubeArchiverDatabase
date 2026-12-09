@@ -6,6 +6,8 @@ import java.time.format.DateTimeFormatter;
 
 public class DateTimeHelpers
 {
+    public static String EuropeanStandardFormat = "yyyy-MM-dd HH:mm:ss";
+
     /// Formats date object using standard format string; and returns empty string on default.
     /// @param instant (ACCEPTS NULLS) Instant object
     /// @param formatString Format string

@@ -186,7 +186,7 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
 
         if (ExecuteDB(session ->
         {
-            var query = String.format("SELECT * FROM %1s WHERE videoId='%2s';",
+            var query = String.format("SELECT * FROM %1s WHERE videoId='%2s' ORDER BY videoTimestamp;",
                                       YoutubeChat.class.getSimpleName(),
                                       videoId);
 
