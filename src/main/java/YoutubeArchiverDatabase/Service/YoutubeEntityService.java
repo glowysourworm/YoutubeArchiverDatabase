@@ -276,11 +276,16 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
     /// @return True / False for success or failure
     public boolean ApplyMetadataResult(YoutubeVideoMetadata metadata)
     {
+        var entityValidator = new YoutubeEntityValidator();
+
         try(var connection = new YoutubeArchiverDatabaseConnection(this.configuration))
         {
             var youtubeChannel = connection.GetEntity(YoutubeChannel.class, metadata.channelId);
             var youtubeVideo = connection.GetEntity(YoutubeVideo.class, metadata.id);
             var youtubeVideoExt = connection.GetEntity(YoutubeVideoExtension.class, metadata.id);
+
+            // Bulk Insert
+            var youtubeComments = new ArrayList<YoutubeComment>();
 
             // YoutubeChannel: Add (only)
             if (youtubeChannel == null)
@@ -314,7 +319,7 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
             if (metadata.comments == null)
                 return true;
 
-            // YoutubeComment(s)
+            // YoutubeComment(s):  Apply Bulk Insert
             for (var comment : metadata.comments)
             {
                 // Procedure: Complete the related entities for each comment. The parent linked comments
@@ -334,38 +339,72 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
                     youtubeUser = YoutubeEntityMapper.MapToUser(comment);
 
                 // -> Add / Update:  YoutubeUser
-                connection.AddUpdateOnlineEntity(youtubeUser);
+                if (entityValidator.Validate(youtubeUser))
+                    connection.AddUpdateOnlineEntity(youtubeUser);
+                else
+                {
+                    ApplicationHelpers.Log(LogMessage.Error("Invalid YoutubeUser (from comment):  " + entityValidator.GetLastValidationMessage()));
+                    continue;
+                }
 
                 // NOTE:  Setting parent intentionally to null - set in the second loop.
                 if (youtubeComment == null)
                 {
-                    youtubeComment = YoutubeEntityMapper.Map(comment, null, youtubeChannel.GetId(), youtubeVideo.GetId(), youtubeUser.GetId());
+                    // NOTE*** Was having trouble with inserting the entire YoutubeUser hierarchy!!!
+                    //         Double check it here for now.
+                    youtubeUser = connection.GetEntity(YoutubeUser.class, comment.authorId);
+
+                    if (youtubeUser == null)
+                        ApplicationHelpers.Log(LogMessage.Error("Invalid YoutubeUser (from comment):  " + comment.id));
+
+                    else
+                    {
+                        youtubeComment = YoutubeEntityMapper.Map(comment, null, youtubeChannel.GetId(), youtubeVideo.GetId(), youtubeUser.GetId());
+
+                        // Add to list
+                        if (entityValidator.Validate(youtubeComment))
+                            youtubeComments.add(youtubeComment);
+                        else
+                            ApplicationHelpers.Log(LogMessage.Error("Invalid YoutubeComment (from yt-dlp):  " + entityValidator.GetLastValidationMessage()));
+                    }
                 }
 
                 // -> Add / Update:  YoutubeComment
-                connection.AddUpdateComment(youtubeComment);
+                //connection.AddUpdateComment(youtubeComment);
             }
 
-            // YoutubeComment:  Parent Comments
-            for (var comment : metadata.comments)
+            ApplicationHelpers.Log(LogMessage.Info("Adding %1d YoutubeComment entities to the local database", youtubeComments.size()));
+
+            // YoutubeComment(s):  Bulk Insert (successful) -> link parent comments for the thread)
+            //
+            if (connection.AddUpdateCommentBulk(youtubeComments))
             {
-                var youtubeComment = connection.GetEntity(YoutubeComment.class, comment.id);
-
-                if (youtubeComment.getParentId() == null &&
-                    comment.parent != null &&
-                   !comment.parent.isBlank() &&
-                   !comment.parent.equals(YOUTUBE_DOWNLOADER_ROOT_ID))
+                // YoutubeComment:  Parent Comments
+                for (var comment : metadata.comments)
                 {
-                    var youtubeCommentParent = connection.GetEntity(YoutubeComment.class, comment.parent);
+                    var youtubeComment = connection.GetEntity(YoutubeComment.class, comment.id);
 
-                    if (youtubeCommentParent == null)
-                        ApplicationHelpers.Log(LogMessage.Error("Error inserting comments into database - missing parent comment: " + comment.parent));
-
-                    // Update
-                    else
+                    if (youtubeComment == null)
                     {
-                        youtubeComment.setParentId(youtubeCommentParent.GetId());
-                        connection.AddUpdateComment(youtubeComment);
+                        ApplicationHelpers.Log(LogMessage.Error("Insert failed for YoutubeComment:  " + comment.id));
+                    }
+
+                    else if (youtubeComment.getParentId() == null &&
+                             comment.parent != null &&
+                            !comment.parent.isBlank() &&
+                            !comment.parent.equals(YOUTUBE_DOWNLOADER_ROOT_ID))
+                    {
+                        var youtubeCommentParent = connection.GetEntity(YoutubeComment.class, comment.parent);
+
+                        if (youtubeCommentParent == null)
+                            ApplicationHelpers.Log(LogMessage.Error("Error inserting comments into database - missing parent comment: " + comment.parent));
+
+                        // Update
+                        else
+                        {
+                            youtubeComment.setParentId(youtubeCommentParent.GetId());
+                            connection.AddUpdateComment(youtubeComment);
+                        }
                     }
                 }
             }
@@ -390,6 +429,7 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
         {
             // Verify YoutubeVideo
             var youtubeVideo = connection.GetEntity(YoutubeVideo.class, liveChat.videoId);
+            var youtubeLiveChats = new ArrayList<YoutubeChat>();
 
             if (youtubeVideo == null)
             {
@@ -412,11 +452,14 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
                 youtubeChat.setVideoTimestamp(chat.videoTimestamp);
 
                 if (entityValidator.Validate(youtubeChat))
-                    connection.AddUpdateOnlineEntity(youtubeChat);
+                    youtubeLiveChats.add(youtubeChat);
                 else
                     ApplicationHelpers.Log(LogMessage.Error("Invalid Youtube Chat Message (cannot perform insert):  " + entityValidator.GetLastValidationMessage()));
             }
-            return true;
+
+            ApplicationHelpers.Log(LogMessage.Info("Adding %1d YoutubeChat entities to the local database", youtubeLiveChats.size()));
+
+            return connection.AddUpdateOnlineEntityBulk(youtubeLiveChats);
         }
         catch (Exception e)
         {

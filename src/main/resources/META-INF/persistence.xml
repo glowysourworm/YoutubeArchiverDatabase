@@ -14,14 +14,11 @@
         <class>YoutubeArchiverDatabase.Model.UserGroup</class>
         <class>YoutubeArchiverDatabase.Model.UserGroupUserMap</class>
         <class>YoutubeArchiverDatabase.Model.YoutubeVideoExtension</class>
-        <class>YoutubeArchiverDatabase.Model.Video</class>
         <class>YoutubeArchiverDatabase.Model.SearchFilter</class>
         <class>YoutubeArchiverDatabase.Model.ServiceRunner</class>
-        <class>YoutubeArchiverDatabase.Model.Channel</class>
         <class>YoutubeArchiverDatabase.Model.OnlineEntity</class>
         <class>YoutubeArchiverDatabase.Model.TrackedEntity</class>
         <class>YoutubeArchiverDatabase.Model.YoutubeChat</class>
-        <class>YoutubeArchiverDatabase.Model.Comment</class>
         <class>YoutubeArchiverDatabase.Model.ChannelView</class>
         <class>YoutubeArchiverDatabase.Model.CommentHistoricalView</class>
         <class>YoutubeArchiverDatabase.Model.CommentView</class>
@@ -33,6 +30,7 @@
         <properties>
             <property name="hibernate.connection.pool_size" value="10" />
             <property name="hibernate.connection.driver_class" value="org.mariadb.jdbc.Driver" />
+            <property name="hibernate.hbm2ddl.auto" value="update" />
             <property name="show_sql" value="true" />
             <!--property name="hibernate.connection.provider_class" value="org.hibernate.c3p0.internal.C3P0ConnectionProvider" /-->
         </properties>

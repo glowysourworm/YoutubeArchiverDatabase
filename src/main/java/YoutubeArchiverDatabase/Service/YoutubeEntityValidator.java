@@ -61,10 +61,10 @@ public class YoutubeEntityValidator
             return Validate((YoutubeChat) entity);
 
         else if (entity.getClass().equals(OnlineEntity.class))
-            return Validate((OnlineEntity) entity);
+            return ValidateOnlineEntity((OnlineEntity) entity);
 
         else if (entity.getClass().equals(TrackedEntity.class))
-            return Validate((TrackedEntity) entity);
+            return ValidateTrackedEntity((TrackedEntity) entity);
 
         else
             throw new IllegalArgumentException("Unknown entity type");
@@ -156,7 +156,6 @@ public class YoutubeEntityValidator
 
         // Non Nullable:  (PK Base) (userId, channelId, videoId) (and all FK's)
         return Validate(entity, "OnlineEntityId", entity.getOnlineEntityId()) &&
-                Validate(entity, "ParentId", entity.getParentId()) &&
                 Validate(entity, "ChannelId", entity.getChannelId()) &&
                 Validate(entity, "UserId", entity.getUserId()) &&
                 Validate(entity, "VideoId", entity.getVideoId()) &&

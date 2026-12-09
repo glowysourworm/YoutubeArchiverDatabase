@@ -12,8 +12,23 @@ public final class YoutubeEntityHashCalculator
 {
     public static String CreateHashValue(YoutubeArchiverEntityBase entity)
     {
-        if (entity.getClass() == YoutubeChannel.class)
+        if (entity.getClass() == LocalComment.class)
+            return CreateHashValue((LocalComment)entity);
+
+        else if (entity.getClass() == SearchFilter.class)
+            return CreateHashValue((SearchFilter)entity);
+
+        else if (entity.getClass() == ServiceRunner.class)
+            return CreateHashValue((ServiceRunner)entity);
+
+        else if (entity.getClass() == UserGroup.class)
+            return CreateHashValue((UserGroup)entity);
+
+        else if (entity.getClass() == YoutubeChannel.class)
             return CreateHashValue((YoutubeChannel) entity);
+
+        else if (entity.getClass() == YoutubeChat.class)
+            return CreateHashValue((YoutubeChat)entity);
 
         else if (entity.getClass() == YoutubeComment.class)
             return CreateHashValue((YoutubeComment) entity);
@@ -32,7 +47,67 @@ public final class YoutubeEntityHashCalculator
 
         else
             throw new IllegalArgumentException(
-                    "Entity type not recognized:  Must derive from YoutubeArchiverHashedEntity");
+                    "Entity type not recognized:  Must derive from YoutubeArchiverEntityBase");
+    }
+
+    /// Creates the hash value for the entity LocalComment (takes into account the logic of how the entity was created)
+    ///
+    /// @param comment The entity which is to be directly persisted
+    /// @return Calculated hash value
+    public static String CreateHashValue(LocalComment comment)
+    {
+        return String.valueOf(Objects.hash(comment.getAttachedTrackedEntityId(),
+                                           comment.getImportant(),
+                                           comment.getText()));
+    }
+
+    /// Creates the hash value for the entity SearchFilter (takes into account the logic of how the entity was created)
+    ///
+    /// @param filter The entity which is to be directly persisted
+    /// @return Calculated hash value
+    public static String CreateHashValue(SearchFilter filter)
+    {
+        return String.valueOf(Objects.hash(filter.getId()));
+    }
+
+    /// Creates the hash value for the entity ServiceRunner (takes into account the logic of how the entity was created)
+    ///
+    /// @param runner The entity which is to be directly persisted
+    /// @return Calculated hash value
+    public static String CreateHashValue(ServiceRunner runner)
+    {
+        return String.valueOf(Objects.hash(runner.getAttemptCount(),
+                                           runner.getAverageTimeSeconds(),
+                                           runner.getChannelVideoList(),
+                                           runner.getVideoComments(),
+                                           runner.getVideoDownload(),
+                                           runner.getVideoDownloadAudioOnly(),
+                                           runner.getVideoLiveChats(),
+                                           runner.getVideoMetadata()));
+    }
+
+    /// Creates the hash value for the entity UserGroup (takes into account the logic of how the entity was created)
+    ///
+    /// @param userGroup The entity which is to be directly persisted
+    /// @return Calculated hash value
+    public static String CreateHashValue(UserGroup userGroup)
+    {
+        return String.valueOf(Objects.hash(userGroup.getName(),
+                                           userGroup.getDescription()));
+    }
+
+    /// Creates the hash value for the entity YoutubeChat (takes into account the logic of how the entity was created)
+    ///
+    /// @param chat The chat which is to be directly persisted
+    /// @return Calculated hash value
+    public static String CreateHashValue(YoutubeChat chat)
+    {
+        return String.valueOf(Objects.hash(chat.getUserSimpleName(),
+                                           chat.getUserImageUrl(),
+                                           chat.getPostedTimestamp(),
+                                           chat.getVideoTimestamp(),
+                                           chat.getUserImageUrl(),
+                                           chat.getMessage()));
     }
 
     /// Creates the hash value for the entity YoutubeChannel (takes into account the logic of how the entity was created)

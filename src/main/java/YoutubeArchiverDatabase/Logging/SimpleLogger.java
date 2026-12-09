@@ -4,7 +4,6 @@ import YoutubeArchiverDatabase.Event.EventAggregator;
 import YoutubeArchiverDatabase.Event.LogMessageEvent;
 
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -14,7 +13,7 @@ public class SimpleLogger<T extends LogMessage> implements ILogger<T>
 {
     private final List<T> logMessages;
     private final List<String> logs;
-    private final int logCapacity = 1000;
+    private final int logCapacity = 100;
 
     // {timestamp}   {level}   {message}
     private final static String MESSAGE_FORMAT = "%1s\t%2s\t%3s";
@@ -36,8 +35,8 @@ public class SimpleLogger<T extends LogMessage> implements ILogger<T>
     {
         if (this.logMessages.size() >= this.logCapacity)
         {
-            this.logMessages.removeLast();
-            this.logs.removeLast();
+            this.logMessages.removeFirst();
+            this.logs.removeFirst();
         }
 
         try

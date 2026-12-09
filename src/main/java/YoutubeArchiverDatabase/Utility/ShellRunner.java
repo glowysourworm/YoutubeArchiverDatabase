@@ -299,6 +299,7 @@ public abstract class ShellRunner
             ApplicationHelpers.Log(LogMessage.Info("Exited with error code : " + exitCode));
 
             // Close Process
+            process.close();
             process.destroyForcibly();
 
             // User Callback

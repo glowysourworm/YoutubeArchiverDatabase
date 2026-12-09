@@ -147,6 +147,14 @@ public abstract class YoutubeDownloaderRunner<T, TInit> extends ShellRunner impl
         this.listeners.add(listener);
     }
 
+    /// Removes listener from the service
+    /// @param listener Listener delegate for notifications
+    @Override
+    public void RemoveListener(Consumer<T> listener)
+    {
+        this.listeners.remove(listener);
+    }
+
     /// Calls all listeners (in the order they were added)
     @Override
     public void Notify()
