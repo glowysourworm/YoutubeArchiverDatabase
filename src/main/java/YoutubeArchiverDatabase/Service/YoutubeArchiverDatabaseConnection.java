@@ -47,14 +47,19 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
     {
         var result = new AtomicReference<List<T>>();
 
-        if (ExecuteDB(false,session ->
+        if (ExecuteDB(session ->
         {
+            session.beginTransaction();
+
             var collection = session.createNativeQuery(String.format("SELECT * FROM %1s", type.getSimpleName()), type)
                                     .getResultList();
 
             result.set(collection);
 
-            return true;
+            session.clear();
+            session.close();
+
+            return SessionResult.From(collection != null, SessionResultType.Select);
         }))
             return result.get();
 
@@ -70,10 +75,16 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
     {
         var result = new AtomicReference<T>();
 
-        if (ExecuteDB(false, session ->
+        if (ExecuteDB(session ->
         {
-            result.set(session.find(type, id));
-            return true;
+            var entity = session.find(type, id);
+
+            result.set(entity);
+
+            session.clear();
+            session.close();
+
+            return SessionResult.From(entity != null, SessionResultType.Select);
         }))
             return result.get();
 
@@ -84,14 +95,17 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
     {
         var result = new AtomicInteger(0);
 
-        if (ExecuteDB(false,session ->
+        if (ExecuteDB(session ->
         {
             var count = session.createNativeQuery(String.format("SELECT COUNT(*) FROM %1s;", type.getSimpleName()))
                                .getSingleResult();
 
             result.set(((Number)count).intValue());
 
-            return true;
+            session.clear();
+            session.close();
+
+            return SessionResult.From(true, SessionResultType.Select);
         }))
             return result.get();
 
@@ -108,7 +122,7 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
 
         var result = new AtomicReference<List<VideoView>>();
 
-        if (ExecuteDB(false,session ->
+        if (ExecuteDB(session ->
         {
             var query = String.format("SELECT * FROM %1s WHERE channelId='%2s';",
                                        VideoView.class.getSimpleName(),
@@ -119,7 +133,10 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
 
             result.set(collection);
 
-            return true;
+            session.clear();
+            session.close();
+
+            return SessionResult.From(collection != null, SessionResultType.Select);
         }))
             return result.get();
 
@@ -136,7 +153,7 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
 
         var result = new AtomicReference<List<CommentView>>();
 
-        if (ExecuteDB(false,session ->
+        if (ExecuteDB(session ->
         {
             var query = String.format("SELECT * FROM %1s WHERE videoId='%2s';",
                                        CommentView.class.getSimpleName(),
@@ -147,7 +164,10 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
 
             result.set(collection);
 
-            return true;
+            session.clear();
+            session.close();
+
+            return SessionResult.From(collection != null, SessionResultType.Select);
         }))
             return result.get();
 
@@ -164,7 +184,7 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
 
         var result = new AtomicReference<List<YoutubeChat>>();
 
-        if (ExecuteDB(false,session ->
+        if (ExecuteDB(session ->
         {
             var query = String.format("SELECT * FROM %1s WHERE videoId='%2s';",
                                       YoutubeChat.class.getSimpleName(),
@@ -175,7 +195,10 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
 
             result.set(collection);
 
-            return true;
+            session.clear();
+            session.close();
+
+            return SessionResult.From(collection != null, SessionResultType.Select);
         }))
             return result.get();
 
@@ -190,7 +213,7 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
     /// @return True if the database execution was successful
     public boolean AddUpdateComment(YoutubeComment commentData)
     {
-        return ExecuteDB(true, session -> AddUpdateCommentImpl(session, commentData));
+        return AddUpdateCommentBulk(List.of(commentData));
     }
 
     /// (BULK INSERT) Sets comment data to the database:  1) Existing comments will be checked for any
@@ -201,22 +224,35 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
     /// @return True if the database execution was successful
     public boolean AddUpdateCommentBulk(List<YoutubeComment> commentData)
     {
-        return ExecuteDB(true, session ->
+        return ExecuteDB(session ->
         {
-            var result = true;
-            var counter = 0;
+            var result = new SessionResult();
 
             // Apply Entities to Session
             for (var entity : commentData)
             {
-                // Bulk Insert (100)
-                if (counter++ % 100 == 0)
-                    session.flush();
+                // Session (begin)
+                session.beginTransaction();
 
-                result &= AddUpdateCommentImpl(session, entity);
+                // Must complete this transaction for the entity hierarchy to be
+                // all together.
+                var transactionResult = AddUpdateCommentImpl(session, entity);
+
+                result.AddResult(transactionResult, SessionResultType.Add);
+
+                // Session (complete) (on failure:  clear the context)
+                if (!transactionResult)
+                    session.clear();
+
+                else
+                {
+                    session.getTransaction().commit();
+                    session.clear();
+                }
             }
 
-            // -> Commit
+            session.close();
+
             return result;
         });
     }
@@ -228,7 +264,7 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
     /// @return True if the database execution was successful
     public boolean AddUpdateTrackedEntity(YoutubeArchiverEntityBase entity)
     {
-        return ExecuteDB(true, session -> AddUpdateTrackedEntityImpl(session, entity));
+        return AddUpdateTrackedEntityBulk(List.of(entity));
     }
 
     /// (BULK INSERT) Sets entity data to the database:  1) Existing entity will be checked for any
@@ -238,19 +274,31 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
     /// @return True if the database execution was successful
     public boolean AddUpdateTrackedEntityBulk(List<YoutubeArchiverEntityBase> entities)
     {
-        return ExecuteDB(true, session ->
+        return ExecuteDB(session ->
         {
-            var result = true;
-            var counter = 0;
+            var result = new SessionResult();
 
             // Apply Entities to Session
             for (var entity : entities)
             {
-                // Bulk Insert (100)
-                if (counter++ % 100 == 0)
-                    session.flush();
+                // Session (begin)
+                session.beginTransaction();
 
-                result &= AddUpdateTrackedEntityImpl(session, entity);
+                // Must complete this transaction for the entity hierarchy to be
+                // all together.
+                var transactionResult = AddUpdateTrackedEntityImpl(session, entity);
+
+                result.AddResult(transactionResult, SessionResultType.Add);
+
+                // Session (complete) (on failure:  clear the context)
+                if (!transactionResult)
+                    session.clear();
+
+                else
+                {
+                    session.getTransaction().commit();
+                    session.clear();
+                }
             }
 
             // -> Commit
@@ -265,26 +313,38 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
     /// @return True if the database execution was successful
     public <T extends YoutubeArchiverEntityBase> boolean AddUpdateOnlineEntityBulk(List<T> entities)
     {
-        return ExecuteDB(true, session ->
+        return ExecuteDB(session ->
         {
-            var result = true;
-            var counter = 0;
+            var result = new SessionResult();
 
             // Apply Entities to Session
             for (var entity : entities)
             {
-                // Bulk Insert (100)
-                if (counter++ % 100 == 0)
-                    session.flush();
+                // Session (begin)
+                session.beginTransaction();
 
-                result &= AddUpdateOnlineEntityImpl(session, entity);
+                // Must complete this transaction for the entity hierarchy to be
+                // all together.
+                var transactionResult = AddUpdateOnlineEntityImpl(session, entity);
+
+                result.AddResult(transactionResult, SessionResultType.Add);
+
+                // Session (complete) (on failure:  clear the context)
+                if (!transactionResult)
+                    session.clear();
+
+                else
+                {
+                    session.getTransaction().commit();
+                    session.clear();
+                }
             }
 
-            // -> Commit
+            session.close();
+
             return result;
         });
     }
-
     /// Sets entity data to the database:  1) Existing entity will be checked for any
     /// changes to data. 2) New entity will be persisted based on normal primary key
     /// checks.
@@ -292,8 +352,77 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
     /// @return True if the database execution was successful
     public boolean AddUpdateOnlineEntity(YoutubeArchiverEntityBase entity)
     {
-        return ExecuteDB(true, session -> AddUpdateOnlineEntityImpl(session, entity));
+        return ExecuteDB(session ->
+        {
+            var result = new SessionResult();
+
+            // Session (begin)
+            session.beginTransaction();
+
+            result.AddResult(AddUpdateOnlineEntityImpl(session, entity), SessionResultType.Add);
+
+            // Session (complete) (on failure:  clear the context)
+            if (!result.GetResult())
+                session.clear();
+
+            else
+            {
+                session.getTransaction().commit();
+                session.clear();
+            }
+
+            session.close();
+
+            return result;
+        });
     }
+    public <T extends YoutubeArchiverEntityBase> boolean AddUpdate(T entity)
+    {
+        if (TrackedEntity.class.isAssignableFrom(entity.getClass()))
+            throw new IllegalArgumentException("Trying to Add/Update an entity that has hash value tracking. Please use AddUpdateTrackedEntity()");
+
+        // Validation
+        if (!Validate(entity))
+            return false;
+
+        return ExecuteDB(session ->
+        {
+            var existing = session.find(entity.getClass(), entity.GetId());
+            var result = new SessionResult();
+
+            // Session (begin)
+            session.beginTransaction();
+
+            // Add
+            if (existing == null)
+                result.AddResult(Add(session, entity), SessionResultType.Add);
+
+            // Update
+            else
+            {
+                // Map properties to new entity
+                existing = YoutubeEntityMapper.Map(entity);
+
+                // Merge
+                result.AddResult(Update(session,existing), SessionResultType.Update);
+            }
+
+            // Session (complete) (on failure:  clear the context)
+            if (!result.GetResult())
+                session.clear();
+
+            else
+            {
+                session.getTransaction().commit();
+                session.clear();
+            }
+
+            session.close();
+
+            return result;
+        });
+    }
+
     private boolean AddUpdateTrackedEntityImpl(Session session, YoutubeArchiverEntityBase entity)
     {
         if (!YoutubeEntityMapper.IsTrackedEntity(entity.getClass()) ||
@@ -374,21 +503,44 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
         // Add
         if (existing == null)
         {
+            // PROBLEM!!!  The transaction isn't (always) persisting all entities involved. There is
+            //             either some database relational problem in the persistence configuration, or
+            //             some other bug.
+            //
+            // Reproduce:  https://www.youtube.com/watch?v=AITFSnTJhA0  (Get Channel)
+            //
+            //             Fails to insert YoutubeUser @ItchyBoots; but manages to insert its base
+            //             table rows:  OnlineEntity, and TrackedEntity.
+            //
+
+            var addResult = true;
+            var trackedEntity = session.find(TrackedEntity.class, entity.GetId());
+            var onlineEntity = session.find(OnlineEntity.class, entity.GetId());
+
             // Constructors carry valid defaults
-            var trackedEntity = new TrackedEntity(entity.GetId());
-            var onlineEntity = new OnlineEntity(entity.GetId());
+            if (trackedEntity == null)
+            {
+                trackedEntity = new TrackedEntity(entity.GetId());
 
-            // Hash Value:  This carries the relevant information about what values we're tracking
-            //              for "what constitutes modification" of the entity
-            trackedEntity.setHashValue(YoutubeEntityHashCalculator.CreateHashValue(entity));
+                // Hash Value:  This carries the relevant information about what values we're tracking
+                //              for "what constitutes modification" of the entity
+                trackedEntity.setHashValue(YoutubeEntityHashCalculator.CreateHashValue(entity));
 
-            // Online Entity:  Mark Unread
-            onlineEntity.setUnread(true);
+                addResult &= Add(session, trackedEntity);
+            }
+
+            if (onlineEntity == null)
+            {
+                onlineEntity = new OnlineEntity(entity.GetId());
+
+                // Online Entity:  Mark Unread
+                onlineEntity.setUnread(true);
+
+                addResult &= Add(session, onlineEntity);
+            }
 
             // Table Hierarchy: Tracked Entity <- Online Entity <- Entity X
-            return Add(session, trackedEntity) &&
-                    Add(session, onlineEntity) &&
-                    Add(session, entity);
+            return addResult && Add(session, entity);
         }
 
         // Update
@@ -427,14 +579,13 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
 
                 // Table Hierarchy: Tracked Entity <- Online Entity <- Entity X
                 return Update(session, trackedEntity) &&
-                        Update(session, onlineEntity) &&
-                        Update(session, existing);
+                       Update(session, onlineEntity) &&
+                       Update(session, existing);
             }
             else
                 return true;
         }
     }
-
     private boolean AddUpdateCommentImpl(Session session, YoutubeComment commentData)
     {
         var entityValidator = new YoutubeEntityValidator();
@@ -461,8 +612,8 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
 
             // Table Hierarchy: Tracked Entity <- Online Entity <- Entity X
             return Add(session, trackedEntity) &&
-                    Add(session, onlineEntity) &&
-                    Add(session, commentData);
+                   Add(session, onlineEntity) &&
+                   Add(session, commentData);
         }
 
         // Update
@@ -542,36 +693,6 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
                 return true;
         }
     }
-
-    public <T extends YoutubeArchiverEntityBase> boolean AddUpdate(T entity)
-    {
-        if (TrackedEntity.class.isAssignableFrom(entity.getClass()))
-            throw new IllegalArgumentException("Trying to Add/Update an entity that has hash value tracking. Please use AddUpdateTrackedEntity()");
-
-        // Validation
-        if (!Validate(entity))
-            return false;
-
-        return ExecuteDB(true, session ->
-        {
-            var existing = session.find(entity.getClass(), entity.GetId());
-
-            // Add
-            if (existing == null)
-                return Add(session, entity);
-
-            // Update
-            else
-            {
-                // Map properties to new entity
-                existing = YoutubeEntityMapper.Map(entity);
-
-                // Merge
-                return Update(session,existing);
-            }
-        });
-    }
-
     private boolean Add(Session session, YoutubeArchiverEntityBase entity)
     {
         if (Validate(entity))
@@ -607,7 +728,12 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
         return true;
     }
 
-    private boolean ExecuteDB(boolean withTransaction, Function<Session, Boolean> callback)
+    /// Executes Session database code - opening session and passing it back to the calling code.
+    /// The Session object may run multiple transactions; but must return a value of whether there
+    /// have been changes to the database
+    /// @param callback Runs the user code for the session; and returns a result object.
+    /// @return Result object stating how to handle notifications; and cleanup.
+    private boolean ExecuteDB(Function<Session, SessionResult> callback)
     {
         // Create SessionFactory and auto-close with try-with-resources.
         try
@@ -629,30 +755,18 @@ public class YoutubeArchiverDatabaseConnection implements AutoCloseable
                 return false;
             }
 
-            if (withTransaction)
-            {
-                session.beginTransaction();
-            }
-
             // Execute User Code
             var result = callback.apply(session);
 
-            // (using stateless session) Assume that there are changes that were made
-            if (withTransaction)
+            // Update(s)
+            if (result.GetChangesMade())
             {
-                var changes = session.isDirty();
-
-                // Complete Transaction
-                session.getTransaction().commit();
-
-                session.clear();
-
                 // Event Aggregator:  Update any listeners
-                if (changes && EventAggregator.HasEvent(DatabaseChangedEvent.class))
-                    EventAggregator.GetEvent(DatabaseChangedEvent.class).Publish(new DatabaseChangedEventData(true, false));
+                if (EventAggregator.HasEvent(DatabaseChangedEvent.class))
+                    EventAggregator.GetEvent(DatabaseChangedEvent.class).Publish(new DatabaseChangedEventData(result));
             }
 
-            return result;
+            return result.GetResult();
         }
         catch (Exception e)
         {
