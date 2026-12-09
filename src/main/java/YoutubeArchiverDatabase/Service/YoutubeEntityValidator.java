@@ -69,7 +69,6 @@ public class YoutubeEntityValidator
         else
             throw new IllegalArgumentException("Unknown entity type");
     }
-
     public boolean Validate(LocalComment entity)
     {
         if (entity == null)
@@ -105,7 +104,6 @@ public class YoutubeEntityValidator
                 Validate(entity, "AverageTimeSeconds", entity.getAverageTimeSeconds()) &&
                 Validate(entity, "AttemptCount", entity.getAttemptCount());
     }
-
     public boolean Validate(YoutubeUser entity)
     {
         if (entity == null)
@@ -116,7 +114,6 @@ public class YoutubeEntityValidator
                 Validate(entity, "Name", entity.getName()) &&
                 Validate(entity, "Verified", entity.getVerified());
     }
-
     public boolean Validate(UserGroup entity)
     {
         if (entity == null)
@@ -126,7 +123,6 @@ public class YoutubeEntityValidator
         return Validate(entity, "TrackedEntityId", entity.getTrackedEntityId()) &&
                 Validate(entity, "Name", entity.getName());
     }
-
     public boolean Validate(YoutubeUserChannelMap entity)
     {
         if (entity == null)
@@ -137,7 +133,6 @@ public class YoutubeEntityValidator
                 Validate(entity, "ChannelId", entity.getChannelId()) &&
                 Validate(entity, "UserId", entity.getUserId());
     }
-
     public boolean Validate(UserGroupUserMap entity)
     {
         if (entity == null)
@@ -148,7 +143,6 @@ public class YoutubeEntityValidator
                 Validate(entity, "UserGroupId", entity.getUserGroupId()) &&
                 Validate(entity, "UserId", entity.getUserId());
     }
-
     public boolean Validate(YoutubeComment entity)
     {
         if (entity == null)
@@ -178,7 +172,8 @@ public class YoutubeEntityValidator
         if (entity == null)
             throw new IllegalArgumentException("YoutubeChannel entity is null");
 
-        return Validate(entity, "OnlineEntityId", entity.getOnlineEntityId());
+        return Validate(entity, "OnlineEntityId", entity.getOnlineEntityId()) &&
+                Validate(entity, "Name", entity.getName());
     }
 
     public boolean Validate(YoutubeVideo entity)

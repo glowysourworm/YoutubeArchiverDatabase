@@ -13,7 +13,7 @@ public class YoutubeChannel extends YoutubeArchiverEntityBase
     @Column(name = "onlineEntityId", nullable = false, length = 100)
     private String onlineEntityId;
 
-    @Column(name = "name", length = 500)
+    @Column(name = "name", length = 500, nullable = false)
     private String name;
 
     @Column(name = "imageURL", length = 3000)

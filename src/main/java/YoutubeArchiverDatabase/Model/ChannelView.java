@@ -47,7 +47,7 @@ public class ChannelView extends YoutubeArchiverViewBase
     @Column(name = "hashValue", nullable = false, length = 1000)
     private String hashValue;
 
-    @Column(name = "name", length = 500)
+    @Column(name = "name", length = 500, nullable = false)
     private String name;
 
     @Column(name = "imageURL", length = 3000)
