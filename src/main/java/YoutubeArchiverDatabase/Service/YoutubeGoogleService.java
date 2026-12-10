@@ -11,13 +11,13 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-public class YoutubeService
+public class YoutubeGoogleService
 {
     private final Configuration configuration;
     private final static String YOUTUBE_API_LIST_API_OPTIONS = "snippet,replies";
     private YouTube service;
 
-    public YoutubeService(final Configuration config)
+    public YoutubeGoogleService(final Configuration config)
     {
         this.configuration = config;
     }
