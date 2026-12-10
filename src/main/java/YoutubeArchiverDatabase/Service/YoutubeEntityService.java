@@ -5,8 +5,8 @@ import YoutubeArchiverDatabase.IYoutubeArchiverInitializer;
 import YoutubeArchiverDatabase.Logging.LogMessage;
 import YoutubeArchiverDatabase.Model.*;
 import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
-import YoutubeArchiverDatabase.Utility.UtilityModel.YoutubeDownloader.LiveChat.YoutubeLiveChat;
-import YoutubeArchiverDatabase.Utility.UtilityModel.YoutubeDownloader.VideoMetadata.YoutubeVideoMetadata;
+import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.LiveChat.YoutubeLiveChat;
+import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.VideoMetadata.YoutubeVideoMetadata;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -269,6 +269,19 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
     public boolean IsInitialized()
     {
         return this.configuration != null;
+    }
+
+    public <T extends YoutubeArchiverEntityBase> boolean UpdateEntity(T entity)
+    {
+        try(var connection = new YoutubeArchiverDatabaseConnection(this.configuration))
+        {
+            return connection.AddUpdate(entity);
+        }
+        catch (Exception e)
+        {
+            ApplicationHelpers.Log(LogMessage.Error("Error updating database entity:  " + e.getMessage(), e));
+            return false;
+        }
     }
 
     /// Applies yt-dlp metadata result to the proper database entities
