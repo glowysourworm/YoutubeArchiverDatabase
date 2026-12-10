@@ -2,11 +2,13 @@ package YoutubeArchiverDatabase.Service;
 
 import YoutubeArchiverDatabase.Logging.LogMessage;
 import YoutubeArchiverDatabase.Model.*;
+import YoutubeArchiverDatabase.Service.ServiceModel.ServiceRunnerTypes;
 import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.VideoMetadata.Comments;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.VideoMetadata.YoutubeVideoMetadata;
 
 import java.time.LocalTime;
+import java.util.UUID;
 
 /// Maps types to <-> from YoutubeArchiverDatabase entities
 public class YoutubeEntityMapper
@@ -224,6 +226,22 @@ public class YoutubeEntityMapper
 
         // Required
         result.setOnlineEntityId(channelId);
+
+        return result;
+    }
+
+    /// NOTE:  CREATES A NEW ID FOR THE ENUM TYPE!!! Creates ServiceRunnerType based on minimum requirements
+    /// for putting it into the database. This is also an entity that requires validation on startup - mirroring
+    /// an enum in the application.
+    /// @param type ServiceRunnerTypes enum instance
+    /// @return A local entity for storage
+    public static ServiceRunnerType CreateNew(ServiceRunnerTypes type) throws IllegalArgumentException
+    {
+        var result = new ServiceRunnerType();
+
+        result.setId(UUID.randomUUID().toString());
+        result.setDescription(type.getDescription());
+        result.setName(type.getName());
 
         return result;
     }

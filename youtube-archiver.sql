@@ -35,7 +35,7 @@ CREATE TABLE `channelview` (
 	`dateDeleted` DATETIME NULL,
 	`apiCreated` BIT(1) NOT NULL,
 	`hashValue` VARCHAR(1) NOT NULL COLLATE 'utf8mb4_uca1400_ai_ci',
-	`name` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`name` VARCHAR(1) NOT NULL COLLATE 'utf8mb4_uca1400_ai_ci',
 	`imageURL` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci',
 	`description` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci',
 	`followerCount` INT(11) NULL,
@@ -160,17 +160,42 @@ CREATE TABLE IF NOT EXISTS `searchfilter` (
 DROP TABLE IF EXISTS `servicerunner`;
 CREATE TABLE IF NOT EXISTS `servicerunner` (
   `trackedEntityId` varchar(100) NOT NULL,
-  `videoMetadata` bit(1) NOT NULL,
-  `videoComments` bit(1) NOT NULL,
-  `videoLiveChats` bit(1) NOT NULL,
-  `videoDownload` bit(1) NOT NULL,
-  `videoDownloadAudioOnly` bit(1) NOT NULL,
-  `channelVideoList` bit(1) NOT NULL,
+  `serviceRunnerTypeId` varchar(100) NOT NULL DEFAULT '',
   `averageTimeSeconds` double NOT NULL,
   `attemptCount` int(11) NOT NULL,
+  `configuration` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL CHECK (json_valid(`configuration`)),
   PRIMARY KEY (`trackedEntityId`),
-  CONSTRAINT `ServiceRunner_TrackedEntity_FK` FOREIGN KEY (`trackedEntityId`) REFERENCES `trackedentity` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
+  KEY `ServiceRunner_Type_FK` (`serviceRunnerTypeId`),
+  CONSTRAINT `ServiceRunner_TrackedEntity_FK` FOREIGN KEY (`trackedEntityId`) REFERENCES `trackedentity` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION,
+  CONSTRAINT `ServiceRunner_Type_FK` FOREIGN KEY (`serviceRunnerTypeId`) REFERENCES `servicerunnertype` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci COMMENT='Table for running a service for (some) online entities (videos, video related entities via yt-dlp, and channels). Some of these are mutually exclusive!';
+
+-- Data exporting was unselected.
+
+-- Dumping structure for table YoutubeArchiver.servicerunnerlog
+DROP TABLE IF EXISTS `servicerunnerlog`;
+CREATE TABLE IF NOT EXISTS `servicerunnerlog` (
+  `id` varchar(100) NOT NULL,
+  `serviceRunnerId` varchar(100) NOT NULL,
+  `serviceRunTime` timestamp NOT NULL,
+  `serviceCompletedTime` timestamp NOT NULL,
+  `result` bit(1) NOT NULL DEFAULT b'0',
+  `resultMessage` varchar(1000) NOT NULL DEFAULT '0',
+  PRIMARY KEY (`id`),
+  KEY `ServiceRunnerLog_ServiceRunner_FK` (`serviceRunnerId`),
+  CONSTRAINT `ServiceRunnerLog_ServiceRunner_FK` FOREIGN KEY (`serviceRunnerId`) REFERENCES `servicerunner` (`trackedEntityId`) ON DELETE NO ACTION ON UPDATE NO ACTION
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci COMMENT='Clearable log of service runner attempts with details. This would be pruned regularly by the user; or a scheduled regular configuration.';
+
+-- Data exporting was unselected.
+
+-- Dumping structure for table YoutubeArchiver.servicerunnertype
+DROP TABLE IF EXISTS `servicerunnertype`;
+CREATE TABLE IF NOT EXISTS `servicerunnertype` (
+  `id` varchar(100) NOT NULL DEFAULT '',
+  `name` varchar(100) NOT NULL DEFAULT '',
+  `description` varchar(3000) NOT NULL DEFAULT '',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci COMMENT='Type enumeration of the service runner(s), with descriptive data.';
 
 -- Data exporting was unselected.
 
@@ -284,7 +309,7 @@ CREATE TABLE `videoview` (
 DROP TABLE IF EXISTS `youtubechannel`;
 CREATE TABLE IF NOT EXISTS `youtubechannel` (
   `onlineEntityId` varchar(100) NOT NULL,
-  `name` varchar(500) DEFAULT NULL,
+  `name` varchar(500) NOT NULL,
   `imageURL` varchar(3000) DEFAULT NULL,
   `description` varchar(10000) DEFAULT NULL,
   `followerCount` int(11) DEFAULT NULL,

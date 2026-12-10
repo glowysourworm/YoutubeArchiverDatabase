@@ -65,7 +65,6 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
 
         return new ArrayList<>();
     }
-
     /// Returns entity with primary key specified by a String
     /// @param type Type of entity
     /// @param id String ID of the entity (primary key)
@@ -90,7 +89,6 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
 
         return null;
     }
-
     public <T extends YoutubeArchiverEntityBase> int GetEntityCount(Class<T> type)
     {
         var result = new AtomicInteger(0);
@@ -111,7 +109,6 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
 
         return 0;
     }
-
     /// Returns list of videos for the provided channel
     /// @param channelId Id of the channel (in the local database)
     /// @return List of videos currently retrieved for the channel
@@ -142,7 +139,6 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
 
         return new ArrayList<>();
     }
-
     /// Returns list of comments for the provided video
     /// @param videoId Id of the channel (in the local database)
     /// @return List of comments currently retrieved for the video
@@ -173,7 +169,6 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
 
         return new ArrayList<>();
     }
-
     /// Returns the live chat (session messages) for this video. Returns an empty list by default.
     /// @param videoId Id of the video entity
     /// @return Set of live chat messages for the video
@@ -215,7 +210,6 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
     {
         return AddUpdateCommentBulk(List.of(commentData));
     }
-
     /// (BULK INSERT) Sets comment data to the database:  1) Existing comments will be checked for any
     /// changes to data. Historical comments will be created if there are changes + the
     /// caller's approval. 2) New comments will be persisted based on normal primary key
@@ -256,7 +250,6 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
             return result;
         });
     }
-
     /// Sets entity data to the database:  1) Existing entity will be checked for any
     /// changes to data. 2) New entity will be persisted based on normal primary key
     /// checks.
@@ -266,7 +259,6 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
     {
         return AddUpdateTrackedEntityBulk(List.of(entity));
     }
-
     /// (BULK INSERT) Sets entity data to the database:  1) Existing entity will be checked for any
     /// changes to data. 2) New entity will be persisted based on normal primary key
     /// checks.
@@ -305,7 +297,6 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
             return result;
         });
     }
-
     /// (BULK INSERT) Sets entities data to the database:  1) Existing entity will be checked for any
     /// changes to data. 2) New entity will be persisted based on normal primary key
     /// checks.
@@ -774,7 +765,6 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
             return false;
         }
     }
-
     private SessionFactory OpenDB() throws Exception
     {
         // Session Factory
@@ -813,6 +803,8 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
             configuration.addAnnotatedClass(OnlineEntity.class);
             configuration.addAnnotatedClass(SearchFilter.class);
             configuration.addAnnotatedClass(ServiceRunner.class);
+            configuration.addAnnotatedClass(ServiceRunnerLog.class);
+            configuration.addAnnotatedClass(ServiceRunnerType.class);
             configuration.addAnnotatedClass(TrackedEntity.class);
             configuration.addAnnotatedClass(UserGroup.class);
             configuration.addAnnotatedClass(UserGroupUserMap.class);

@@ -1,9 +1,7 @@
 package YoutubeArchiverDatabase.Model;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
+import org.hibernate.annotations.ColumnDefault;
 
 @Entity
 @Table(name = "servicerunner", schema = "youtubearchiver")
@@ -13,29 +11,19 @@ public class ServiceRunner extends YoutubeArchiverEntityBase
     @Column(name = "trackedEntityId", nullable = false, length = 100)
     private String trackedEntityId;
 
-    @Column(name = "videoMetadata", nullable = false)
-    private Boolean videoMetadata;
-
-    @Column(name = "videoComments", nullable = false)
-    private Boolean videoComments;
-
-    @Column(name = "videoLiveChats", nullable = false)
-    private Boolean videoLiveChats;
-
-    @Column(name = "videoDownload", nullable = false)
-    private Boolean videoDownload;
-
-    @Column(name = "videoDownloadAudioOnly", nullable = false)
-    private Boolean videoDownloadAudioOnly;
-
-    @Column(name = "channelVideoList", nullable = false)
-    private Boolean channelVideoList;
-
     @Column(name = "averageTimeSeconds", nullable = false)
     private Double averageTimeSeconds;
 
     @Column(name = "attemptCount", nullable = false)
     private Integer attemptCount;
+
+    @ColumnDefault("''")
+    @Column(name = "serviceRunnerTypeId", nullable = false)
+    private String serviceRunnerTypeId;
+
+    @Lob
+    @Column(name = "configuration", nullable = false)
+    private String configuration;
 
     public String getTrackedEntityId()
     {
@@ -45,66 +33,6 @@ public class ServiceRunner extends YoutubeArchiverEntityBase
     public void setTrackedEntityId(String trackedEntityId)
     {
         this.trackedEntityId = trackedEntityId;
-    }
-
-    public Boolean getVideoMetadata()
-    {
-        return videoMetadata;
-    }
-
-    public void setVideoMetadata(Boolean videoMetadata)
-    {
-        this.videoMetadata = videoMetadata;
-    }
-
-    public Boolean getVideoComments()
-    {
-        return videoComments;
-    }
-
-    public void setVideoComments(Boolean videoComments)
-    {
-        this.videoComments = videoComments;
-    }
-
-    public Boolean getVideoLiveChats()
-    {
-        return videoLiveChats;
-    }
-
-    public void setVideoLiveChats(Boolean videoLiveChats)
-    {
-        this.videoLiveChats = videoLiveChats;
-    }
-
-    public Boolean getVideoDownload()
-    {
-        return videoDownload;
-    }
-
-    public void setVideoDownload(Boolean videoDownload)
-    {
-        this.videoDownload = videoDownload;
-    }
-
-    public Boolean getVideoDownloadAudioOnly()
-    {
-        return videoDownloadAudioOnly;
-    }
-
-    public void setVideoDownloadAudioOnly(Boolean videoDownloadAudioOnly)
-    {
-        this.videoDownloadAudioOnly = videoDownloadAudioOnly;
-    }
-
-    public Boolean getChannelVideoList()
-    {
-        return channelVideoList;
-    }
-
-    public void setChannelVideoList(Boolean channelVideoList)
-    {
-        this.channelVideoList = channelVideoList;
     }
 
     public Double getAverageTimeSeconds()
@@ -125,6 +53,22 @@ public class ServiceRunner extends YoutubeArchiverEntityBase
     public void setAttemptCount(Integer attemptCount)
     {
         this.attemptCount = attemptCount;
+    }
+    public String getServiceRunnerTypeId()
+    {
+        return serviceRunnerTypeId;
+    }
+    public void setServiceRunnerTypeId(String serviceRunnerTypeId)
+    {
+        this.serviceRunnerTypeId = serviceRunnerTypeId;
+    }
+    public String getConfiguration()
+    {
+        return configuration;
+    }
+    public void setConfiguration(String configuration)
+    {
+        this.configuration = configuration;
     }
 
     /// This will return the primary key (the use of the base class overlapped with integer primary keys). This

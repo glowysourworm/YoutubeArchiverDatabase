@@ -78,12 +78,7 @@ public final class YoutubeEntityHashCalculator
     {
         return String.valueOf(Objects.hash(runner.getAttemptCount(),
                                            runner.getAverageTimeSeconds(),
-                                           runner.getChannelVideoList(),
-                                           runner.getVideoComments(),
-                                           runner.getVideoDownload(),
-                                           runner.getVideoDownloadAudioOnly(),
-                                           runner.getVideoLiveChats(),
-                                           runner.getVideoMetadata()));
+                                           runner.getServiceRunnerTypeId()));
     }
 
     /// Creates the hash value for the entity UserGroup (takes into account the logic of how the entity was created)

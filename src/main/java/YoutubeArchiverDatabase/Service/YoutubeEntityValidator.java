@@ -30,6 +30,12 @@ public class YoutubeEntityValidator
         else if (entity.getClass().equals(ServiceRunner.class))
             return Validate((ServiceRunner) entity);
 
+        else if (entity.getClass().equals(ServiceRunnerLog.class))
+            return Validate((ServiceRunnerLog) entity);
+
+        else if (entity.getClass().equals(ServiceRunnerType.class))
+            return Validate((ServiceRunnerType) entity);
+
         else if (entity.getClass().equals(YoutubeUser.class))
             return Validate((YoutubeUser) entity);
 
@@ -67,7 +73,7 @@ public class YoutubeEntityValidator
             return ValidateTrackedEntity((TrackedEntity) entity);
 
         else
-            throw new IllegalArgumentException("Unknown entity type");
+            throw new IllegalArgumentException("Unknown entity type (YoutubeEntityValidator)");
     }
     public boolean Validate(LocalComment entity)
     {
@@ -95,14 +101,34 @@ public class YoutubeEntityValidator
         //                videoDownloadAudioOnly, channelVideoList, averageTimeSeconds, attemptCount
         //
         return Validate(entity, "TrackedEntityId", entity.getTrackedEntityId()) &&
-                Validate(entity, "VideoMetadata", entity.getVideoMetadata()) &&
-                Validate(entity, "VideoComments", entity.getVideoComments()) &&
-                Validate(entity, "VideoLiveChats", entity.getVideoLiveChats()) &&
-                Validate(entity, "VideoDownload", entity.getVideoDownload()) &&
-                Validate(entity, "VideoAudioDownloadOnly", entity.getVideoDownloadAudioOnly()) &&
-                Validate(entity, "ChannelVideoList", entity.getChannelVideoList()) &&
+                Validate(entity, "ServiceRunnerTypeId", entity.getServiceRunnerTypeId()) &&
                 Validate(entity, "AverageTimeSeconds", entity.getAverageTimeSeconds()) &&
                 Validate(entity, "AttemptCount", entity.getAttemptCount());
+    }
+    public boolean Validate(ServiceRunnerLog entity)
+    {
+        if (entity == null)
+            throw new IllegalArgumentException("ServiceRunnerLog entity is null");
+
+        // Non Nullable: PK,  ServiceRunnerId, Result, ResultMessage, ServiceCompletedTime, ServiceRunTime
+        //
+        return Validate(entity, "Id", entity.getId()) &&
+                Validate(entity, "ServiceRunnerId", entity.getServiceRunnerId()) &&
+                Validate(entity, "Result", entity.getResult()) &&
+                Validate(entity, "ResultMessage", entity.getResultMessage()) &&
+                Validate(entity, "ServiceCompletedTime", entity.getServiceCompletedTime()) &&
+                Validate(entity, "ServiceRunTime", entity.getServiceRunTime());
+    }
+    public boolean Validate(ServiceRunnerType entity)
+    {
+        if (entity == null)
+            throw new IllegalArgumentException("ServiceRunnerType entity is null");
+
+        // Non Nullable: PK, Name, Description
+        //
+        return Validate(entity, "Id", entity.getId()) &&
+                Validate(entity, "Name", entity.getName()) &&
+                Validate(entity, "Description", entity.getDescription());
     }
     public boolean Validate(YoutubeUser entity)
     {

@@ -27,6 +27,8 @@
         <class>YoutubeArchiverDatabase.Model.UserGroupView</class>
         <class>YoutubeArchiverDatabase.Model.UserView</class>
         <class>YoutubeArchiverDatabase.Model.VideoView</class>
+        <class>YoutubeArchiverDatabase.Model.ServiceRunnerLog</class>
+        <class>YoutubeArchiverDatabase.Model.ServiceRunnerType</class>
         <properties>
             <property name="hibernate.connection.pool_size" value="10" />
             <property name="hibernate.connection.driver_class" value="org.mariadb.jdbc.Driver" />

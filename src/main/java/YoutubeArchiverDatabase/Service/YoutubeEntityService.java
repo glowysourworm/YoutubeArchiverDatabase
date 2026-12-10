@@ -4,6 +4,7 @@ import YoutubeArchiverDatabase.Configuration;
 import YoutubeArchiverDatabase.IYoutubeArchiverInitializer;
 import YoutubeArchiverDatabase.Logging.LogMessage;
 import YoutubeArchiverDatabase.Model.*;
+import YoutubeArchiverDatabase.Service.ServiceModel.ServiceRunnerTypes;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.LiveChat.YoutubeLiveChat;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.VideoMetadata.YoutubeVideoMetadata;
 import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
@@ -19,14 +20,16 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
 
     private Configuration configuration;
 
+    private boolean initializationResult;
+    private String initializationMessage;
+
     public YoutubeEntityService()
     {
     }
 
     public <T extends YoutubeArchiverEntityBase> List<T> GetEntities(Class<T> entityType)
     {
-        if (!IsInitialized())
-            throw new IllegalStateException("Must initialize YoutubeEntityService before using");
+        CheckInitialization();
 
         try(var connection = new YoutubeArchiverDatabaseConnection(this.configuration))
         {
@@ -41,6 +44,8 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
 
     public <T extends YoutubeArchiverEntityBase> T GetEntity(Class<T> entityType, String id)
     {
+        CheckInitialization();
+
         // Database
         try(var connection = new YoutubeArchiverDatabaseConnection(this.configuration))
         {
@@ -55,6 +60,8 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
 
     public <T extends YoutubeArchiverEntityBase> int GetEntityCount(Class<T> entityType)
     {
+        CheckInitialization();
+
         // Database
         try(var connection = new YoutubeArchiverDatabaseConnection(this.configuration))
         {
@@ -69,6 +76,8 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
 
     public List<VideoView> GetChannelVideos(String channelId)
     {
+        CheckInitialization();
+
         try(var connection = new YoutubeArchiverDatabaseConnection(this.configuration))
         {
             return connection.GetVideosForChannel(channelId);
@@ -82,6 +91,8 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
 
     public List<CommentView> GetVideoComments(String videoId)
     {
+        CheckInitialization();
+
         try(var connection = new YoutubeArchiverDatabaseConnection(this.configuration))
         {
             return connection.GetCommentsForVideo(videoId);
@@ -95,6 +106,8 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
 
     public List<YoutubeChat> GetVideoLiveChat(String videoId)
     {
+        CheckInitialization();
+
         try(var connection = new YoutubeArchiverDatabaseConnection(this.configuration))
         {
             return connection.GetLiveChatForVideo(videoId);
@@ -106,12 +119,68 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
         }
     }
 
-    /// Initializes the component with the application configuration
+    /// Initializes the component with the application configuration: This will load necessary entity
+    /// tables and make sure things are configured properly with respect to the database.
     ///
     /// @param configuration Application configuration
     public void Initialize(Configuration configuration)
     {
         this.configuration = configuration;
+
+        // Procedure:  Initialize or verify all necessary entities; and that
+        //             we have a proper configuration. Store the results here
+        //             in case other components try to access the database.
+        //
+        // 1) Enum Tables
+        //
+
+        try(var connection = new YoutubeArchiverDatabaseConnection(this.configuration))
+        {
+            var serviceRunnerTypes = connection.GetEntities(ServiceRunnerType.class);
+
+            this.initializationMessage = "Loading and verifying ServiceRunnerType enum entities";
+            this.initializationResult = false;
+
+            // Match (local <-> database)
+            for (var enumValue : ServiceRunnerTypes.values())
+            {
+                // Match by name
+                var found = serviceRunnerTypes.stream()
+                                              .filter(type -> type.getName().equals(enumValue.getName()))
+                                              .findFirst();
+
+                // Add
+                if (found.isEmpty())
+                {
+                    var entity = YoutubeEntityMapper.CreateNew(enumValue);
+                    if (!connection.AddUpdate(entity))
+                    {
+                        this.initializationMessage = "Error adding entity " + entity.getName() + " to database";
+                        return;
+                    }
+
+                }
+
+                // Verify
+                else
+                {
+                    ApplicationHelpers.Log(LogMessage.Info("Verified (or created) entity %1s", enumValue.getName()));
+                }
+            }
+
+            this.initializationResult = true;
+        }
+        catch (Exception e)
+        {
+            ApplicationHelpers.Log(LogMessage.Error("Error updating database entity:  " + e.getMessage(), e));
+            this.initializationResult = false;
+        }
+    }
+
+    private void CheckInitialization()
+    {
+        if (!this.IsInitialized())
+            throw new IllegalStateException("Must initialize YoutubeEntityService before using. There may have been a missed error during initialization. Please check the log.");
     }
 
     /// Returns true if the component has already been initialized
@@ -119,11 +188,21 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
     /// @return true / false indicating initialization
     public boolean IsInitialized()
     {
-        return this.configuration != null;
+        return this.configuration != null && this.initializationResult;
+    }
+
+    /// Gets error / success message left from initialization. This would be the last step or error that
+    /// occurred. You can also view the log; but this may be displayed to the user to file a bug report.
+    /// @return Initialization message (last)
+    public String GetInitializationMessage()
+    {
+        return this.initializationMessage;
     }
 
     public <T extends YoutubeArchiverEntityBase> boolean UpdateEntity(T entity)
     {
+        CheckInitialization();
+
         try(var connection = new YoutubeArchiverDatabaseConnection(this.configuration))
         {
             return connection.AddUpdate(entity);
@@ -140,6 +219,8 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
     /// @return True / False for success or failure
     public boolean ApplyMetadataResult(YoutubeVideoMetadata metadata)
     {
+        CheckInitialization();
+
         var entityValidator = new YoutubeEntityValidator();
 
         try(var connection = new YoutubeArchiverDatabaseConnection(this.configuration))
@@ -287,6 +368,8 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
     /// @return success / failure
     public boolean ApplyLiveChatResult(YoutubeLiveChat liveChat)
     {
+        CheckInitialization();
+
         var entityValidator = new YoutubeEntityValidator();
 
         try(var connection = new YoutubeArchiverDatabaseConnection(this.configuration))

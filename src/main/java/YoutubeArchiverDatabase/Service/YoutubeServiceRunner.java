@@ -1,11 +1,9 @@
 package YoutubeArchiverDatabase.Service;
 
 import YoutubeArchiverDatabase.Model.ServiceRunner;
-import YoutubeArchiverDatabase.Service.EventModel.YoutubeDownloaderRequest;
 import YoutubeArchiverDatabase.Service.EventModel.YoutubeVideoMetadataCompleteEvent;
 import YoutubeArchiverDatabase.Service.ServiceModel.ServiceRunnerModel;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.VideoMetadata.YoutubeVideoMetadata;
-import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.YoutubeDownloaderRunType;
 import YoutubeArchiverDatabase.Utility.MathHelpers;
 
 import java.time.Instant;
@@ -73,14 +71,14 @@ public class YoutubeServiceRunner implements IYoutubeServiceRunner
         // TODO: Change these bit flags to follow the enum (or AN enum for other service runner composite types)
 
         // Video Metadata
-        if (model.getVideoMetadata())
-        {
-            var request = new YoutubeDownloaderRequest();
-            request.videoId = videoId;
-            request.runType = YoutubeDownloaderRunType.VideoMetadata;
-
-            this.youtubeDownloaderService.ExecuteRequestAsync(request);
-        }
+//        if (model.getServiceRunnerTypeId())
+//        {
+//            var request = new YoutubeDownloaderRequest();
+//            request.videoId = videoId;
+//            request.runType = YoutubeDownloaderRunType.VideoMetadata;
+//
+//            this.youtubeDownloaderService.ExecuteRequestAsync(request);
+//        }
     }
 
     @Override
