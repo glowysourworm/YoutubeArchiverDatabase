@@ -12,7 +12,7 @@ import java.nio.file.Path;
 public class YoutubeVideoMetadataRunner extends YoutubeDownloaderRunner<YoutubeVideoMetadata, String>
 {
     private static final String EXECUTE_METADATA_TEMPLATE = "--js-runtimes node --cookies-from-browser firefox --remote-components ejs:github " +
-                                                            "--write-info-json --write-comments --write-description --skip-download -o %(id)s {videoId}";
+                                                            "--write-info-json --skip-download -o %(id)s {videoId}";
 
     private String videoId;
 

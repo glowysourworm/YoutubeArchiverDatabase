@@ -19,7 +19,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Function;
 
-public class YoutubeArchiverDatabaseConnection implements AutoCloseable
+class YoutubeArchiverDatabaseConnection implements AutoCloseable
 {
     // Application Configuration
     private final Configuration configuration;
