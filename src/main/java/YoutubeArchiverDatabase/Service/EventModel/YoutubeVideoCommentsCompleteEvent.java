@@ -1,12 +1,12 @@
 package YoutubeArchiverDatabase.Service.EventModel;
 
-import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.VideoMetadata.Comments;
+import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.VideoMetadata.Comment;
 
 import java.util.List;
 
-public class YoutubeVideoCommentsCompleteEvent extends YoutubeDownloaderResponse<List<Comments>>
+public class YoutubeVideoCommentsCompleteEvent extends YoutubeDownloaderResponse<List<Comment>>
 {
-    public YoutubeVideoCommentsCompleteEvent(List<Comments> payload, boolean result)
+    public YoutubeVideoCommentsCompleteEvent(List<Comment> payload, boolean result)
     {
         super(payload, result);
     }

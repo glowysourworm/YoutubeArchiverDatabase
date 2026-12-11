@@ -9,6 +9,8 @@ import java.nio.file.Path;
 
 public class YoutubeVideoDownloadRunner extends YoutubeDownloaderRunner<Path, String>
 {
+    // Format Cap Example:  -f "bv*[height<=1080]+ba/b[height<=1080]" --merge-output-format mp4
+
     private static final String EXECUTE_VIDEO_DOWNLOAD_TEMPLATE = "--js-runtimes node --cookies-from-browser firefox --remote-components ejs:github " +
                                                                     "--write-info-json {videoId}";
 

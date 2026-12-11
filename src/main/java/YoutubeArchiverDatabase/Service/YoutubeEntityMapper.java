@@ -3,9 +3,9 @@ package YoutubeArchiverDatabase.Service;
 import YoutubeArchiverDatabase.Logging.LogMessage;
 import YoutubeArchiverDatabase.Model.*;
 import YoutubeArchiverDatabase.Service.ServiceModel.ServiceRunnerTypes;
-import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
-import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.VideoMetadata.Comments;
+import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.VideoMetadata.Comment;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.VideoMetadata.YoutubeVideoMetadata;
+import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
 
 import java.time.LocalTime;
 import java.util.UUID;
@@ -256,13 +256,13 @@ public class YoutubeEntityMapper
 
         // Nullable
         result.setDescription(null);
-        result.setFollowerCount(metadata.channelFollowerCount);
+        result.setFollowerCount(metadata.channel_follower_count);
         result.setImageURL(null);
         result.setName(metadata.channel);
-        result.setVerified(metadata.channelIsVerified);
+        result.setVerified(metadata.channel_is_verified);
 
         // Sets Base Entity Ids (required)
-        result.setOnlineEntityId(metadata.channelId);
+        result.setOnlineEntityId(metadata.channel_id);
 
         return result;
     }
@@ -285,7 +285,7 @@ public class YoutubeEntityMapper
 
         // Sets Base Entity Ids (required)
         result.setOnlineEntityId(metadata.id);
-        result.setChannelId(metadata.channelId);
+        result.setChannelId(metadata.channel_id);
 
         return result;
     }
@@ -312,7 +312,7 @@ public class YoutubeEntityMapper
             // Sets Base Entity Ids (required)
             result.setVideoId(video.GetId());
 
-            result.setCommentCount(metadata.commentCount);
+            result.setCommentCount(metadata.comment_count);
             result.setDescription(metadata.description);
             result.setDuration(LocalTime.ofSecondOfDay(metadata.duration));  // Duration was in seconds
             result.setFileName(fileName);
@@ -320,11 +320,11 @@ public class YoutubeEntityMapper
             result.setFullTitle(metadata.fulltitle);
             result.setIsAudioOnlyDownload(downloadAudioOnly);
             result.setIsDownloaded(downloadIncluded);
-            result.setIsLive(metadata.isLive);
-            result.setLikeCount(metadata.likeCount);
+            result.setIsLive(metadata.is_live);
+            result.setLikeCount(metadata.like_count);
             result.setVideoId(video.GetId());                                       // Primary (Foreign) Key
-            result.setViewCount(metadata.viewCount);
-            result.setWasLive(metadata.wasLive);
+            result.setViewCount(metadata.view_count);
+            result.setWasLive(metadata.was_live);
 
             return result;
         }
@@ -343,7 +343,7 @@ public class YoutubeEntityMapper
     /// @param videoId YoutubeVideo ID related to the comment (NOT NULLABLE)
     /// @param userId YoutubeUser ID related to the comment (NOT NULLABLE)
     /// @return YoutubeComment entity valid for insertion into the database
-    public static YoutubeComment Map(Comments comment,
+    public static YoutubeComment Map(Comment comment,
                                      String parentId,
                                      String channelId,
                                      String videoId,
@@ -367,16 +367,16 @@ public class YoutubeEntityMapper
     /// Creates a valid YoutubeUser from a yt-dlc comment
     /// @param comment yt-dlc comment output
     /// @return valid YoutubeUser for insertion into the local database
-    public static YoutubeUser MapToUser(Comments comment)
+    public static YoutubeUser MapToUser(Comment comment)
     {
         // Sets Base Entity Defaults (valid) (will require PK using SetId)
         var result = new  YoutubeUser();
 
         // Sets Base Entity Ids (required)
-        result.setOnlineEntityId(comment.authorId);
+        result.setOnlineEntityId(comment.author_id);
         result.setName(comment.author);
-        result.setUserIconURL(comment.authorThumbnail);
-        result.setVerified(comment.authorIsVerified);
+        result.setUserIconURL(comment.author_thumbnail);
+        result.setVerified(comment.author_is_verified);
 
         return result;
     }

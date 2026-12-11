@@ -5,7 +5,7 @@ import YoutubeArchiverDatabase.IYoutubeArchiverInitializer;
 import YoutubeArchiverDatabase.Logging.LogMessage;
 import YoutubeArchiverDatabase.Service.EventModel.*;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.LiveChat.YoutubeLiveChat;
-import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.VideoMetadata.Comments;
+import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.VideoMetadata.Comment;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.VideoMetadata.Subtitles;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.VideoMetadata.YoutubeVideoMetadata;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.YoutubeDownloaderRunType;
@@ -99,7 +99,7 @@ public class YoutubeDownloaderService implements IYoutubeArchiverInitializer
 
         CheckWork();
     }
-    private void OnYoutubeVideoCommentsComplete(List<Comments> comments)
+    private void OnYoutubeVideoCommentsComplete(List<Comment> comments)
     {
         // Work Count
         this.workCount.decrementAndGet();

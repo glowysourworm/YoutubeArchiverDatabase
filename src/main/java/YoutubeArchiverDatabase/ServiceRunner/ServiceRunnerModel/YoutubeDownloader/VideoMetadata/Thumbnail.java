@@ -1,8 +1,11 @@
 package YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.VideoMetadata;
 
-public class Thumbnails
+public class Thumbnail
 {
     public String url;
-    public Integer preference;
+    public int preference;
     public String id;
+    public int height;
+    public int width;
+    public String resolution;
 }

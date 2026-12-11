@@ -225,7 +225,7 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
 
         try(var connection = new YoutubeArchiverDatabaseConnection(this.configuration))
         {
-            var youtubeChannel = connection.GetEntity(YoutubeChannel.class, metadata.channelId);
+            var youtubeChannel = connection.GetEntity(YoutubeChannel.class, metadata.channel_id);
             var youtubeVideo = connection.GetEntity(YoutubeVideo.class, metadata.id);
             var youtubeVideoExt = connection.GetEntity(YoutubeVideoExtension.class, metadata.id);
 
@@ -276,7 +276,7 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
                 // 4) Comment (parent):  Query
                 //
 
-                var youtubeUser = connection.GetEntity(YoutubeUser.class, comment.authorId);
+                var youtubeUser = connection.GetEntity(YoutubeUser.class, comment.author_id);
                 var youtubeComment = connection.GetEntity(YoutubeComment.class, comment.id);
 
                 // Add / Update
@@ -297,7 +297,7 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
                 {
                     // NOTE*** Was having trouble with inserting the entire YoutubeUser hierarchy!!!
                     //         Double check it here for now.
-                    youtubeUser = connection.GetEntity(YoutubeUser.class, comment.authorId);
+                    youtubeUser = connection.GetEntity(YoutubeUser.class, comment.author_id);
 
                     if (youtubeUser == null)
                         ApplicationHelpers.Log(LogMessage.Error("Invalid YoutubeUser (from comment):  " + comment.id));

@@ -2,16 +2,16 @@ package YoutubeArchiverDatabase.ServiceRunner;
 
 import YoutubeArchiverDatabase.Configuration;
 import YoutubeArchiverDatabase.Logging.LogMessage;
-import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
-import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.VideoMetadata.Comments;
+import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.VideoMetadata.Comment;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.VideoMetadata.YoutubeVideoMetadata;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.YoutubeDownloaderRunType;
+import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
 import tools.jackson.core.type.TypeReference;
 
 import java.nio.file.Path;
 import java.util.List;
 
-public class YoutubeVideoCommentsRunner extends YoutubeDownloaderRunner<List<Comments>, String>
+public class YoutubeVideoCommentsRunner extends YoutubeDownloaderRunner<List<Comment>, String>
 {
     private static final String EXECUTE_COMMENTS_TEMPLATE = "--js-runtimes node --cookies-from-browser firefox --remote-components ejs:github " +
                                                             "--write-info-json --write-comments --skip-download -o %(id)s {videoId}";
@@ -53,7 +53,7 @@ public class YoutubeVideoCommentsRunner extends YoutubeDownloaderRunner<List<Com
     /// @param exitCode                Exit code of the application
     /// @return The result of the shell operation
     @Override
-    protected List<Comments> ProvideResult(Path executableTempDirectory, int exitCode)
+    protected List<Comment> ProvideResult(Path executableTempDirectory, int exitCode)
     {
         try
         {
