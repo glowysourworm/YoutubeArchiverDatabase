@@ -7,6 +7,7 @@ import jakarta.persistence.Table;
 import org.hibernate.annotations.ColumnDefault;
 
 import java.time.Instant;
+import java.util.UUID;
 
 @Entity
 @Table(name = "servicerunnerlog", schema = "youtubearchiver")
@@ -32,6 +33,16 @@ public class ServiceRunnerLog extends YoutubeArchiverEntityBase
 
     @Column(name = "serviceCompletedTime", nullable = false)
     private Instant serviceCompletedTime;
+
+    public ServiceRunnerLog()
+    {
+        this.id = UUID.randomUUID().toString();
+        this.serviceRunnerId = null;
+        this.serviceRunTime = null;
+        this.result = false;
+        this.resultMessage = null;
+        this.serviceCompletedTime = null;
+    }
 
     public String getId()
     {

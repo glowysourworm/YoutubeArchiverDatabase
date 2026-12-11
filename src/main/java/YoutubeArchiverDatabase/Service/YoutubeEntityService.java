@@ -199,7 +199,7 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
         return this.initializationMessage;
     }
 
-    public <T extends YoutubeArchiverEntityBase> boolean UpdateEntity(T entity)
+    public <T extends YoutubeArchiverEntityBase> boolean AddUpdateEntity(T entity)
     {
         CheckInitialization();
 

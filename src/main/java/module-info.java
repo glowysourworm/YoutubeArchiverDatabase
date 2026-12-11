@@ -9,6 +9,7 @@ module YoutubeArchiverDatabase {
     requires google.api.client;
     requires java.desktop;
     requires jakarta.transaction;
+    requires com.google.errorprone.annotations;
 
     // Jakarta / Hibernate Issue:  It's trying to reflect the private fields rather that use the properties. So,
     //                             instead of making them public, we'll follow the suggested route of "opening the
@@ -24,6 +25,8 @@ module YoutubeArchiverDatabase {
 
     exports YoutubeArchiverDatabase.Model;
     exports YoutubeArchiverDatabase.Service;
+    exports YoutubeArchiverDatabase.Service.EventModel;
+    exports YoutubeArchiverDatabase.Service.ServiceModel;
     exports YoutubeArchiverDatabase.Utility;
     exports YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel;
     exports YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader;
@@ -33,5 +36,4 @@ module YoutubeArchiverDatabase {
     exports YoutubeArchiverDatabase.Event;
     exports YoutubeArchiverDatabase.Logging;
     exports YoutubeArchiverDatabase.ServiceRunner;
-    exports YoutubeArchiverDatabase.Service.EventModel;
 }

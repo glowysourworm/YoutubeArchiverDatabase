@@ -1,32 +1,113 @@
 package YoutubeArchiverDatabase.Service.ServiceModel;
 
 import YoutubeArchiverDatabase.Model.ServiceRunner;
+import YoutubeArchiverDatabase.Model.ServiceRunnerLog;
+import YoutubeArchiverDatabase.Service.YoutubeEntityService;
+import YoutubeArchiverDatabase.Utility.MathHelpers;
 
+import java.time.Duration;
 import java.time.Instant;
-import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
-import java.util.function.BiConsumer;
+import java.util.UUID;
+import java.util.function.Consumer;
 
+/// Service Runner Model:  Manage many-to-one listeners-to-run. The ServiceRunner is managed one
+/// at a time; and may be referenced by a string token.
+/// @param <T>
 public class ServiceRunnerModel<T>
 {
-    public List<BiConsumer<ServiceRunner, T>> listeners;
-    public HashMap<ServiceRunner, Instant> startTimes;
-    public HashMap<ServiceRunner, BiConsumer<ServiceRunner, T>> activeListeners;
+    private final YoutubeEntityService youtubeEntityService;
 
-    public ServiceRunnerModel()
+    // Listeners (unique by string token)
+    private HashMap<String, Consumer<ServiceRunnerResult<T>>> listeners;
+
+    // Service Runner(s):  each pertains to a listener; but there may be multiple runners per listener
+    private ServiceRunner activeRunner;
+    private Instant activeStartTime;
+
+    public ServiceRunnerModel(YoutubeEntityService youtubeEntityService)
     {
-        this.listeners = new ArrayList<>();
-        this.startTimes = new HashMap<>();
-        this.activeListeners = new HashMap<>();
+        // NOTE*** This hides database interaction from the primary component (YoutubeServiceRunner).
+        //         Be aware that there may be multiple threads accessing multiple instances of this
+        //         class!
+        //
+        //         The database connection should be thread-safe to the connection instance. So, this
+        //         will be ok going forward so long as the callers / listeners are aware of how the
+        //         control flow is handled.
+        //
+        this.youtubeEntityService = youtubeEntityService;
+
+        this.listeners = new HashMap<>();
+        this.activeRunner = null;
+        this.activeStartTime = null;
     }
 
-    public void AddListener(BiConsumer<ServiceRunner, T> listener)
+    /// Notifies listeners; provides run data; updates ServiceRunner (database); and sets model inactive to prepare for next run.
+    public void CompleteRun(boolean result, String resultMessage, T runData)
     {
-        this.listeners.add(listener);
+        if (this.activeRunner == null ||
+            this.activeStartTime == null)
+            throw new IllegalStateException("Service run is already complete! Please initialize new run.");
+
+        var deltaSeconds = Duration.between(this.activeStartTime, Instant.now()).getSeconds();
+        var attemptCount = this.activeRunner.getAttemptCount() + 1;
+        var currentAverage = this.activeRunner.getAverageTimeSeconds();
+
+        // Update Running Average
+        this.activeRunner.setAverageTimeSeconds(MathHelpers.CalculateRunningAverage(currentAverage, deltaSeconds, attemptCount));
+        this.activeRunner.setAttemptCount(attemptCount);
+
+        // Service Runner:  Update Database!
+        var serviceRunnerLog = new ServiceRunnerLog();
+
+        // Service Runner Log:  Add!
+        serviceRunnerLog.setServiceRunnerId(this.activeRunner.getTrackedEntityId());
+
+        serviceRunnerLog.setResult(result);
+        serviceRunnerLog.setResultMessage(resultMessage);
+        serviceRunnerLog.setServiceCompletedTime(Instant.now());
+        serviceRunnerLog.setServiceRunTime(Instant.ofEpochSecond(deltaSeconds));
+
+        // -> Add / Update
+        this.youtubeEntityService.AddUpdateEntity(this.activeRunner);
+        this.youtubeEntityService.AddUpdateEntity(serviceRunnerLog);
+
+        for (var listener : this.listeners.values())
+        {
+            listener.accept(new ServiceRunnerResult<>(this.activeRunner, serviceRunnerLog, result, runData));
+        }
+
+        this.activeRunner = null;
+        this.activeStartTime = null;
     }
-    public void RemoveListener(BiConsumer<ServiceRunner, T> listener)
+
+    /// Returns true if there is a run active
+    public boolean IsActiveRun()
     {
-        this.listeners.remove(listener);
+        return this.activeRunner != null;
+    }
+
+    /// Sets model for the next service runner
+    public void InitializeRun(ServiceRunner serviceRunner) throws IllegalStateException
+    {
+        if (this.activeRunner != null ||
+            this.activeStartTime != null)
+            throw new IllegalStateException("Service run is still active! Please complete run before starting another.");
+
+        this.activeRunner = serviceRunner;
+        this.activeStartTime = Instant.now();
+    }
+
+    public String AddListener(Consumer<ServiceRunnerResult<T>> listener)
+    {
+        var token = UUID.randomUUID().toString();
+
+        this.listeners.put(token, listener);
+
+        return token;
+    }
+    public void RemoveListener(String listenerToken)
+    {
+        this.listeners.remove(listenerToken);
     }
 }

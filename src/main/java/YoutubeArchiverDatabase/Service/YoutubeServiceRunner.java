@@ -1,13 +1,15 @@
 package YoutubeArchiverDatabase.Service;
 
 import YoutubeArchiverDatabase.Model.ServiceRunner;
+import YoutubeArchiverDatabase.Model.ServiceRunnerType;
+import YoutubeArchiverDatabase.Service.EventModel.YoutubeDownloaderRequest;
 import YoutubeArchiverDatabase.Service.EventModel.YoutubeVideoMetadataCompleteEvent;
 import YoutubeArchiverDatabase.Service.ServiceModel.ServiceRunnerModel;
+import YoutubeArchiverDatabase.Service.ServiceModel.ServiceRunnerResult;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.VideoMetadata.YoutubeVideoMetadata;
-import YoutubeArchiverDatabase.Utility.MathHelpers;
+import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.YoutubeDownloaderRunType;
 
-import java.time.Instant;
-import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 
 /// Application service that corresponds to the ServiceRunner entity in the
 /// database. Each type of "service runner" is enumerated in the ServiceRunnerTypes
@@ -17,68 +19,58 @@ import java.util.function.BiConsumer;
 public class YoutubeServiceRunner implements IYoutubeServiceRunner
 {
     private final YoutubeDownloaderService youtubeDownloaderService;
+    private final YoutubeEntityService youtubeEntityService;
 
     // Video Metadata:  User Listeners
     private final ServiceRunnerModel<YoutubeVideoMetadata> videoMetadataModel;
 
-    public YoutubeServiceRunner(YoutubeDownloaderService youtubeDownloaderService)
+    public YoutubeServiceRunner(YoutubeDownloaderService youtubeDownloaderService, YoutubeEntityService youtubeEntityService)
     {
         this.youtubeDownloaderService = youtubeDownloaderService;
+        this.youtubeEntityService = youtubeEntityService;
 
-        this.videoMetadataModel = new ServiceRunnerModel<>();
+        this.videoMetadataModel = new ServiceRunnerModel<>(youtubeEntityService);                           // Performs Database Operations!
         this.youtubeDownloaderService.AddListener_VideoMetadataComplete(this::OnVideoMetadataComplete);
     }
 
-    private void UpdateServiceRunner(ServiceRunner serviceRunner, Instant startTime)
+    // -> Video Metadata: Complete
+    private void OnVideoMetadataComplete(YoutubeVideoMetadataCompleteEvent event)
     {
-        var deltaSeconds = Instant.now().minusSeconds(startTime.getEpochSecond()).getEpochSecond();
-        var attemptCount = serviceRunner.getAttemptCount() + 1;
-        var currentAverage = serviceRunner.getAverageTimeSeconds();
+        if (!this.videoMetadataModel.IsActiveRun())
+            throw new IllegalStateException("Active run data interrupted or not stored properly:  YoutubeServiceRunner -> VideoMetadata");
 
-        // Update Running Average
-        serviceRunner.setAverageTimeSeconds(MathHelpers.CalculateRunningAverage(currentAverage, deltaSeconds, attemptCount));
-        serviceRunner.setAttemptCount(attemptCount);
-    }
-
-    private void OnVideoMetadataComplete(YoutubeVideoMetadataCompleteEvent youtubeVideoMetadataCompleteEvent)
-    {
-        // Youtube Video Metadata:  Service Listeners
-        for (var serviceRunner : this.videoMetadataModel.activeListeners.keySet())
-        {
-            var startTime = this.videoMetadataModel.startTimes.get(serviceRunner);
-            var listener = this.videoMetadataModel.activeListeners.get(serviceRunner);
-
-            if (youtubeVideoMetadataCompleteEvent.result)
-                UpdateServiceRunner(serviceRunner, startTime);
-
-            listener.accept(serviceRunner,youtubeVideoMetadataCompleteEvent.payload);
-        }
+        // -> Database Update (service runner entities) -> Notify Listeners
+        this.videoMetadataModel.CompleteRun(event.result, "TODO", event.payload);
     }
 
     @Override
-    public void AddListener_VideoMetadata(BiConsumer<ServiceRunner, YoutubeVideoMetadata> listener)
+    public String AddListener_VideoMetadata(Consumer<ServiceRunnerResult<YoutubeVideoMetadata>> listener)
     {
-        this.videoMetadataModel.AddListener(listener);
+        return this.videoMetadataModel.AddListener(listener);
     }
     @Override
-    public void RemoveListener_VideoMetadata(BiConsumer<ServiceRunner, YoutubeVideoMetadata> listener)
+    public void RemoveListener_VideoMetadata(String listenerToken)
     {
-        this.videoMetadataModel.RemoveListener(listener);
+        this.videoMetadataModel.RemoveListener(listenerToken);
     }
     @Override
-    public void RunAsync_Video(ServiceRunner model, String videoId)
+    public void RunAsync_Video(ServiceRunner model, String videoId) throws IllegalArgumentException
     {
-        // TODO: Change these bit flags to follow the enum (or AN enum for other service runner composite types)
+        var serviceRunnerType = this.youtubeEntityService.GetEntity(ServiceRunnerType.class, model.getServiceRunnerTypeId());
+
+        if (serviceRunnerType == null)
+            throw new IllegalArgumentException("ServiceRunnerType not found:  " +  model.getServiceRunnerTypeId());
 
         // Video Metadata
-//        if (model.getServiceRunnerTypeId())
-//        {
-//            var request = new YoutubeDownloaderRequest();
-//            request.videoId = videoId;
-//            request.runType = YoutubeDownloaderRunType.VideoMetadata;
-//
-//            this.youtubeDownloaderService.ExecuteRequestAsync(request);
-//        }
+        var request = new YoutubeDownloaderRequest();
+        request.videoId = videoId;
+        request.runType = YoutubeDownloaderRunType.VideoMetadata;
+
+        // Initialize Run
+        this.videoMetadataModel.InitializeRun(model);
+
+        // -> Execute (async)
+        this.youtubeDownloaderService.ExecuteRequestAsync(request);
     }
 
     @Override
