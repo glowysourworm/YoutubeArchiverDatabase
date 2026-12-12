@@ -1,6 +1,6 @@
 package YoutubeArchiverDatabase.ServiceRunner;
 
-import YoutubeArchiverDatabase.Configuration;
+import YoutubeArchiverDatabase.Configuration.YoutubeArchiverConfiguration;
 import YoutubeArchiverDatabase.Logging.LogMessage;
 import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.VideoMetadata.YoutubeVideoMetadata;
@@ -21,7 +21,7 @@ public class YoutubeVideoMetadataRunner extends YoutubeDownloaderRunner<YoutubeV
     ///
     /// @param configuration Application Configuration
     ///
-    public YoutubeVideoMetadataRunner(Configuration configuration)
+    public YoutubeVideoMetadataRunner(YoutubeArchiverConfiguration configuration)
     {
         super(YoutubeDownloaderRunType.VideoMetadata, configuration);
     }

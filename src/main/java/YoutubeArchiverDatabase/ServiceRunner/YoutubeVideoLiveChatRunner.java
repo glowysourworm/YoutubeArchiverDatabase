@@ -1,6 +1,6 @@
 package YoutubeArchiverDatabase.ServiceRunner;
 
-import YoutubeArchiverDatabase.Configuration;
+import YoutubeArchiverDatabase.Configuration.YoutubeArchiverConfiguration;
 import YoutubeArchiverDatabase.Logging.LogMessage;
 import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
 import YoutubeArchiverDatabase.Utility.DateTimeHelpers;
@@ -25,7 +25,7 @@ public class YoutubeVideoLiveChatRunner extends YoutubeDownloaderRunner<YoutubeL
     ///
     /// @param configuration Application configuration
     ///
-    public YoutubeVideoLiveChatRunner(Configuration configuration)
+    public YoutubeVideoLiveChatRunner(YoutubeArchiverConfiguration configuration)
     {
         super(YoutubeDownloaderRunType.VideoLiveChat, configuration);
     }

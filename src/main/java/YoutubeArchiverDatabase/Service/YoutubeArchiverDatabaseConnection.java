@@ -1,6 +1,6 @@
 package YoutubeArchiverDatabase.Service;
 
-import YoutubeArchiverDatabase.Configuration;
+import YoutubeArchiverDatabase.Configuration.YoutubeArchiverConfiguration;
 import YoutubeArchiverDatabase.Event.DatabaseChangedEvent;
 import YoutubeArchiverDatabase.Event.DatabaseChangedEventData;
 import YoutubeArchiverDatabase.Event.EventAggregator;
@@ -22,7 +22,7 @@ import java.util.function.Function;
 class YoutubeArchiverDatabaseConnection implements AutoCloseable
 {
     // Application Configuration
-    private final Configuration configuration;
+    private final YoutubeArchiverConfiguration configuration;
 
     // Hibernate:  Session Factory
     //
@@ -35,7 +35,7 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
     //
     private static SessionFactory sessionFactory;
 
-    public YoutubeArchiverDatabaseConnection(Configuration config)
+    public YoutubeArchiverDatabaseConnection(YoutubeArchiverConfiguration config)
     {
         this.configuration = config;
     }

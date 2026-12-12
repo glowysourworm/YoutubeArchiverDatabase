@@ -1,6 +1,6 @@
 package YoutubeArchiverDatabase.Service;
 
-import YoutubeArchiverDatabase.Configuration;
+import YoutubeArchiverDatabase.Configuration.YoutubeArchiverConfiguration;
 import YoutubeArchiverDatabase.IYoutubeArchiverInitializer;
 import YoutubeArchiverDatabase.Logging.LogMessage;
 import YoutubeArchiverDatabase.DatabaseModel.*;
@@ -18,7 +18,7 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
     /// Expected ID for yt-dlc root comment element (instead of "null")
     private final String YOUTUBE_DOWNLOADER_ROOT_ID = "root";
 
-    private Configuration configuration;
+    private YoutubeArchiverConfiguration configuration;
 
     private boolean initializationResult;
     private String initializationMessage;
@@ -123,7 +123,7 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
     /// tables and make sure things are configured properly with respect to the database.
     ///
     /// @param configuration Application configuration
-    public void Initialize(Configuration configuration)
+    public void Initialize(YoutubeArchiverConfiguration configuration)
     {
         this.configuration = configuration;
 

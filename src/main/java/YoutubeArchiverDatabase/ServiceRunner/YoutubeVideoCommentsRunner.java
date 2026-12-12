@@ -1,6 +1,6 @@
 package YoutubeArchiverDatabase.ServiceRunner;
 
-import YoutubeArchiverDatabase.Configuration;
+import YoutubeArchiverDatabase.Configuration.YoutubeArchiverConfiguration;
 import YoutubeArchiverDatabase.Logging.LogMessage;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.VideoMetadata.Comment;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.VideoMetadata.YoutubeVideoMetadata;
@@ -23,7 +23,7 @@ public class YoutubeVideoCommentsRunner extends YoutubeDownloaderRunner<List<Com
     ///
     /// @param configuration Application Configuration
     ///
-    public YoutubeVideoCommentsRunner(Configuration configuration)
+    public YoutubeVideoCommentsRunner(YoutubeArchiverConfiguration configuration)
     {
         super(YoutubeDownloaderRunType.VideoComments, configuration);
     }

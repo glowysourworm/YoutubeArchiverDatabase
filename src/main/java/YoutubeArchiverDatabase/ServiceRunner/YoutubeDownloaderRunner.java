@@ -1,6 +1,6 @@
 package YoutubeArchiverDatabase.ServiceRunner;
 
-import YoutubeArchiverDatabase.Configuration;
+import YoutubeArchiverDatabase.Configuration.YoutubeArchiverConfiguration;
 import YoutubeArchiverDatabase.Logging.LogMessage;
 import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
 import YoutubeArchiverDatabase.Utility.IServiceInitializer;
@@ -98,7 +98,7 @@ public abstract class YoutubeDownloaderRunner<T, TInit> extends ShellRunner impl
     private static final String EXECUTABLE_NAME = "yt-dlp";
 
     // Application Configuration
-    private final Configuration configuration;
+    private final YoutubeArchiverConfiguration configuration;
 
     // Run Configuration
     private final YoutubeDownloaderRunType runType;
@@ -113,7 +113,7 @@ public abstract class YoutubeDownloaderRunner<T, TInit> extends ShellRunner impl
     /// Initializes the YoutubeCommentRunner with a working temp directory and shell
     /// for the current platform:  (see ApplicationHelpers for any platform-specific methods)
     ///
-    public YoutubeDownloaderRunner(final YoutubeDownloaderRunType runType, final Configuration configuration)
+    public YoutubeDownloaderRunner(final YoutubeDownloaderRunType runType, final YoutubeArchiverConfiguration configuration)
     {
         super(EXECUTABLE_NAME);
 
@@ -179,7 +179,7 @@ public abstract class YoutubeDownloaderRunner<T, TInit> extends ShellRunner impl
     protected abstract String GetCommandLineArguments(Path executableTempDirectory);
 
     /// Returns (final) application configuration
-    protected Configuration GetConfiguration()
+    protected YoutubeArchiverConfiguration GetConfiguration()
     {
         return this.configuration;
     }

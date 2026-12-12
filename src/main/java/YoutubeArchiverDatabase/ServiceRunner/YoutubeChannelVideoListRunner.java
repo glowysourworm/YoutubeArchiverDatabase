@@ -1,6 +1,6 @@
 package YoutubeArchiverDatabase.ServiceRunner;
 
-import YoutubeArchiverDatabase.Configuration;
+import YoutubeArchiverDatabase.Configuration.YoutubeArchiverConfiguration;
 import YoutubeArchiverDatabase.Logging.LogMessage;
 import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
 import YoutubeArchiverDatabase.Utility.StringSplitOptions;
@@ -31,7 +31,7 @@ public class YoutubeChannelVideoListRunner extends YoutubeDownloaderRunner<List<
     // Youtube Url for the channel (The channel name also works for the downloader)
     private String channelUrl;
 
-    public YoutubeChannelVideoListRunner(final Configuration configuration)
+    public YoutubeChannelVideoListRunner(final YoutubeArchiverConfiguration configuration)
     {
         super(YoutubeDownloaderRunType.ChannelVideoList, configuration);
     }

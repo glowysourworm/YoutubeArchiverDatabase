@@ -1,6 +1,6 @@
 package YoutubeArchiverDatabase.ServiceRunner;
 
-import YoutubeArchiverDatabase.Configuration;
+import YoutubeArchiverDatabase.Configuration.YoutubeArchiverConfiguration;
 import YoutubeArchiverDatabase.Logging.LogMessage;
 import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.YoutubeDownloaderRunType;
@@ -18,7 +18,7 @@ public class YoutubeAudioDownloadRunner extends YoutubeDownloaderRunner<Path, St
     /// Initializes the YoutubeCommentRunner with a working temp directory and shell
     /// for the current platform:  (see ApplicationHelpers for any platform-specific methods)
     ///
-    public YoutubeAudioDownloadRunner(final Configuration configuration)
+    public YoutubeAudioDownloadRunner(final YoutubeArchiverConfiguration configuration)
     {
         super(YoutubeDownloaderRunType.VideoAudioDownload, configuration);
     }

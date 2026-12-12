@@ -1,6 +1,6 @@
 package YoutubeArchiverDatabase.Service;
 
-import YoutubeArchiverDatabase.Configuration;
+import YoutubeArchiverDatabase.Configuration.YoutubeArchiverConfiguration;
 import YoutubeArchiverDatabase.IYoutubeArchiverInitializer;
 import YoutubeArchiverDatabase.Logging.LogMessage;
 import YoutubeArchiverDatabase.Service.EventModel.*;
@@ -24,7 +24,7 @@ import java.util.function.Consumer;
 public class YoutubeDownloaderService implements IYoutubeArchiverInitializer
 {
     // Application Configuration
-    private Configuration configuration;
+    private YoutubeArchiverConfiguration configuration;
 
     private final List<Consumer<YoutubeAudioDownloadCompleteEvent>> audioDownloadListeners;
     private final List<Consumer<YoutubeChannelVideoListCompleteEvent>> channelVideoListListeners;
@@ -60,7 +60,7 @@ public class YoutubeDownloaderService implements IYoutubeArchiverInitializer
         this.workCount = new AtomicInteger(0);
     }
 
-    public void Initialize(Configuration configuration)
+    public void Initialize(YoutubeArchiverConfiguration configuration)
     {
         if (IsInitialized())
             throw new IllegalStateException("Service Already Initialized");

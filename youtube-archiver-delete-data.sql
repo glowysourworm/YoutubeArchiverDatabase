@@ -1,5 +1,7 @@
 DELETE FROM searchfilter;
+DELETE FROM servicerunnerlog;
 DELETE FROM servicerunner;
+DELETE FROM servicerunnertype;
 
 DELETE FROM usergroupusermap;
 DELETE FROM youtubeuserchannelmap;

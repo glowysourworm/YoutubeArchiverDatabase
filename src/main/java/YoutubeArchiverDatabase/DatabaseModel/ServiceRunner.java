@@ -21,9 +21,33 @@ public class ServiceRunner extends YoutubeArchiverEntityBase
     @Column(name = "serviceRunnerTypeId", nullable = false)
     private String serviceRunnerTypeId;
 
-    @Lob
-    @Column(name = "configuration", nullable = false)
-    private String configuration;
+    @Column(name = "targetId", nullable = false)
+    private String targetId;
+    @Column(name = "attemptFrequencySeconds", nullable = false)
+    private Integer attemptFrequencySeconds;
+    @Column(name = "includeComments", nullable = false)
+    private Boolean includeComments;
+    @Column(name = "includeDescription", nullable = false)
+    private Boolean includeDescription;
+    @Column(name = "includeLiveChat", nullable = false)
+    private Boolean includeLiveChat;
+    @Column(name = "includeFormats", nullable = false)
+    private Boolean includeFormats;
+    @Column(name = "includeSubtitles", nullable = false)
+    private Boolean includeSubtitles;
+    @Column(name = "includeMediaFile", nullable = false)
+    private Boolean includeMediaFile;
+    @Column(name = "audioOnly", nullable = false)
+    private Boolean audioOnly;
+    @Column(name = "embedSubtitles", nullable = false)
+    private Boolean embedSubtitles;
+    @ColumnDefault("''")
+    @Column(name = "videoFormatId", nullable = false, length = 20)
+    private String videoFormatId;
+    @Column(name = "subtitleLanguage", nullable = false, length = 20)
+    private String subtitleLanguage;
+    @Column(name = "subtitleFormat", nullable = false, length = 20)
+    private String subtitleFormat;
 
     public String getTrackedEntityId()
     {
@@ -62,13 +86,109 @@ public class ServiceRunner extends YoutubeArchiverEntityBase
     {
         this.serviceRunnerTypeId = serviceRunnerTypeId;
     }
-    public String getConfiguration()
+    public String getTargetId()
     {
-        return configuration;
+        return targetId;
     }
-    public void setConfiguration(String configuration)
+    public void setTargetId(String targetId)
     {
-        this.configuration = configuration;
+        this.targetId = targetId;
+    }
+    public Integer getAttemptFrequencySeconds()
+    {
+        return attemptFrequencySeconds;
+    }
+    public void setAttemptFrequencySeconds(Integer attemptFrequencySeconds)
+    {
+        this.attemptFrequencySeconds = attemptFrequencySeconds;
+    }
+    public Boolean getIncludeComments()
+    {
+        return includeComments;
+    }
+    public void setIncludeComments(Boolean includeComments)
+    {
+        this.includeComments = includeComments;
+    }
+    public Boolean getIncludeDescription()
+    {
+        return includeDescription;
+    }
+    public void setIncludeDescription(Boolean includeDescription)
+    {
+        this.includeDescription = includeDescription;
+    }
+    public Boolean getIncludeLiveChat()
+    {
+        return includeLiveChat;
+    }
+    public void setIncludeLiveChat(Boolean includeLiveChat)
+    {
+        this.includeLiveChat = includeLiveChat;
+    }
+    public Boolean getIncludeFormats()
+    {
+        return includeFormats;
+    }
+    public void setIncludeFormats(Boolean includeFormats)
+    {
+        this.includeFormats = includeFormats;
+    }
+    public Boolean getIncludeSubtitles()
+    {
+        return includeSubtitles;
+    }
+    public void setIncludeSubtitles(Boolean includeSubtitles)
+    {
+        this.includeSubtitles = includeSubtitles;
+    }
+    public Boolean getIncludeMediaFile()
+    {
+        return includeMediaFile;
+    }
+    public void setIncludeMediaFile(Boolean includeMediaFile)
+    {
+        this.includeMediaFile = includeMediaFile;
+    }
+    public Boolean getAudioOnly()
+    {
+        return audioOnly;
+    }
+    public void setAudioOnly(Boolean audioOnly)
+    {
+        this.audioOnly = audioOnly;
+    }
+    public Boolean getEmbedSubtitles()
+    {
+        return embedSubtitles;
+    }
+    public void setEmbedSubtitles(Boolean embedSubtitles)
+    {
+        this.embedSubtitles = embedSubtitles;
+    }
+    public String getVideoFormatId()
+    {
+        return videoFormatId;
+    }
+    public void setVideoFormatId(String videoFormatId)
+    {
+        this.videoFormatId = videoFormatId;
+    }
+    public String getSubtitleLanguage()
+    {
+        return subtitleLanguage;
+    }
+    public void setSubtitleLanguage(String subtitleLanguage)
+    {
+        this.subtitleLanguage = subtitleLanguage;
+    }
+    public String getSubtitleFormat()
+    {
+        return subtitleFormat;
+    }
+    public void setSubtitleFormat(String subtitleFormat)
+    {
+        this.subtitleFormat = subtitleFormat;
     }
 
     /// This will return the primary key (the use of the base class overlapped with integer primary keys). This

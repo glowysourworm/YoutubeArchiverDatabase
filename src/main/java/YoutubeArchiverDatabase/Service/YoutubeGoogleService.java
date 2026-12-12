@@ -1,7 +1,7 @@
 package YoutubeArchiverDatabase.Service;
 
 
-import YoutubeArchiverDatabase.Configuration;
+import YoutubeArchiverDatabase.Configuration.YoutubeArchiverConfiguration;
 import YoutubeArchiverDatabase.DatabaseModel.YoutubeComment;
 import com.google.api.client.googleapis.javanet.GoogleNetHttpTransport;
 import com.google.api.client.json.gson.GsonFactory;
@@ -13,11 +13,11 @@ import java.util.List;
 
 public class YoutubeGoogleService
 {
-    private final Configuration configuration;
+    private final YoutubeArchiverConfiguration configuration;
     private final static String YOUTUBE_API_LIST_API_OPTIONS = "snippet,replies";
     private YouTube service;
 
-    public YoutubeGoogleService(final Configuration config)
+    public YoutubeGoogleService(final YoutubeArchiverConfiguration config)
     {
         this.configuration = config;
     }

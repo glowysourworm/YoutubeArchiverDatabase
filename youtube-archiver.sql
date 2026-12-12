@@ -152,7 +152,6 @@ DROP TABLE IF EXISTS `searchfilter`;
 CREATE TABLE IF NOT EXISTS `searchfilter` (
   `id` varchar(100) NOT NULL,
   `name` varchar(50) NOT NULL,
-  `filterTypeName` varchar(50) DEFAULT NULL,
   `filterJson` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL CHECK (json_valid(`filterJson`)),
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
@@ -164,11 +163,25 @@ DROP TABLE IF EXISTS `servicerunner`;
 CREATE TABLE IF NOT EXISTS `servicerunner` (
   `trackedEntityId` varchar(100) NOT NULL,
   `serviceRunnerTypeId` varchar(100) NOT NULL DEFAULT '',
+  `targetId` varchar(100) NOT NULL COMMENT 'ID of the OnlineEntity target',
   `averageTimeSeconds` double NOT NULL,
   `attemptCount` int(11) NOT NULL,
-  `configuration` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL CHECK (json_valid(`configuration`)),
+  `attemptFrequencySeconds` int(11) NOT NULL,
+  `includeComments` bit(1) NOT NULL,
+  `includeDescription` bit(1) NOT NULL,
+  `includeLiveChat` bit(1) NOT NULL,
+  `includeFormats` bit(1) NOT NULL,
+  `includeSubtitles` bit(1) NOT NULL,
+  `includeMediaFile` bit(1) NOT NULL,
+  `audioOnly` bit(1) NOT NULL,
+  `embedSubtitles` bit(1) NOT NULL,
+  `videoFormatId` varchar(20) NOT NULL DEFAULT '',
+  `subtitleLanguage` varchar(20) NOT NULL,
+  `subtitleFormat` varchar(20) NOT NULL,
   PRIMARY KEY (`trackedEntityId`),
   KEY `ServiceRunner_Type_FK` (`serviceRunnerTypeId`),
+  KEY `ServiceRunner_OnlineEntity_FK` (`targetId`),
+  CONSTRAINT `ServiceRunner_OnlineEntity_FK` FOREIGN KEY (`targetId`) REFERENCES `onlineentity` (`trackedEntityId`) ON DELETE NO ACTION ON UPDATE NO ACTION,
   CONSTRAINT `ServiceRunner_TrackedEntity_FK` FOREIGN KEY (`trackedEntityId`) REFERENCES `trackedentity` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION,
   CONSTRAINT `ServiceRunner_Type_FK` FOREIGN KEY (`serviceRunnerTypeId`) REFERENCES `servicerunnertype` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci COMMENT='Table for running a service for (some) online entities (videos, video related entities via yt-dlp, and channels). Some of these are mutually exclusive!';

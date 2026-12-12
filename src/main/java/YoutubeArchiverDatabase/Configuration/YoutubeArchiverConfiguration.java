@@ -1,9 +1,10 @@
-package YoutubeArchiverDatabase;
+package YoutubeArchiverDatabase.Configuration;
 
+import YoutubeArchiverDatabase.DatabaseModel.ServiceRunner;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
-public class Configuration
+public class YoutubeArchiverConfiguration
 {
     public String databaseHost;
     public int databasePort;
@@ -12,8 +13,21 @@ public class Configuration
     public String youtubeDataDirectory;
     public String youtubeApiKey;
 
+    /*
+        Service Runner Configuration:  These will need defaults for when the user interacts to manually fetch data
+
+        VideoMetadata:  Include Comments, Include Description, Include Live Chat, Include Formats, Include Subtitles
+        VideoDownload:  Format Preference, Subtitle Preference, Audio Only
+        VideoComments:
+        VideoLiveChat:
+        ChannelVideoList:  -> Perform Video Data Fetch(es) (except Video / Audio)
+
+     */
+
+    public ServiceRunner defaultRunnerOptions;
+
     @JsonCreator
-    public Configuration()
+    public YoutubeArchiverConfiguration()
     {
         this.databaseHost = "localhost";
         this.databasePort = 3306;
@@ -21,6 +35,8 @@ public class Configuration
         this.databasePassword = "";
         this.youtubeDataDirectory = "youtube-data";
         this.youtubeApiKey = "<YOUR GOOGLE API KEY>";
+
+        this.defaultRunnerOptions = new ServiceRunner();
     }
 
     @JsonIgnore

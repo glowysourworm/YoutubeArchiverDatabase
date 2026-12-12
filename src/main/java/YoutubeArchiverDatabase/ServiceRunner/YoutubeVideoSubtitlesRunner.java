@@ -1,6 +1,6 @@
 package YoutubeArchiverDatabase.ServiceRunner;
 
-import YoutubeArchiverDatabase.Configuration;
+import YoutubeArchiverDatabase.Configuration.YoutubeArchiverConfiguration;
 import YoutubeArchiverDatabase.Logging.LogMessage;
 import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
 import YoutubeArchiverDatabase.Utility.StringSplitOptions;
@@ -29,7 +29,7 @@ public class YoutubeVideoSubtitlesRunner extends YoutubeDownloaderRunner<List<Su
     ///
     /// @param configuration Application Configuration
     ///
-    public YoutubeVideoSubtitlesRunner(Configuration configuration)
+    public YoutubeVideoSubtitlesRunner(YoutubeArchiverConfiguration configuration)
     {
         super(YoutubeDownloaderRunType.VideoSubtitleList, configuration);
     }
