@@ -1,3 +1,4 @@
+DELETE FROM language;
 DELETE FROM searchfilter;
 DELETE FROM servicerunnerlog;
 DELETE FROM servicerunner;

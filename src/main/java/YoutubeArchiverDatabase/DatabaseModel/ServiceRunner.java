@@ -1,12 +1,40 @@
 package YoutubeArchiverDatabase.DatabaseModel;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 import org.hibernate.annotations.ColumnDefault;
+
+import java.util.UUID;
 
 @Entity
 @Table(name = "servicerunner", schema = "youtubearchiver")
 public class ServiceRunner extends YoutubeArchiverEntityBase
 {
+    public ServiceRunner()
+    {
+        this.trackedEntityId = UUID.randomUUID().toString();
+        this.serviceRunnerTypeId = UUID.randomUUID().toString();
+        this.videoFormatId = UUID.randomUUID().toString();
+        this.targetId = UUID.randomUUID().toString();
+        this.subtitleFormat = "";
+        this.subtitleLanguage = "";
+        this.attemptFrequencySeconds = 0;
+        this.attemptRetryCount = 0;
+        this.attemptMaxRetries = 0;
+        this.averageTimeSeconds = 0.0;
+        this.attemptCount = 0;
+        this.includeComments= false;
+        this.includeDescription = false;
+        this.includeFormats = false;
+        this.includeLiveChat = false;
+        this.includeMediaFile = false;
+        this.includeSubtitles = false;
+        this.audioOnly = false;
+        this.embedSubtitles = false;
+    }
+
     @Id
     @Column(name = "trackedEntityId", nullable = false, length = 100)
     private String trackedEntityId;
@@ -48,6 +76,10 @@ public class ServiceRunner extends YoutubeArchiverEntityBase
     private String subtitleLanguage;
     @Column(name = "subtitleFormat", nullable = false, length = 20)
     private String subtitleFormat;
+    @Column(name = "attemptRetryCount", nullable = false)
+    private Integer attemptRetryCount;
+    @Column(name = "attemptMaxRetries", nullable = false)
+    private Integer attemptMaxRetries;
 
     public String getTrackedEntityId()
     {
@@ -189,6 +221,22 @@ public class ServiceRunner extends YoutubeArchiverEntityBase
     public void setSubtitleFormat(String subtitleFormat)
     {
         this.subtitleFormat = subtitleFormat;
+    }
+    public Integer getAttemptRetryCount()
+    {
+        return attemptRetryCount;
+    }
+    public void setAttemptRetryCount(Integer attemptRetryCount)
+    {
+        this.attemptRetryCount = attemptRetryCount;
+    }
+    public Integer getAttemptMaxRetries()
+    {
+        return attemptMaxRetries;
+    }
+    public void setAttemptMaxRetries(Integer attemptMaxRetries)
+    {
+        this.attemptMaxRetries = attemptMaxRetries;
     }
 
     /// This will return the primary key (the use of the base class overlapped with integer primary keys). This

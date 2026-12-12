@@ -2,7 +2,7 @@
 -- Host:                         127.0.0.1
 -- Server version:               12.0.2-MariaDB - mariadb.org binary distribution
 -- Server OS:                    Win64
--- HeidiSQL Version:             12.23.0.7453
+-- HeidiSQL Version:             12.11.0.7065
 -- --------------------------------------------------------
 
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
@@ -77,6 +77,18 @@ CREATE TABLE `commentview` (
 	`apiCreated` BIT(1) NOT NULL,
 	`hashValue` VARCHAR(1) NOT NULL COLLATE 'utf8mb4_uca1400_ai_ci'
 );
+
+-- Dumping structure for table YoutubeArchiver.language
+DROP TABLE IF EXISTS `language`;
+CREATE TABLE IF NOT EXISTS `language` (
+  `family` varchar(100) NOT NULL,
+  `name` varchar(100) NOT NULL,
+  `iso639_1` varchar(100) NOT NULL,
+  `iso639_2` varchar(30) NOT NULL,
+  `iso639_2B` varchar(30) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci COMMENT='ISO 639-1, ISO 639-2, ISO 639-2/B';
+
+-- Data exporting was unselected.
 
 -- Dumping structure for view YoutubeArchiver.livechatview
 DROP VIEW IF EXISTS `livechatview`;
@@ -164,9 +176,11 @@ CREATE TABLE IF NOT EXISTS `servicerunner` (
   `trackedEntityId` varchar(100) NOT NULL,
   `serviceRunnerTypeId` varchar(100) NOT NULL DEFAULT '',
   `targetId` varchar(100) NOT NULL COMMENT 'ID of the OnlineEntity target',
+  `attemptFrequencySeconds` int(11) NOT NULL,
   `averageTimeSeconds` double NOT NULL,
   `attemptCount` int(11) NOT NULL,
-  `attemptFrequencySeconds` int(11) NOT NULL,
+  `attemptRetryCount` int(11) NOT NULL,
+  `attemptMaxRetries` int(11) NOT NULL,
   `includeComments` bit(1) NOT NULL,
   `includeDescription` bit(1) NOT NULL,
   `includeLiveChat` bit(1) NOT NULL,
