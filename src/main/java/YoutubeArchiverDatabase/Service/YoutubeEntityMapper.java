@@ -1,8 +1,8 @@
 package YoutubeArchiverDatabase.Service;
 
+import YoutubeArchiverDatabase.DatabaseModel.*;
 import YoutubeArchiverDatabase.Logging.LogMessage;
-import YoutubeArchiverDatabase.Model.*;
-import YoutubeArchiverDatabase.Service.ServiceModel.ServiceRunnerTypes;
+import YoutubeArchiverDatabase.Model.ServiceModel.ServiceRunnerTypes;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.VideoMetadata.Comment;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.VideoMetadata.YoutubeVideoMetadata;
 import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
@@ -124,8 +124,16 @@ public class YoutubeEntityMapper
         result.setIsAudioOnlyDownload(entity.getIsAudioOnlyDownload());
         result.setFormatExtension(entity.getFormatExtension());
         result.setFullTitle(entity.getFullTitle());
-        result.setFileName(entity.getFileName());
-        result.setDescription(entity.getDescription());
+        result.setDescriptionFileName(entity.getDescriptionFileName());
+        result.setMediaFileName(entity.getMediaFileName());
+        result.setCategories(entity.getCategories());
+        result.setTags(entity.getTags());
+        result.setFormatId(entity.getFormatId());
+        result.setFormatExtension(entity.getFormatExtension());
+        result.setFormatName(entity.getFormatName());
+        result.setFormatsFileName(entity.getFormatsFileName());
+        result.setSubtitlesFileName(entity.getSubtitlesFileName());
+        result.setLiveStatus(entity.getLiveStatus());
 
         return result;
     }
@@ -294,13 +302,17 @@ public class YoutubeEntityMapper
     /// should be one of these per YoutubeVideo.
     /// @param video YoutubeVideo entity (valid)
     /// @param metadata yt-dlp metadata result
-    /// @param fileName Name of file inside of the destination folder (with extension)
+    /// @param mediaFileName Name of file inside of the destination folder (with extension)
+    /// @param descriptionFileName Name of the description file (.description) which has the extended video description
+    /// @param formatsFileName Name of file (.formats) which has the format JSON data for the video (allowing users to chose format preferences)
     /// @param downloadIncluded Set to true if there was a download included for this entity
     /// @param downloadAudioOnly Set to true if the download was audio only
     /// @return YoutubeVideoExtension ready for insertion into the database
     public static YoutubeVideoExtension Map(YoutubeVideo video,
                                             YoutubeVideoMetadata metadata,
-                                            String fileName,
+                                            String mediaFileName,
+                                            String descriptionFileName,
+                                            String formatsFileName,
                                             boolean downloadIncluded,
                                             boolean downloadAudioOnly)
     {
@@ -312,17 +324,22 @@ public class YoutubeEntityMapper
             // Sets Base Entity Ids (required)
             result.setVideoId(video.GetId());
 
+            result.setCategories(String.join(", ", metadata.categories));
             result.setCommentCount(metadata.comment_count);
-            result.setDescription(metadata.description);
+            result.setDescriptionFileName(descriptionFileName);
             result.setDuration(LocalTime.ofSecondOfDay(metadata.duration));  // Duration was in seconds
-            result.setFileName(fileName);
             result.setFormatExtension(metadata.ext);
+            result.setFormatId(metadata.format_id);
+            result.setFormatName(metadata.format);
+            result.setFormatsFileName(formatsFileName);
             result.setFullTitle(metadata.fulltitle);
             result.setIsAudioOnlyDownload(downloadAudioOnly);
             result.setIsDownloaded(downloadIncluded);
             result.setIsLive(metadata.is_live);
             result.setLikeCount(metadata.like_count);
-            result.setVideoId(video.GetId());                                       // Primary (Foreign) Key
+            result.setLiveStatus(metadata.live_status);
+            result.setMediaFileName(mediaFileName);
+            result.setTags(String.join(", ", metadata.tags));
             result.setViewCount(metadata.view_count);
             result.setWasLive(metadata.was_live);
 

@@ -12,8 +12,6 @@ public class Configuration
     public String youtubeDataDirectory;
     public String youtubeApiKey;
 
-
-
     @JsonCreator
     public Configuration()
     {

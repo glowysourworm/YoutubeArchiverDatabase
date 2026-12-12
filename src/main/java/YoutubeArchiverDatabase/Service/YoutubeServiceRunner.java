@@ -1,11 +1,11 @@
 package YoutubeArchiverDatabase.Service;
 
-import YoutubeArchiverDatabase.Model.ServiceRunner;
-import YoutubeArchiverDatabase.Model.ServiceRunnerType;
+import YoutubeArchiverDatabase.DatabaseModel.ServiceRunner;
+import YoutubeArchiverDatabase.DatabaseModel.ServiceRunnerType;
 import YoutubeArchiverDatabase.Service.EventModel.YoutubeDownloaderRequest;
 import YoutubeArchiverDatabase.Service.EventModel.YoutubeVideoMetadataCompleteEvent;
-import YoutubeArchiverDatabase.Service.ServiceModel.ServiceRunnerModel;
-import YoutubeArchiverDatabase.Service.ServiceModel.ServiceRunnerResult;
+import YoutubeArchiverDatabase.Model.ServiceModel.ServiceRunnerModel;
+import YoutubeArchiverDatabase.Model.ServiceModel.ServiceRunnerResult;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.VideoMetadata.YoutubeVideoMetadata;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.YoutubeDownloaderRunType;
 

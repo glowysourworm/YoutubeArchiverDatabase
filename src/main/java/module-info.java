@@ -21,12 +21,12 @@ module YoutubeArchiverDatabase {
     //                             ... but, that was the argument with which two Java devs never spoke again and, thus,
     //                             MSFT lived and thrived again...
     //
-    opens YoutubeArchiverDatabase.Model to org.hibernate.orm.core, net.bytebuddy;
+    opens YoutubeArchiverDatabase.DatabaseModel to org.hibernate.orm.core, net.bytebuddy;
 
-    exports YoutubeArchiverDatabase.Model;
+    exports YoutubeArchiverDatabase.DatabaseModel;
     exports YoutubeArchiverDatabase.Service;
     exports YoutubeArchiverDatabase.Service.EventModel;
-    exports YoutubeArchiverDatabase.Service.ServiceModel;
+    exports YoutubeArchiverDatabase.Model.ServiceModel;
     exports YoutubeArchiverDatabase.Utility;
     exports YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel;
     exports YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader;
@@ -36,4 +36,5 @@ module YoutubeArchiverDatabase {
     exports YoutubeArchiverDatabase.Event;
     exports YoutubeArchiverDatabase.Logging;
     exports YoutubeArchiverDatabase.ServiceRunner;
+    exports YoutubeArchiverDatabase.Model;
 }

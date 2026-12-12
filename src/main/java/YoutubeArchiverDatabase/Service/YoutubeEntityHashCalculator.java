@@ -1,6 +1,6 @@
 package YoutubeArchiverDatabase.Service;
 
-import YoutubeArchiverDatabase.Model.*;
+import YoutubeArchiverDatabase.DatabaseModel.*;
 
 import java.util.Objects;
 
@@ -173,7 +173,11 @@ public final class YoutubeEntityHashCalculator
                                            videoExtension.getIsAudioOnlyDownload(),
                                            videoExtension.getFormatExtension(),
                                            videoExtension.getFullTitle(),
-                                           videoExtension.getFileName(),
-                                           videoExtension.getDescription()));
+                                           videoExtension.getCategories(),
+                                           videoExtension.getDescriptionFileName(),
+                                           videoExtension.getTags(),
+                                           videoExtension.getFormatName(),
+                                           videoExtension.getFormatsFileName(),
+                                           videoExtension.getMediaFileName()));
     }
 }

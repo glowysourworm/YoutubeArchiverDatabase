@@ -2,7 +2,7 @@
 -- Host:                         127.0.0.1
 -- Server version:               12.0.2-MariaDB - mariadb.org binary distribution
 -- Server OS:                    Win64
--- HeidiSQL Version:             12.11.0.7065
+-- HeidiSQL Version:             12.23.0.7453
 -- --------------------------------------------------------
 
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
@@ -151,6 +151,9 @@ CREATE TABLE IF NOT EXISTS `onlineentity` (
 DROP TABLE IF EXISTS `searchfilter`;
 CREATE TABLE IF NOT EXISTS `searchfilter` (
   `id` varchar(100) NOT NULL,
+  `name` varchar(50) NOT NULL,
+  `filterTypeName` varchar(50) DEFAULT NULL,
+  `filterJson` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL CHECK (json_valid(`filterJson`)),
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
@@ -291,18 +294,25 @@ CREATE TABLE `videoview` (
 	`channelId` VARCHAR(1) NOT NULL COLLATE 'utf8mb4_uca1400_ai_ci',
 	`title` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci',
 	`imageURL` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci',
-	`duration` TIME NULL,
-	`viewCount` INT(11) NULL,
-	`likeCount` INT(11) NULL,
+	`categories` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci',
 	`commentCount` INT(11) NULL,
-	`isLive` BIT(1) NULL,
-	`wasLive` BIT(1) NULL,
-	`isDownloaded` BIT(1) NULL,
-	`isAudioOnlyDownload` BIT(1) NULL,
+	`descriptionFileName` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`duration` TIME NULL,
+	`formatId` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`formatName` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci',
 	`formatExtension` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`formatsFileName` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci',
 	`fullTitle` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci',
-	`fileName` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci',
-	`description` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci'
+	`isAudioOnlyDownload` BIT(1) NULL,
+	`isDownloaded` BIT(1) NULL,
+	`isLive` BIT(1) NULL,
+	`likeCount` INT(11) NULL,
+	`liveStatus` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`mediaFileName` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`subtitlesFileName` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`tags` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`viewCount` INT(11) NULL,
+	`wasLive` BIT(1) NULL
 );
 
 -- Dumping structure for table YoutubeArchiver.youtubechannel
@@ -423,6 +433,7 @@ CREATE TABLE IF NOT EXISTS `youtubevideo` (
 DROP TABLE IF EXISTS `youtubevideoextension`;
 CREATE TABLE IF NOT EXISTS `youtubevideoextension` (
   `videoId` varchar(100) NOT NULL,
+  `fullTitle` varchar(300) DEFAULT NULL,
   `duration` time DEFAULT NULL,
   `viewCount` int(11) DEFAULT NULL,
   `likeCount` int(11) DEFAULT NULL,
@@ -431,10 +442,16 @@ CREATE TABLE IF NOT EXISTS `youtubevideoextension` (
   `wasLive` bit(1) DEFAULT NULL,
   `isDownloaded` bit(1) DEFAULT NULL,
   `isAudioOnlyDownload` bit(1) DEFAULT NULL,
-  `formatExtension` varchar(30) DEFAULT NULL,
-  `fullTitle` varchar(300) DEFAULT NULL,
-  `fileName` varchar(300) DEFAULT NULL,
-  `description` varchar(10000) DEFAULT NULL,
+  `categories` varchar(300) DEFAULT NULL,
+  `tags` varchar(300) DEFAULT NULL,
+  `liveStatus` varchar(50) DEFAULT NULL,
+  `formatId` varchar(20) DEFAULT NULL,
+  `formatName` varchar(100) DEFAULT NULL,
+  `formatExtension` varchar(20) DEFAULT NULL,
+  `mediaFileName` varchar(300) DEFAULT NULL,
+  `descriptionFileName` varchar(300) DEFAULT NULL,
+  `formatsFileName` varchar(300) DEFAULT NULL,
+  `subtitlesFileName` varchar(300) DEFAULT NULL,
   PRIMARY KEY (`videoId`),
   CONSTRAINT `YoutubeVideoExtension_YoutubeVideo_FK` FOREIGN KEY (`videoId`) REFERENCES `youtubevideo` (`onlineEntityId`) ON DELETE NO ACTION ON UPDATE NO ACTION
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci COMMENT='Extended properties for youtube video entities';
@@ -511,10 +528,26 @@ DROP TABLE IF EXISTS `videoview`;
 CREATE ALGORITHM=UNDEFINED SQL SECURITY DEFINER VIEW `videoview` AS SELECT entity.trackedEntityId id, entity.unread, entity.important, entity.suspicious, entity.malicious, 
 		 tracked.dateCreated, tracked.dateModified, tracked.dateDeleted, tracked.apiCreated, tracked.hashValue,
 	    video.channelId channelId, video.title, video.imageURL, 
-	    videoExtension.duration, videoExtension.viewCount, videoExtension.likeCount,
-	    videoExtension.commentCount, videoExtension.isLive, videoExtension.wasLive,
-	    videoExtension.isDownloaded, videoExtension.isAudioOnlyDownload, videoExtension.formatExtension,
-	    videoExtension.fullTitle, videoExtension.fileName, videoExtension.`description`
+	    
+		videoExtension.categories,
+		videoExtension.commentCount, 
+		videoExtension.descriptionFileName,
+		videoExtension.duration, 	    
+		videoExtension.formatId, 
+		videoExtension.formatName, 
+		videoExtension.formatExtension, 
+		videoExtension.formatsFileName, 
+		videoExtension.fullTitle, 			
+		videoExtension.isAudioOnlyDownload, 
+		videoExtension.isDownloaded, 
+		videoExtension.isLive, 			
+		videoExtension.likeCount,
+		videoExtension.liveStatus, 			
+		videoExtension.mediaFileName, 			
+		videoExtension.subtitlesFileName, 			
+		videoExtension.tags, 
+		videoExtension.viewCount, 
+		videoExtension.wasLive
 	    
 FROM youtubevideo video
 JOIN youtubevideoextension videoExtension ON video.onlineEntityId = videoExtension.videoId 

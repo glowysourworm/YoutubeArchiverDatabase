@@ -1,7 +1,7 @@
 package YoutubeArchiverDatabase.Service;
 
-import YoutubeArchiverDatabase.Model.ServiceRunner;
-import YoutubeArchiverDatabase.Service.ServiceModel.ServiceRunnerResult;
+import YoutubeArchiverDatabase.DatabaseModel.ServiceRunner;
+import YoutubeArchiverDatabase.Model.ServiceModel.ServiceRunnerResult;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.VideoMetadata.YoutubeVideoMetadata;
 
 import java.util.function.Consumer;

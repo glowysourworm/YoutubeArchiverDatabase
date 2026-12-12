@@ -1,6 +1,6 @@
 package YoutubeArchiverDatabase.Service;
 
-import YoutubeArchiverDatabase.Model.*;
+import YoutubeArchiverDatabase.DatabaseModel.*;
 
 import java.time.Instant;
 

@@ -3,8 +3,8 @@ package YoutubeArchiverDatabase.Service;
 import YoutubeArchiverDatabase.Configuration;
 import YoutubeArchiverDatabase.IYoutubeArchiverInitializer;
 import YoutubeArchiverDatabase.Logging.LogMessage;
-import YoutubeArchiverDatabase.Model.*;
-import YoutubeArchiverDatabase.Service.ServiceModel.ServiceRunnerTypes;
+import YoutubeArchiverDatabase.DatabaseModel.*;
+import YoutubeArchiverDatabase.Model.ServiceModel.ServiceRunnerTypes;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.LiveChat.YoutubeLiveChat;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.VideoMetadata.YoutubeVideoMetadata;
 import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
@@ -251,7 +251,7 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
             // YoutubeVideoExtension: Add / Update
             if (youtubeVideoExt == null)
             {
-                youtubeVideoExt = YoutubeEntityMapper.Map(youtubeVideo, metadata, "", false, false);
+                youtubeVideoExt = YoutubeEntityMapper.Map(youtubeVideo, metadata, "", "", "", false, false);
 
                 // Already logged
                 if (youtubeVideoExt == null)
