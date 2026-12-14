@@ -2,6 +2,7 @@ package YoutubeArchiverDatabase.ServiceRunner;
 
 import YoutubeArchiverDatabase.Configuration.YoutubeArchiverConfiguration;
 import YoutubeArchiverDatabase.Logging.LogMessage;
+import YoutubeArchiverDatabase.Service.EventModel.YoutubeDownloaderRequest;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.VideoMetadata.Comment;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.VideoMetadata.YoutubeVideoMetadata;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.YoutubeDownloaderRunType;
@@ -11,12 +12,12 @@ import tools.jackson.core.type.TypeReference;
 import java.nio.file.Path;
 import java.util.List;
 
-public class YoutubeVideoCommentsRunner extends YoutubeDownloaderRunner<List<Comment>, String>
+public class YoutubeVideoCommentsRunner extends YoutubeDownloaderRunner<List<Comment>, YoutubeDownloaderRequest>
 {
-    private static final String EXECUTE_COMMENTS_TEMPLATE = "--js-runtimes node --cookies-from-browser firefox --remote-components ejs:github " +
+    private static final String EXECUTE_COMMENTS_TEMPLATE = "--js-runtimes node --cookies-from-browser {browser} --remote-components ejs:github " +
                                                             "--write-info-json --write-comments --skip-download -o %(id)s {videoId}";
 
-    private String videoId;
+    private YoutubeDownloaderRequest request;
 
     /// Initializes the YoutubeVideoCommentsRunner with a working temp directory and shell
     /// for the current platform:  (see ApplicationHelpers for any platform-specific methods)
@@ -29,21 +30,21 @@ public class YoutubeVideoCommentsRunner extends YoutubeDownloaderRunner<List<Com
     }
 
     @Override
-    public void Initialize(String initializationData)
+    public void Initialize(YoutubeDownloaderRequest initializationData)
     {
-        this.videoId = initializationData;
+        this.request = initializationData;
     }
 
     @Override
-    public void ReInitialize(String initializationData)
+    public void ReInitialize(YoutubeDownloaderRequest initializationData)
     {
-        this.videoId = initializationData;
+        this.request = initializationData;
     }
 
     @Override
     public boolean IsInitialized()
     {
-        return this.videoId != null;
+        return this.request != null;
     }
 
     /// Exposed function to allow derived classes to parse and return the result after
@@ -57,7 +58,7 @@ public class YoutubeVideoCommentsRunner extends YoutubeDownloaderRunner<List<Com
     {
         try
         {
-            var metadata = super.ParseDownloaderData_JSON(new TypeReference<YoutubeVideoMetadata>(){}, executableTempDirectory, this.videoId + ".info.json");
+            var metadata = super.ParseDownloaderData_JSON(new TypeReference<YoutubeVideoMetadata>(){}, executableTempDirectory, this.request.videoId + ".info.json");
 
             if (metadata != null)
                 return metadata.comments;
@@ -85,6 +86,7 @@ public class YoutubeVideoCommentsRunner extends YoutubeDownloaderRunner<List<Com
     {
         // Command Template:  Replace {videoId}
         //
-        return EXECUTE_COMMENTS_TEMPLATE.replace("{videoId}", videoId);
+        return EXECUTE_COMMENTS_TEMPLATE.replace("{videoId}", this.request.videoId)
+                                        .replace("{browser}", this.request.browserType.toString().toLowerCase());
     }
 }

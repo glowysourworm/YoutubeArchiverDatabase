@@ -2,6 +2,7 @@ package YoutubeArchiverDatabase.ServiceRunner;
 
 import YoutubeArchiverDatabase.Configuration.YoutubeArchiverConfiguration;
 import YoutubeArchiverDatabase.Logging.LogMessage;
+import YoutubeArchiverDatabase.Service.EventModel.YoutubeDownloaderRequest;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.LiveChat.YoutubeLiveChat;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.LiveChat.YoutubeLiveChatMessage;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.LiveChat.YoutubeLiveChatRawMessage;
@@ -14,12 +15,12 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 
-public class YoutubeVideoLiveChatRunner extends YoutubeDownloaderRunner<YoutubeLiveChat, String>
+public class YoutubeVideoLiveChatRunner extends YoutubeDownloaderRunner<YoutubeLiveChat, YoutubeDownloaderRequest>
 {
-    private static final String EXECUTE_LIVE_CHAT_TEMPLATE = "--js-runtimes node --cookies-from-browser firefox --remote-components ejs:github " +
+    private static final String EXECUTE_LIVE_CHAT_TEMPLATE = "--js-runtimes node --cookies-from-browser {browser} --remote-components ejs:github " +
                                                              "--write-subs --sub-langs live_chat --skip-download -o %(id)s {videoId}";
 
-    private String videoId;
+    private YoutubeDownloaderRequest request;
 
     /// Initializes the YoutubeCommentRunner with a working temp directory and shell
     /// for the current platform:  (see ApplicationHelpers for any platform-specific methods)
@@ -35,18 +36,18 @@ public class YoutubeVideoLiveChatRunner extends YoutubeDownloaderRunner<YoutubeL
     ///
     /// @param initializationData Data specific to the initialization
     @Override
-    public void Initialize(String initializationData)
+    public void Initialize(YoutubeDownloaderRequest initializationData)
     {
-        this.videoId = initializationData;
+        this.request = initializationData;
     }
 
     /// Allows for re-initialization of the service with some new data
     ///
     /// @param initializationData Data specific to the initialization
     @Override
-    public void ReInitialize(String initializationData)
+    public void ReInitialize(YoutubeDownloaderRequest initializationData)
     {
-        this.videoId = initializationData;
+        this.request = initializationData;
     }
 
     /// Returns true if the service is initialized
@@ -55,7 +56,7 @@ public class YoutubeVideoLiveChatRunner extends YoutubeDownloaderRunner<YoutubeL
     @Override
     public boolean IsInitialized()
     {
-        return this.videoId != null;
+        return this.request != null;
     }
 
     /// Exposed function to allow derived classes to parse and return the result after
@@ -69,13 +70,13 @@ public class YoutubeVideoLiveChatRunner extends YoutubeDownloaderRunner<YoutubeL
     {
         try
         {
-            var liveChatFile = Path.of(executableTempDirectory.toString(), this.videoId + ".live_chat.json");
+            var liveChatFile = Path.of(executableTempDirectory.toString(), this.request.videoId + ".live_chat.json");
 
             // Live Chat file not created
             if (!Files.exists(liveChatFile))
                 return null;
 
-            var liveChatData = super.ParseDownloaderData_NDJSON(new TypeReference<YoutubeLiveChatRawMessage>(){}, executableTempDirectory, this.videoId + ".live_chat.json");
+            var liveChatData = super.ParseDownloaderData_NDJSON(new TypeReference<YoutubeLiveChatRawMessage>(){}, executableTempDirectory, this.request.videoId + ".live_chat.json");
 
             if (liveChatData == null)
             {
@@ -133,7 +134,7 @@ public class YoutubeVideoLiveChatRunner extends YoutubeDownloaderRunner<YoutubeL
                 }
             }
 
-            return new YoutubeLiveChat(this.videoId, result);
+            return new YoutubeLiveChat(this.request.videoId, result);
         }
         catch (Exception e)
         {
@@ -152,6 +153,7 @@ public class YoutubeVideoLiveChatRunner extends YoutubeDownloaderRunner<YoutubeL
     {
         // Command Template:  Replace {videoId}
         //
-        return EXECUTE_LIVE_CHAT_TEMPLATE.replace("{videoId}", videoId);
+        return EXECUTE_LIVE_CHAT_TEMPLATE.replace("{videoId}", this.request.videoId)
+                                         .replace("{browser}", this.request.browserType.toString().toLowerCase());
     }
 }

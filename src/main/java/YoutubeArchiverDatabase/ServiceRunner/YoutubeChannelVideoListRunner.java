@@ -2,6 +2,7 @@ package YoutubeArchiverDatabase.ServiceRunner;
 
 import YoutubeArchiverDatabase.Configuration.YoutubeArchiverConfiguration;
 import YoutubeArchiverDatabase.Logging.LogMessage;
+import YoutubeArchiverDatabase.Service.EventModel.YoutubeDownloaderRequest;
 import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
 import YoutubeArchiverDatabase.Utility.StringSplitOptions;
 import YoutubeArchiverDatabase.Utility.StringUtility;
@@ -14,9 +15,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
 
-public class YoutubeChannelVideoListRunner extends YoutubeDownloaderRunner<List<String>, String>
+public class YoutubeChannelVideoListRunner extends YoutubeDownloaderRunner<List<String>, YoutubeDownloaderRequest>
 {
-    private static final String EXECUTE_VIDEO_LIST_TEMPLATE = "--js-runtimes node --cookies-from-browser firefox --remote-components ejs:github " +
+    private static final String EXECUTE_VIDEO_LIST_TEMPLATE = "--js-runtimes node --cookies-from-browser {browser} --remote-components ejs:github " +
                                                               "--flat-playlist --skip-download --print-to-file {videoFields} {videoListFileName} {channelUrl}";
 
     // Name for the channel video list
@@ -29,7 +30,7 @@ public class YoutubeChannelVideoListRunner extends YoutubeDownloaderRunner<List<
     private static final String VIDEO_METADATA_FIELD_TYPES = "s";
 
     // Youtube Url for the channel (The channel name also works for the downloader)
-    private String channelUrl;
+    private YoutubeDownloaderRequest request;
 
     public YoutubeChannelVideoListRunner(final YoutubeArchiverConfiguration configuration)
     {
@@ -37,21 +38,21 @@ public class YoutubeChannelVideoListRunner extends YoutubeDownloaderRunner<List<
     }
 
     @Override
-    public void Initialize(String initializationData)
+    public void Initialize(YoutubeDownloaderRequest initializationData)
     {
-        this.channelUrl = initializationData;
+        this.request = initializationData;
     }
 
     @Override
-    public void ReInitialize(String initializationData)
+    public void ReInitialize(YoutubeDownloaderRequest initializationData)
     {
-        this.channelUrl = initializationData;
+        this.request = initializationData;
     }
 
     @Override
     public boolean IsInitialized()
     {
-        return this.channelUrl != null;
+        return this.request != null;
     }
 
     /// Exposed function to allow derived classes to parse and return the result after
@@ -117,7 +118,8 @@ public class YoutubeChannelVideoListRunner extends YoutubeDownloaderRunner<List<
         //
         return EXECUTE_VIDEO_LIST_TEMPLATE.replace("{videoFields}", finalVideoFields)
                                           .replace("{videoListFileName}", VIDEO_LIST_FILE_NAME)
-                                          .replace("{channelUrl}", channelUrl);
+                                          .replace("{channelUrl}", this.request.channelUrl)
+                                          .replace("{browser}", this.request.browserType.toString().toLowerCase());
     }
 
     private List<String> GetVideoListResult(Path executableTempDirectory) throws Exception

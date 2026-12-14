@@ -30,7 +30,7 @@ public class ServiceRunner extends YoutubeArchiverEntityBase
         this.includeFormats = true;
         this.includeLiveChat = true;
         this.includeMediaFile = false;
-        this.includeSubtitles = false;
+        this.includeSubtitles = true;
         this.audioOnly = false;
         this.embedSubtitles = false;
     }

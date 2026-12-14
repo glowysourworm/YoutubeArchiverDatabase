@@ -250,7 +250,7 @@ public class YoutubeDownloaderService implements IYoutubeArchiverInitializer
                 {
                     var runner = new YoutubeVideoMetadataRunner(this.configuration);
                     runner.AddListener(this::OnYoutubeVideoMetadataComplete);
-                    runner.Initialize(request.videoId);
+                    runner.Initialize(request);
                     runner.Execute();
                     runner.RemoveListener(this::OnYoutubeVideoMetadataComplete);
                     runner = null;
@@ -260,7 +260,7 @@ public class YoutubeDownloaderService implements IYoutubeArchiverInitializer
                 {
                     var runner = new YoutubeVideoCommentsRunner(this.configuration);
                     runner.AddListener(this::OnYoutubeVideoCommentsComplete);
-                    runner.Initialize(request.videoId);
+                    runner.Initialize(request);
                     runner.Execute();
                     runner.RemoveListener(this::OnYoutubeVideoCommentsComplete);
                     runner = null;
@@ -270,7 +270,7 @@ public class YoutubeDownloaderService implements IYoutubeArchiverInitializer
                 {
                     var runner = new YoutubeVideoLiveChatRunner(this.configuration);
                     runner.AddListener(this::OnYoutubeVideoLiveChatComplete);
-                    runner.Initialize(request.videoId);
+                    runner.Initialize(request);
                     runner.Execute();
                     runner.RemoveListener(this::OnYoutubeVideoLiveChatComplete);
                     runner = null;
@@ -280,7 +280,7 @@ public class YoutubeDownloaderService implements IYoutubeArchiverInitializer
                 {
                     var runner = new YoutubeVideoDescriptionRunner(this.configuration);
                     runner.AddListener(this::OnYoutubeVideoDescriptionComplete);
-                    runner.Initialize(request.videoId);
+                    runner.Initialize(request);
                     runner.Execute();
                     runner.RemoveListener(this::OnYoutubeVideoDescriptionComplete);
                     runner = null;
@@ -290,7 +290,7 @@ public class YoutubeDownloaderService implements IYoutubeArchiverInitializer
                 {
                     var runner = new YoutubeVideoSubtitlesRunner(this.configuration);
                     runner.AddListener(this::OnYoutubeVideoSubtitlesComplete);
-                    runner.Initialize(request.videoId);
+                    runner.Initialize(request);
                     runner.Execute();
                     runner.RemoveListener(this::OnYoutubeVideoSubtitlesComplete);
                     runner = null;
@@ -300,7 +300,7 @@ public class YoutubeDownloaderService implements IYoutubeArchiverInitializer
                 {
                     var runner = new YoutubeVideoDownloadRunner(this.configuration);
                     runner.AddListener(this::OnYoutubeVideoDownloadComplete);
-                    runner.Initialize(request.videoId);
+                    runner.Initialize(request);
                     runner.Execute();
                     runner.RemoveListener(this::OnYoutubeVideoDownloadComplete);
                     runner = null;
@@ -310,7 +310,7 @@ public class YoutubeDownloaderService implements IYoutubeArchiverInitializer
                 {
                     var runner = new YoutubeAudioDownloadRunner(this.configuration);
                     runner.AddListener(this::OnYoutubeAudioDownloadComplete);
-                    runner.Initialize(request.videoId);
+                    runner.Initialize(request);
                     runner.Execute();
                     runner.RemoveListener(this::OnYoutubeAudioDownloadComplete);
                     runner = null;
@@ -320,7 +320,7 @@ public class YoutubeDownloaderService implements IYoutubeArchiverInitializer
                 {
                     var runner = new YoutubeChannelVideoListRunner(this.configuration);
                     runner.AddListener(this::OnYoutubeChannelVideoListComplete);
-                    runner.Initialize(request.channelUrl);
+                    runner.Initialize(request);
                     runner.Execute();
                     runner.RemoveListener(this::OnYoutubeChannelVideoListComplete);
                     runner = null;

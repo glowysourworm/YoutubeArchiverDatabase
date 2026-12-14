@@ -2,6 +2,7 @@ package YoutubeArchiverDatabase.ServiceRunner;
 
 import YoutubeArchiverDatabase.Configuration.YoutubeArchiverConfiguration;
 import YoutubeArchiverDatabase.Logging.LogMessage;
+import YoutubeArchiverDatabase.Service.EventModel.YoutubeDownloaderRequest;
 import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
 import YoutubeArchiverDatabase.Utility.StringSplitOptions;
 import YoutubeArchiverDatabase.Utility.StringUtility;
@@ -17,12 +18,12 @@ import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.List;
 
-public class YoutubeVideoSubtitlesRunner extends YoutubeDownloaderRunner<List<Subtitles>, String>
+public class YoutubeVideoSubtitlesRunner extends YoutubeDownloaderRunner<List<Subtitles>, YoutubeDownloaderRequest>
 {
-    private static final String EXECUTE_VIDEO_SUBTITLE_LIST_TEMPLATE = "--js-runtimes node --cookies-from-browser firefox --remote-components ejs:github " +
+    private static final String EXECUTE_VIDEO_SUBTITLE_LIST_TEMPLATE = "--js-runtimes node --cookies-from-browser {browser} --remote-components ejs:github " +
                                                                         "--skip-download --print-to-file automatic_captions_tables %(id)s.txt {videoId}";
 
-    private String videoId;
+    private YoutubeDownloaderRequest request;
 
     /// Initializes the YoutubeCommentRunner with a working temp directory and shell
     /// for the current platform:  (see ApplicationHelpers for any platform-specific methods)
@@ -35,21 +36,21 @@ public class YoutubeVideoSubtitlesRunner extends YoutubeDownloaderRunner<List<Su
     }
 
     @Override
-    public void Initialize(String initializationData)
+    public void Initialize(YoutubeDownloaderRequest initializationData)
     {
-        this.videoId = initializationData;
+        this.request = initializationData;
     }
 
     @Override
-    public void ReInitialize(String initializationData)
+    public void ReInitialize(YoutubeDownloaderRequest initializationData)
     {
-        this.videoId = initializationData;
+        this.request = initializationData;
     }
 
     @Override
     public boolean IsInitialized()
     {
-        return this.videoId != null;
+        return this.request != null;
     }
 
     /// Exposed function to allow derived classes to parse and return the result after
@@ -142,6 +143,7 @@ public class YoutubeVideoSubtitlesRunner extends YoutubeDownloaderRunner<List<Su
     {
         // Command Template:  Replace {videoId}
         //
-        return EXECUTE_VIDEO_SUBTITLE_LIST_TEMPLATE.replace("{videoId}", videoId);
+        return EXECUTE_VIDEO_SUBTITLE_LIST_TEMPLATE.replace("{videoId}", this.request.videoId)
+                                                   .replace("{browser}", this.request.browserType.toString().toLowerCase());
     }
 }

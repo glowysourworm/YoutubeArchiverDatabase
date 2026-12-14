@@ -2,18 +2,19 @@ package YoutubeArchiverDatabase.ServiceRunner;
 
 import YoutubeArchiverDatabase.Configuration.YoutubeArchiverConfiguration;
 import YoutubeArchiverDatabase.Logging.LogMessage;
-import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
+import YoutubeArchiverDatabase.Service.EventModel.YoutubeDownloaderRequest;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.YoutubeDownloaderRunType;
+import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
 
 import java.nio.file.Path;
 
-public class YoutubeAudioDownloadRunner extends YoutubeDownloaderRunner<Path, String>
+public class YoutubeAudioDownloadRunner extends YoutubeDownloaderRunner<Path, YoutubeDownloaderRequest>
 {
-    private static final String EXECUTE_AUDIO_DOWNLOAD_TEMPLATE = "--js-runtimes node --cookies-from-browser firefox --remote-components ejs:github " +
+    private static final String EXECUTE_AUDIO_DOWNLOAD_TEMPLATE = "--js-runtimes node --cookies-from-browser {browser} --remote-components ejs:github " +
                                                                     "--write-info-json --extract-audio {videoId}";
 
     // Youtube ID for the video (URL also works for the downloader)
-    private String videoId;
+    private YoutubeDownloaderRequest request;
 
     /// Initializes the YoutubeCommentRunner with a working temp directory and shell
     /// for the current platform:  (see ApplicationHelpers for any platform-specific methods)
@@ -24,21 +25,21 @@ public class YoutubeAudioDownloadRunner extends YoutubeDownloaderRunner<Path, St
     }
 
     @Override
-    public void Initialize(String initializationData)
+    public void Initialize(YoutubeDownloaderRequest initializationData)
     {
-        this.videoId = initializationData;
+        this.request = initializationData;
     }
 
     @Override
-    public void ReInitialize(String initializationData)
+    public void ReInitialize(YoutubeDownloaderRequest initializationData)
     {
-        this.videoId = initializationData;
+        this.request = initializationData;
     }
 
     @Override
     public boolean IsInitialized()
     {
-        return this.videoId != null;
+        return this.request != null;
     }
 
     @Override
@@ -46,7 +47,8 @@ public class YoutubeAudioDownloadRunner extends YoutubeDownloaderRunner<Path, St
     {
         // Command Template:  Replace {videoId}
         //
-        return EXECUTE_AUDIO_DOWNLOAD_TEMPLATE.replace("{videoId}", this.videoId);
+        return EXECUTE_AUDIO_DOWNLOAD_TEMPLATE.replace("{videoId}", this.request.videoId)
+                                              .replace("{browser}", this.request.browserType.toString().toLowerCase());
     }
 
     @Override

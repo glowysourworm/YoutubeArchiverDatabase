@@ -84,6 +84,7 @@ public class ServiceRunnerModel<T>
 
         this.activeRunner = null;
         this.activeStartTime = null;
+        this.activeRequest = null;
     }
 
     /// Returns true if there is a run active

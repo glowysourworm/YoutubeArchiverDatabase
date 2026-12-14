@@ -52,7 +52,7 @@ public class YoutubeVideoMetadata
     public String protocol;
     public String language;
     public String format_note;
-    public int filesize_approx;
+    public long filesize_approx;
     public double tbr;
     public int width;
     public int height;
