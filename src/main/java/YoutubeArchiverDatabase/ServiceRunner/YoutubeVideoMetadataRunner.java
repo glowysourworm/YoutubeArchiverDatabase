@@ -1,11 +1,10 @@
 package YoutubeArchiverDatabase.ServiceRunner;
 
 import YoutubeArchiverDatabase.Configuration.YoutubeArchiverConfiguration;
-import YoutubeArchiverDatabase.Logging.LogMessage;
 import YoutubeArchiverDatabase.Service.EventModel.YoutubeDownloaderRequest;
-import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.VideoMetadata.YoutubeVideoMetadata;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.YoutubeDownloaderRunType;
+import YoutubeArchiverDatabase.Utility.ApplicationLog;
 import tools.jackson.core.type.TypeReference;
 
 import java.nio.file.Path;
@@ -60,7 +59,7 @@ public class YoutubeVideoMetadataRunner extends YoutubeDownloaderRunner<YoutubeV
         }
         catch (Exception e)
         {
-            ApplicationHelpers.Log(LogMessage.Error("Error parsing metadata", e));
+            ApplicationLog.System().Error("Error parsing metadata", e).Publish();
             return null;
         }
     }

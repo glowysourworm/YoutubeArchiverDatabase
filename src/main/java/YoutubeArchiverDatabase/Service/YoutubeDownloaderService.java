@@ -2,7 +2,6 @@ package YoutubeArchiverDatabase.Service;
 
 import YoutubeArchiverDatabase.Configuration.YoutubeArchiverConfiguration;
 import YoutubeArchiverDatabase.IYoutubeArchiverInitializer;
-import YoutubeArchiverDatabase.Logging.LogMessage;
 import YoutubeArchiverDatabase.Service.EventModel.*;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.LiveChat.YoutubeLiveChat;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.VideoMetadata.Comment;
@@ -10,7 +9,7 @@ import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloade
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.VideoMetadata.YoutubeVideoMetadata;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.YoutubeDownloaderRunType;
 import YoutubeArchiverDatabase.ServiceRunner.*;
-import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
+import YoutubeArchiverDatabase.Utility.ApplicationLog;
 
 import java.nio.file.Path;
 import java.util.ArrayDeque;
@@ -332,7 +331,7 @@ public class YoutubeDownloaderService implements IYoutubeArchiverInitializer
         }
         catch (Exception e)
         {
-            ApplicationHelpers.Log(LogMessage.Error("Error executing youtube downloader", e));
+            ApplicationLog.System().Error("Error executing youtube downloader", e).Publish();
         }
     }
 

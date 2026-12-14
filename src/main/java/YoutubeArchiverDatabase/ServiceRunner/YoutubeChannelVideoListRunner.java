@@ -1,12 +1,11 @@
 package YoutubeArchiverDatabase.ServiceRunner;
 
 import YoutubeArchiverDatabase.Configuration.YoutubeArchiverConfiguration;
-import YoutubeArchiverDatabase.Logging.LogMessage;
 import YoutubeArchiverDatabase.Service.EventModel.YoutubeDownloaderRequest;
-import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
+import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.YoutubeDownloaderRunType;
+import YoutubeArchiverDatabase.Utility.ApplicationLog;
 import YoutubeArchiverDatabase.Utility.StringSplitOptions;
 import YoutubeArchiverDatabase.Utility.StringUtility;
-import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.YoutubeDownloaderRunType;
 
 import java.io.FileReader;
 import java.nio.file.Files;
@@ -70,7 +69,7 @@ public class YoutubeChannelVideoListRunner extends YoutubeDownloaderRunner<List<
         }
         catch (Exception e)
         {
-            ApplicationHelpers.Log(LogMessage.Error("Error reading channel video list file", e));
+            ApplicationLog.System().Error("Error reading channel video list file", e).Publish();
             return null;
         }
     }
@@ -169,7 +168,7 @@ public class YoutubeChannelVideoListRunner extends YoutubeDownloaderRunner<List<
                 if (fieldValues.length != 1)
                     continue;
 
-                ApplicationHelpers.Log(LogMessage.Info("Youtube Video Extracted:  id=%1s",  fieldValues[0]));
+                ApplicationLog.YoutubeDownloader().Info("Youtube Video Extracted:  id=%1s").FormatWith(fieldValues[0]).Publish();
 
                 result.add(fieldValues[0].trim());
             }
@@ -178,7 +177,7 @@ public class YoutubeChannelVideoListRunner extends YoutubeDownloaderRunner<List<
         }
         catch (Exception e)
         {
-            ApplicationHelpers.Log(LogMessage.Error("Error reading video list file", e));
+            ApplicationLog.System().Error("Error reading video list file", e).Publish();
             return null;
         }
     }

@@ -4,9 +4,20 @@ import java.util.List;
 
 public interface ILogger<T extends LogMessage>
 {
-    void Log(T logMessage);
-    List<T> GetLogs();
+    LogMessage Trace(String message);
+    LogMessage Info(String message);
+    LogMessage Warning(String message);
+    LogMessage Error(String message);
+    LogMessage Critical(String message);
 
-    /// Applies logger format to the message
-    String FormatMessage(T logMessage);
+    LogMessage Trace(String message, boolean inPlace);
+    LogMessage Info(String message, boolean inPlace);
+    LogMessage Warning(String message, boolean inPlace);
+    LogMessage Error(String message, boolean inPlace);
+    LogMessage Critical(String message, boolean inPlace);
+
+    LogMessage Error(String message, Throwable error);
+    LogMessage Critical(String message, Throwable error);
+
+    List<LogMessage> Get();
 }

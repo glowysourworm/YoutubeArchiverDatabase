@@ -1,13 +1,12 @@
 package YoutubeArchiverDatabase.Service;
 
 import YoutubeArchiverDatabase.Configuration.YoutubeArchiverConfiguration;
-import YoutubeArchiverDatabase.IYoutubeArchiverInitializer;
-import YoutubeArchiverDatabase.Logging.LogMessage;
 import YoutubeArchiverDatabase.DatabaseModel.*;
+import YoutubeArchiverDatabase.IYoutubeArchiverInitializer;
 import YoutubeArchiverDatabase.Service.ServiceModel.ServiceRunnerTypes;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.LiveChat.YoutubeLiveChat;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.VideoMetadata.YoutubeVideoMetadata;
-import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
+import YoutubeArchiverDatabase.Utility.ApplicationLog;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -38,7 +37,7 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
         }
         catch (Exception e)
         {
-            ApplicationHelpers.Log(LogMessage.Error("Error reading entity data from database:  " + e.getMessage(), e));
+            ApplicationLog.System().Error("Error reading entity data from database:  " + e.getMessage(), e).Publish();
             return new ArrayList<>();
         }
     }
@@ -54,7 +53,7 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
         }
         catch (Exception e)
         {
-            ApplicationHelpers.Log(LogMessage.Error("Error reading entity data from database:  " + e.getMessage(), e));
+            ApplicationLog.System().Error("Error reading entity data from database:  " + e.getMessage(), e);
             return null;
         }
     }
@@ -70,7 +69,7 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
         }
         catch (Exception e)
         {
-            ApplicationHelpers.Log(LogMessage.Error("Error reading entity data from database:  " + e.getMessage(), e));
+            ApplicationLog.System().Error("Error reading entity data from database:  " + e.getMessage(), e).Publish();
             return 0;
         }
     }
@@ -85,7 +84,7 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
         }
         catch (Exception e)
         {
-            ApplicationHelpers.Log(LogMessage.Error("Error reading entity data from database:  " + e.getMessage(), e));
+            ApplicationLog.System().Error("Error reading entity data from database:  " + e.getMessage(), e).Publish();
             return new ArrayList<>();
         }
     }
@@ -100,7 +99,7 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
         }
         catch (Exception e)
         {
-            ApplicationHelpers.Log(LogMessage.Error("Error reading entity data from database:  " + e.getMessage(), e));
+            ApplicationLog.System().Error("Error reading entity data from database:  " + e.getMessage(), e).Publish();
             return new ArrayList<>();
         }
     }
@@ -115,7 +114,7 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
         }
         catch (Exception e)
         {
-            ApplicationHelpers.Log(LogMessage.Error("Error reading entity data from database:  " + e.getMessage(), e));
+            ApplicationLog.System().Error("Error reading entity data from database:  " + e.getMessage(), e).Publish();
             return new ArrayList<>();
         }
     }
@@ -133,7 +132,7 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
         }
         catch (Exception e)
         {
-            ApplicationHelpers.Log(LogMessage.Error("Error reading entity data from database:  " + e.getMessage(), e));
+            ApplicationLog.System().Error("Error reading entity data from database:  " + e.getMessage(), e).Publish();
             return null;
         }
     }
@@ -183,7 +182,10 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
                 // Verify
                 else
                 {
-                    ApplicationHelpers.Log(LogMessage.Info("Verified (or created) entity %1s", enumValue.getName()));
+                    ApplicationLog.Database()
+                                  .Info("Verified (or created) entity %1s")
+                                  .FormatWith(enumValue.getName())
+                                  .Publish();
                 }
             }
 
@@ -191,7 +193,7 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
         }
         catch (Exception e)
         {
-            ApplicationHelpers.Log(LogMessage.Error("Error updating database entity:  " + e.getMessage(), e));
+            ApplicationLog.System().Error("Error updating database entity:  " + e.getMessage(), e).Publish();
             this.initializationResult = false;
         }
     }
@@ -243,7 +245,7 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
         }
         catch (Exception e)
         {
-            ApplicationHelpers.Log(LogMessage.Error("Error updating database entity:  " + e.getMessage(), e));
+            ApplicationLog.System().Error("Error updating database entity:  " + e.getMessage(), e).Publish();
             return false;
         }
     }
@@ -322,7 +324,7 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
                     connection.AddUpdateOnlineEntity(youtubeUser);
                 else
                 {
-                    ApplicationHelpers.Log(LogMessage.Error("Invalid YoutubeUser (from comment):  " + entityValidator.GetLastValidationMessage()));
+                    ApplicationLog.Database().Error("Invalid YoutubeUser (from comment):  " + entityValidator.GetLastValidationMessage()).Publish();
                     continue;
                 }
 
@@ -334,7 +336,7 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
                     youtubeUser = connection.GetEntity(YoutubeUser.class, comment.author_id);
 
                     if (youtubeUser == null)
-                        ApplicationHelpers.Log(LogMessage.Error("Invalid YoutubeUser (from comment):  " + comment.id));
+                        ApplicationLog.Database().Error("Invalid YoutubeUser (from comment):  " + comment.id).Publish();
 
                     else
                     {
@@ -344,7 +346,7 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
                         if (entityValidator.Validate(youtubeComment))
                             youtubeComments.add(youtubeComment);
                         else
-                            ApplicationHelpers.Log(LogMessage.Error("Invalid YoutubeComment (from yt-dlp):  " + entityValidator.GetLastValidationMessage()));
+                            ApplicationLog.Database().Error("Invalid YoutubeComment (from yt-dlp):  " + entityValidator.GetLastValidationMessage()).Publish();
                     }
                 }
 
@@ -352,7 +354,10 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
                 //connection.AddUpdateComment(youtubeComment);
             }
 
-            ApplicationHelpers.Log(LogMessage.Info("Adding %1d YoutubeComment entities to the local database", youtubeComments.size()));
+            ApplicationLog.Database()
+                          .Info("Adding %1d YoutubeComment entities to the local database")
+                          .FormatWith(youtubeComments.size())
+                          .Publish();
 
             // YoutubeComment(s):  Bulk Insert (successful) -> link parent comments for the thread)
             //
@@ -365,7 +370,7 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
 
                     if (youtubeComment == null)
                     {
-                        ApplicationHelpers.Log(LogMessage.Error("Insert failed for YoutubeComment:  " + comment.id));
+                        ApplicationLog.Database().Error("Insert failed for YoutubeComment:  " + comment.id).Publish();
                     }
 
                     else if (youtubeComment.getParentId() == null &&
@@ -376,7 +381,7 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
                         var youtubeCommentParent = connection.GetEntity(YoutubeComment.class, comment.parent);
 
                         if (youtubeCommentParent == null)
-                            ApplicationHelpers.Log(LogMessage.Error("Error inserting comments into database - missing parent comment: " + comment.parent));
+                            ApplicationLog.Database().Error("Error inserting comments into database - missing parent comment: " + comment.parent).Publish();
 
                         // Update
                         else
@@ -392,7 +397,7 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
         }
         catch ( Exception e)
         {
-            ApplicationHelpers.Log(LogMessage.Error("Error updating Youtube Archiver Database:  " + e.getMessage(), e));
+            ApplicationLog.System().Error("Error updating Youtube Archiver Database:  " + e.getMessage(), e).Publish();
             return false;
         }
     }
@@ -414,7 +419,7 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
 
             if (youtubeVideo == null)
             {
-                ApplicationHelpers.Log(LogMessage.Error("Cannot find YoutubeVideo:  " + liveChat.videoId));
+                ApplicationLog.Database().Error("Cannot find YoutubeVideo:  " + liveChat.videoId).Publish();
                 return false;
             }
 
@@ -435,16 +440,16 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
                 if (entityValidator.Validate(youtubeChat))
                     youtubeLiveChats.add(youtubeChat);
                 else
-                    ApplicationHelpers.Log(LogMessage.Error("Invalid Youtube Chat Message (cannot perform insert):  " + entityValidator.GetLastValidationMessage()));
+                    ApplicationLog.Database().Error("Invalid Youtube Chat Message (cannot perform insert):  " + entityValidator.GetLastValidationMessage()).Publish();
             }
 
-            ApplicationHelpers.Log(LogMessage.Info("Adding %1d YoutubeChat entities to the local database", youtubeLiveChats.size()));
+            ApplicationLog.Database().Info("Adding %1d YoutubeChat entities to the local database").FormatWith(youtubeLiveChats.size()).Publish();
 
             return connection.AddUpdateOnlineEntityBulk(youtubeLiveChats);
         }
         catch (Exception e)
         {
-            ApplicationHelpers.Log(LogMessage.Error("Error updating Youtube Archiver Database:  " + e.getMessage(), e));
+            ApplicationLog.System().Error("Error updating Youtube Archiver Database:  " + e.getMessage(), e).Publish();
             return false;
         }
     }
@@ -467,7 +472,7 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
         }
         catch (Exception e)
         {
-            ApplicationHelpers.Log(LogMessage.Error("Error updating Youtube Archiver Database:  " + e.getMessage(), e));
+            ApplicationLog.System().Error("Error updating Youtube Archiver Database:  " + e.getMessage(), e).Publish();
             return false;
         }
     }

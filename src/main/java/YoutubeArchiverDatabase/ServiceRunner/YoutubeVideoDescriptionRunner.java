@@ -1,10 +1,9 @@
 package YoutubeArchiverDatabase.ServiceRunner;
 
 import YoutubeArchiverDatabase.Configuration.YoutubeArchiverConfiguration;
-import YoutubeArchiverDatabase.Logging.LogMessage;
 import YoutubeArchiverDatabase.Service.EventModel.YoutubeDownloaderRequest;
-import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.YoutubeDownloaderRunType;
+import YoutubeArchiverDatabase.Utility.ApplicationLog;
 
 import java.io.FileReader;
 import java.nio.file.Files;
@@ -67,7 +66,7 @@ public class YoutubeVideoDescriptionRunner extends YoutubeDownloaderRunner<Strin
         }
         catch (Exception e)
         {
-            ApplicationHelpers.Log(LogMessage.Error("Error reading .description file (from yt-dlp output directory)"));
+            ApplicationLog.YoutubeDownloader().Error("Error reading .description file (from yt-dlp output directory)").Publish();
             return null;
         }
 
@@ -79,7 +78,7 @@ public class YoutubeVideoDescriptionRunner extends YoutubeDownloaderRunner<Strin
         }
         catch (Exception e)
         {
-            ApplicationHelpers.Log(LogMessage.Error("Error reading .description file (from yt-dlp output directory)"));
+            ApplicationLog.YoutubeDownloader().Error("Error reading .description file (from yt-dlp output directory)").Publish();
             return null;
         }
     }

@@ -1,13 +1,12 @@
 package YoutubeArchiverDatabase.ServiceRunner;
 
 import YoutubeArchiverDatabase.Configuration.YoutubeArchiverConfiguration;
-import YoutubeArchiverDatabase.Logging.LogMessage;
 import YoutubeArchiverDatabase.Service.EventModel.YoutubeDownloaderRequest;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.LiveChat.YoutubeLiveChat;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.LiveChat.YoutubeLiveChatMessage;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.LiveChat.YoutubeLiveChatRawMessage;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.YoutubeDownloaderRunType;
-import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
+import YoutubeArchiverDatabase.Utility.ApplicationLog;
 import YoutubeArchiverDatabase.Utility.DateTimeHelpers;
 import tools.jackson.core.type.TypeReference;
 
@@ -80,7 +79,7 @@ public class YoutubeVideoLiveChatRunner extends YoutubeDownloaderRunner<YoutubeL
 
             if (liveChatData == null)
             {
-                ApplicationHelpers.Log(LogMessage.Error("Error downloading live chat using yt-dlp"));
+                ApplicationLog.YoutubeDownloader().Error("Error downloading live chat using yt-dlp").Publish();
                 return null;
             }
 
@@ -138,7 +137,7 @@ public class YoutubeVideoLiveChatRunner extends YoutubeDownloaderRunner<YoutubeL
         }
         catch (Exception e)
         {
-            ApplicationHelpers.Log(LogMessage.Error("Error parsing live chat", e));
+            ApplicationLog.System().Error("Error parsing live chat", e).Publish();
             return null;
         }
     }

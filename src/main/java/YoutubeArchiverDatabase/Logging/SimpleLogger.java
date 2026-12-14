@@ -1,87 +1,136 @@
 package YoutubeArchiverDatabase.Logging;
 
-import YoutubeArchiverDatabase.Event.EventAggregator;
-import YoutubeArchiverDatabase.Event.LogMessageEvent;
-
-import java.time.format.DateTimeFormatter;
-import java.util.Arrays;
+import java.time.Instant;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /// Thread-safe simple logger
-public class SimpleLogger<T extends LogMessage> implements ILogger<T>
+public class SimpleLogger implements ILogger<LogMessage>
 {
-    private final List<T> logMessages;
-    private final List<String> logs;
+    private final List<LogMessage> logMessages;
     private final int logCapacity = 100;
+    private final LogOutputType logOutputType;
 
-    // {timestamp}   {level}   {message}
-    private final static String MESSAGE_FORMAT = "%1s\t%2s\t%3s";
-
-    public SimpleLogger()
+    public SimpleLogger(LogOutputType outputType)
     {
         this.logMessages = new CopyOnWriteArrayList<>();
-        this.logs = new CopyOnWriteArrayList<>();
+        this.logOutputType = outputType;
     }
 
-    /// Returns log messages for output
-    /// @return Log messages (current state)
-    public List<T> GetMessages()
+    public List<LogMessage> Get()
     {
         return this.logMessages;
     }
 
-    public void Log(T logMessage)
+    public LogMessage Trace(String message)
+    {
+        return Trace(message, false);
+    }
+    public LogMessage Info(String message)
+    {
+        return Info(message, false);
+    }
+    public LogMessage Warning(String message)
+    {
+        return Warning(message, false);
+    }
+    public LogMessage Error(String message)
+    {
+        return Error(message, false);
+    }
+    public LogMessage Critical(String message)
+    {
+        return Critical(message, false);
+    }
+
+    public LogMessage Trace(String message, boolean inPlace)
+    {
+        var log = FormatLog(message, null, LogLevel.Trace, this.logOutputType, Instant.now().atOffset(ZoneOffset.UTC), inPlace);
+
+        LogImpl(log);
+
+        return log;
+    }
+    public LogMessage Info(String message, boolean inPlace)
+    {
+        var log = FormatLog(message, null, LogLevel.Info, this.logOutputType, Instant.now().atOffset(ZoneOffset.UTC), inPlace);
+
+        LogImpl(log);
+
+        return log;
+    }
+    public LogMessage Warning(String message, boolean inPlace)
+    {
+        var log = FormatLog(message, null, LogLevel.Warning, this.logOutputType, Instant.now().atOffset(ZoneOffset.UTC), inPlace);
+
+        LogImpl(log);
+
+        return log;
+    }
+    public LogMessage Error(String message, boolean inPlace)
+    {
+        var log = FormatLog(message, null, LogLevel.Error, this.logOutputType, Instant.now().atOffset(ZoneOffset.UTC), inPlace);
+
+        LogImpl(log);
+
+        return log;
+    }
+    public LogMessage Critical(String message, boolean inPlace)
+    {
+        var log = FormatLog(message, null, LogLevel.Critical, this.logOutputType, Instant.now().atOffset(ZoneOffset.UTC), inPlace);
+
+        LogImpl(log);
+
+        return log;
+    }
+
+    public LogMessage Error(String message, Throwable error)
+    {
+        var log = FormatLog(message, error, LogLevel.Error, this.logOutputType, Instant.now().atOffset(ZoneOffset.UTC), false);
+
+        LogImpl(log);
+
+        return log;
+    }
+    public LogMessage Critical(String message, Throwable error)
+    {
+        var log = FormatLog(message, error, LogLevel.Critical, this.logOutputType, Instant.now().atOffset(ZoneOffset.UTC), false);
+
+        LogImpl(log);
+
+        return log;
+    }
+
+    private LogMessage FormatLog(String message, Throwable error, LogLevel level, LogOutputType outputType,  OffsetDateTime dateTime, boolean logInPlace)
+    {
+        var log =  new LogMessage();
+
+        log.OutputType = outputType;
+        log.Level = level;
+        log.Error = error;
+        log.Message = message;
+        log.Timestamp = dateTime;
+        log.IsLogInPlace = logInPlace;
+
+        return log;
+    }
+
+    private void LogImpl(LogMessage logMessage)
     {
         if (this.logMessages.size() >= this.logCapacity)
         {
             this.logMessages.removeFirst();
-            this.logs.removeFirst();
         }
 
         try
         {
-            var log = FormatMessage(logMessage);
-
             this.logMessages.add(logMessage);
-            this.logs.add(log);
-
-            // Notify using event aggregator
-            EventAggregator.GetEvent(LogMessageEvent.class)
-                           .Publish(log);
         }
         catch (Exception e)
         {
             // CAN'T LOG!  ^_^
-        }
-    }
-
-    public List<T> GetLogs()
-    {
-        return this.logMessages;
-    }
-
-    public String FormatMessage(T logMessage)
-    {
-        var formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-
-        if (logMessage.Error == null)
-            return String.format(MESSAGE_FORMAT, formatter.format(logMessage.Timestamp), logMessage.Level.toString(), logMessage.Message);
-
-        else
-        {
-            // Message + Stack Trace
-            var fullMessage =  Arrays.stream(logMessage.Error.getStackTrace())
-                                     .map(StackTraceElement::toString)
-                                     .reduce(logMessage.Message, (seed,element) ->
-            {
-                if (seed.isEmpty())
-                    return element;
-
-               return seed + "\n" + element;
-            });
-
-            return String.format(MESSAGE_FORMAT, formatter.format(logMessage.Timestamp), logMessage.Level.toString(), fullMessage);
         }
     }
 }

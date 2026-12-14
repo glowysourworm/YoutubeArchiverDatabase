@@ -1,11 +1,10 @@
 package YoutubeArchiverDatabase.Service;
 
 import YoutubeArchiverDatabase.DatabaseModel.*;
-import YoutubeArchiverDatabase.Logging.LogMessage;
 import YoutubeArchiverDatabase.Service.ServiceModel.ServiceRunnerTypes;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.VideoMetadata.Comment;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.VideoMetadata.YoutubeVideoMetadata;
-import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
+import YoutubeArchiverDatabase.Utility.ApplicationLog;
 
 import java.time.LocalTime;
 import java.util.UUID;
@@ -374,7 +373,7 @@ public class YoutubeEntityMapper
         }
         catch ( Exception e)
         {
-            ApplicationHelpers.Log(LogMessage.Error("Error converting metadata timestamp to local time"));
+            ApplicationLog.System().Error("Error converting metadata timestamp to local time").Publish();
         }
 
         return null;

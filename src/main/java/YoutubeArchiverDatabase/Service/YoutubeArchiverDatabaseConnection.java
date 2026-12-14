@@ -5,8 +5,7 @@ import YoutubeArchiverDatabase.DatabaseModel.*;
 import YoutubeArchiverDatabase.Event.DatabaseChangedEvent;
 import YoutubeArchiverDatabase.Event.DatabaseChangedEventData;
 import YoutubeArchiverDatabase.Event.EventAggregator;
-import YoutubeArchiverDatabase.Logging.LogMessage;
-import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
+import YoutubeArchiverDatabase.Utility.ApplicationLog;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 
@@ -488,7 +487,7 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
 
             if (trackedEntity == null)
             {
-                ApplicationHelpers.Log(LogMessage.Error("TrackedEntity missing for comment:  " + existing.GetId()));
+                ApplicationLog.Database().Error("TrackedEntity missing for comment:  " + existing.GetId()).Publish();
                 throw new RuntimeException("TrackedEntity missing for comment: " + existing.GetId());
             }
 
@@ -579,12 +578,12 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
 
             if (trackedEntity == null)
             {
-                ApplicationHelpers.Log(LogMessage.Error("TrackedEntity missing for entity:  " + existing.GetId()));
+                ApplicationLog.Database().Error("TrackedEntity missing for entity:  " + existing.GetId()).Publish();
                 throw new RuntimeException("TrackedEntity missing for entity: " + existing.GetId());
             }
             if (onlineEntity == null)
             {
-                ApplicationHelpers.Log(LogMessage.Error("OnlineEntity missing for entity:  " + existing.GetId()));
+                ApplicationLog.Database().Error("OnlineEntity missing for entity:  " + existing.GetId()).Publish();
                 throw new RuntimeException("OnlineEntity missing for entity: " + existing.GetId());
             }
 
@@ -652,12 +651,12 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
 
             if (trackedEntity == null)
             {
-                ApplicationHelpers.Log(LogMessage.Error("TrackedEntity missing for comment:  " + commentData.GetId()));
+                ApplicationLog.Database().Error("TrackedEntity missing for comment:  " + commentData.GetId()).Publish();
                 throw new RuntimeException("TrackedEntity missing for comment: " + commentData.GetId());
             }
             if (onlineEntity == null)
             {
-                ApplicationHelpers.Log(LogMessage.Error("OnlineEntity missing for comment:  " + commentData.GetId()));
+                ApplicationLog.Database().Error("OnlineEntity missing for comment:  " + commentData.GetId()).Publish();
                 throw new RuntimeException("OnlineEntity missing for comment: " + commentData.GetId());
             }
 
@@ -691,7 +690,7 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
                 if (!entityValidator.Validate(historicalComment) ||
                         !entityValidator.Validate(historicalCommentTrackedEntity))
                 {
-                    ApplicationHelpers.Log(LogMessage.Error(entityValidator.GetLastValidationMessage()));
+                    ApplicationLog.Database().Error(entityValidator.GetLastValidationMessage());
                     return false;
                 }
 
@@ -748,7 +747,7 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
 
         if (!validator.Validate(entity))
         {
-            ApplicationHelpers.Log(LogMessage.Error("Entity validation error:  " + validator.GetLastValidationMessage()));
+            ApplicationLog.Database().Error("Entity validation error:  " + validator.GetLastValidationMessage()).Publish();
             return false;
         }
 
@@ -770,7 +769,7 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
 
             if (factory == null)
             {
-                ApplicationHelpers.Log(LogMessage.Error("Database connection error! Please check application configuration"));
+                ApplicationLog.Database().Error("Database connection error! Please check application configuration").Publish();
                 return false;
             }
 
@@ -778,7 +777,7 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
 
             if (!session.isOpen())
             {
-                ApplicationHelpers.Log(LogMessage.Info("Database session open failed:  " + session.toString()));
+                ApplicationLog.Database().Info("Database session open failed:  " + session.toString()).Publish();
                 return false;
             }
 
@@ -797,7 +796,7 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
         }
         catch (Exception e)
         {
-            ApplicationHelpers.Log(LogMessage.Error(e.getMessage(), e));
+            ApplicationLog.Database().Error(e.getMessage(), e).Publish();
             return false;
         }
     }
@@ -861,7 +860,7 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
         }
         catch (Exception e)
         {
-            ApplicationHelpers.Log(LogMessage.Error("Error configuring database connection", e));
+            ApplicationLog.Database().Error("Error configuring database connection", e).Publish();
             return null;
         }
 

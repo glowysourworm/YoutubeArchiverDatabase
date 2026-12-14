@@ -1,13 +1,12 @@
 package YoutubeArchiverDatabase.ServiceRunner;
 
 import YoutubeArchiverDatabase.Configuration.YoutubeArchiverConfiguration;
-import YoutubeArchiverDatabase.Logging.LogMessage;
 import YoutubeArchiverDatabase.Service.EventModel.YoutubeDownloaderRequest;
-import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
-import YoutubeArchiverDatabase.Utility.StringSplitOptions;
-import YoutubeArchiverDatabase.Utility.StringUtility;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.VideoMetadata.Subtitles;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.YoutubeDownloaderRunType;
+import YoutubeArchiverDatabase.Utility.ApplicationLog;
+import YoutubeArchiverDatabase.Utility.StringSplitOptions;
+import YoutubeArchiverDatabase.Utility.StringUtility;
 
 import java.io.BufferedReader;
 import java.io.FileReader;
@@ -76,7 +75,7 @@ public class YoutubeVideoSubtitlesRunner extends YoutubeDownloaderRunner<List<Su
         }
         catch (Exception e)
         {
-            ApplicationHelpers.Log(LogMessage.Error("Error reading subtitles file", e));
+            ApplicationLog.System().Error("Error reading subtitles file", e).Publish();
             return null;
         }
 
@@ -128,7 +127,7 @@ public class YoutubeVideoSubtitlesRunner extends YoutubeDownloaderRunner<List<Su
         }
         catch (Exception e)
         {
-            ApplicationHelpers.Log(LogMessage.Error("Error reading .description file (from yt-dlp output directory)"));
+            ApplicationLog.System().Error("Error reading .description file (from yt-dlp output directory)").Publish();
             return null;
         }
     }

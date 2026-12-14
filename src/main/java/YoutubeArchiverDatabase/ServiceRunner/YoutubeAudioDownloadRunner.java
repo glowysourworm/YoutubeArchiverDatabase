@@ -1,10 +1,9 @@
 package YoutubeArchiverDatabase.ServiceRunner;
 
 import YoutubeArchiverDatabase.Configuration.YoutubeArchiverConfiguration;
-import YoutubeArchiverDatabase.Logging.LogMessage;
 import YoutubeArchiverDatabase.Service.EventModel.YoutubeDownloaderRequest;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.YoutubeDownloaderRunType;
-import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
+import YoutubeArchiverDatabase.Utility.ApplicationLog;
 
 import java.nio.file.Path;
 
@@ -63,7 +62,7 @@ public class YoutubeAudioDownloadRunner extends YoutubeDownloaderRunner<Path, Yo
         }
         catch (Exception e)
         {
-            ApplicationHelpers.Log(LogMessage.Error("Error moving or locating result audio file", e));
+            ApplicationLog.System().Error("Error moving or locating result audio file", e).Publish();
             return null;
         }
     }

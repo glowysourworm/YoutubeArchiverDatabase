@@ -1,11 +1,11 @@
 package YoutubeArchiverDatabase.ServiceRunner;
 
 import YoutubeArchiverDatabase.Configuration.YoutubeArchiverConfiguration;
-import YoutubeArchiverDatabase.Logging.LogMessage;
+import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.YoutubeDownloaderRunType;
 import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
+import YoutubeArchiverDatabase.Utility.ApplicationLog;
 import YoutubeArchiverDatabase.Utility.IServiceInitializer;
 import YoutubeArchiverDatabase.Utility.IServiceNotifier;
-import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.YoutubeDownloaderRunType;
 import tools.jackson.core.type.TypeReference;
 
 import java.io.FileReader;
@@ -212,14 +212,14 @@ public abstract class YoutubeDownloaderRunner<T, TInit> extends ShellRunner impl
         // Initialize:  IServiceInitializer
         if (!this.IsInitialized())
         {
-            ApplicationHelpers.Log(LogMessage.Error("Service not initialized. Must first call IServiceInitilizer.Initialize()"));
+            ApplicationLog.YoutubeDownloader().Error("Service not initialized. Must first call IServiceInitilizer.Initialize()").Publish();
             return false;
         }
 
         // Initialize
         if (!super.Initialize())
         {
-            ApplicationHelpers.Log(LogMessage.Error("Error initializing yt-dlp:  process halted"));
+            ApplicationLog.YoutubeDownloader().Error("Error initializing yt-dlp:  process halted").Publish();
             return false;
         }
 
@@ -228,32 +228,32 @@ public abstract class YoutubeDownloaderRunner<T, TInit> extends ShellRunner impl
         // Process Command Line -> (results created locally during post run)
         if (!super.Run(argumentString))
         {
-            ApplicationHelpers.Log(LogMessage.Error("Error running yt-dlp:  process halted"));
+            ApplicationLog.YoutubeDownloader().Error("Error running yt-dlp:  process halted").Publish();
         }
 
         // Run Notifiers
         try
         {
-            ApplicationHelpers.Log(LogMessage.Info("Notifying yt-dlp service listeners"));
+            ApplicationLog.YoutubeDownloader().Info("Notifying yt-dlp service listeners").Publish();
 
             // -> IServiceNotifier
             Notify();
         }
         catch (Exception e)
         {
-            ApplicationHelpers.Log(LogMessage.Error("Error running service listener", e));
+            ApplicationLog.YoutubeDownloader().Error("Error running service listener", e).Publish();
         }
 
         // Reset (cleanup)
         try
         {
-            ApplicationHelpers.Log(LogMessage.Info("Cleaning up yt-dlp shell temp data"));
+            ApplicationLog.YoutubeDownloader().Info("Cleaning up yt-dlp shell temp data").Publish();
 
             super.Reset();
         }
         catch (Exception e)
         {
-            ApplicationHelpers.Log(LogMessage.Error("Error deleting temp directory for yt-dlp:  process halted", e));
+            ApplicationLog.YoutubeDownloader().Error("Error deleting temp directory for yt-dlp:  process halted", e).Publish();
             return false;
         }
 
@@ -291,7 +291,7 @@ public abstract class YoutubeDownloaderRunner<T, TInit> extends ShellRunner impl
         }
         catch (Exception e)
         {
-            ApplicationHelpers.Log(LogMessage.Error(String.format("Error running %1s", EXECUTABLE_NAME), e));
+            ApplicationLog.System().Error(String.format("Error running %1s", EXECUTABLE_NAME), e).Publish();
         }
 
         return this.result != null;
@@ -334,7 +334,7 @@ public abstract class YoutubeDownloaderRunner<T, TInit> extends ShellRunner impl
             productFile.get() == null ||
             !metadataFileFound.get())
         {
-            ApplicationHelpers.Log(LogMessage.Error("Invalid file output (from yt-dlp output directory)"));
+            ApplicationLog.YoutubeDownloader().Error("Invalid file output (from yt-dlp output directory)").Publish();
             return null;
         }
 
@@ -373,7 +373,7 @@ public abstract class YoutubeDownloaderRunner<T, TInit> extends ShellRunner impl
         }
         catch (Exception e)
         {
-            ApplicationHelpers.Log(LogMessage.Error("Error parsing video metadata", e));
+            ApplicationLog.System().Error("Error parsing video metadata", e).Publish();
             throw e;
         }
     }
@@ -415,7 +415,7 @@ public abstract class YoutubeDownloaderRunner<T, TInit> extends ShellRunner impl
         }
         catch (Exception e)
         {
-            ApplicationHelpers.Log(LogMessage.Error("Error parsing video metadata", e));
+            ApplicationLog.System().Error("Error parsing video metadata", e).Publish();
             throw e;
         }
     }

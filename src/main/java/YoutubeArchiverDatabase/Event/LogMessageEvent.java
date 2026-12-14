@@ -1,5 +1,7 @@
 package YoutubeArchiverDatabase.Event;
 
-public class LogMessageEvent extends RegisterableEvent<String>
+import YoutubeArchiverDatabase.Logging.LogMessage;
+
+public class LogMessageEvent extends RegisterableEvent<LogMessage>
 {
 }

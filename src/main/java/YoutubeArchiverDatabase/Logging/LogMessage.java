@@ -1,79 +1,74 @@
 package YoutubeArchiverDatabase.Logging;
 
+import YoutubeArchiverDatabase.Event.EventAggregator;
+import YoutubeArchiverDatabase.Event.LogMessageEvent;
+
 import java.time.Instant;
 import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
+import java.util.Arrays;
 
 public class LogMessage
 {
     public String Message;
     public Throwable Error;
     public LogLevel Level;
+    public LogOutputType OutputType;
     public OffsetDateTime Timestamp;
+    public boolean IsLogInPlace;
+
+    // {timestamp}   {level}   {message}
+    private final static String MESSAGE_FORMAT = "%1s\t%2s\t%3s";
 
     public LogMessage()
     {
         this.Message = "";
         this.Error = null;
         this.Level = LogLevel.Info;
+        this.OutputType = LogOutputType.System;
         this.Timestamp = Instant.now().atOffset(OffsetDateTime.now().getOffset());
-    }
-    public LogMessage(String message, LogLevel level, Throwable error)
-    {
-        this.Message = message;
-        this.Level = level;
-        this.Error = error;
-        this.Timestamp = Instant.now().atOffset(OffsetDateTime.now().getOffset());
+        this.IsLogInPlace = false;
     }
 
-    public static LogMessage Info(String message)
+    /// Uses Event Aggregator to notify listeners with the log message data
+    public void Publish()
     {
-        var result = new LogMessage();
-
-        result.Message = message;
-        result.Level = LogLevel.Info;
-        result.Error = null;
-
-        return result;
+        // -> Notify using event aggregator (this terminates the Fluent clauses)
+        EventAggregator.GetEvent(LogMessageEvent.class)
+                       .Publish(this);
     }
-    public static LogMessage Info(String format, Object...arguments)
+
+    /// Applies format args to the current message
+    /// @param args Arguments with which to call String.format
+    public LogMessage FormatWith(Object... args)
     {
-        var result = new LogMessage();
+        this.Message = String.format(this.Message, args);
 
-        result.Message = String.format(format, arguments);
-        result.Level = LogLevel.Info;
-        result.Error = null;
-
-        return result;
+        return this;
     }
-    public static LogMessage Error(String message)
+
+    /// Formats for a terminal output (standard out)
+    public String FormatForTerminalOutput()
     {
-        var result = new LogMessage();
+        var formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
-        result.Message = message;
-        result.Level = LogLevel.Error;
-        result.Error = null;
+        if (this.Error == null)
+            return String.format(MESSAGE_FORMAT, formatter.format(this.Timestamp), this.Level.toString(), this.Message);
 
-        return result;
-    }
-    public static LogMessage Error(String message, Exception e)
-    {
-        var result = new LogMessage();
+        else
+        {
+            // Message + Stack Trace
+            var fullMessage =  Arrays.stream(this.Error.getStackTrace())
+                                     .map(StackTraceElement::toString)
+                                     .reduce(this.Message, (seed,element) ->
+                                     {
+                                         if (seed.isEmpty())
+                                             return element;
 
-        result.Message = message;
-        result.Level = LogLevel.Error;
-        result.Error = e;
+                                         return seed + "\n" + element;
+                                     });
 
-        return result;
-    }
-    public static LogMessage Error(String format, Exception e, Object...arguments)
-    {
-        var result = new LogMessage();
-
-        result.Message = String.format(format, arguments);
-        result.Level = LogLevel.Error;
-        result.Error = e;
-
-        return result;
+            return String.format(MESSAGE_FORMAT, formatter.format(this.Timestamp), this.Level.toString(), fullMessage);
+        }
     }
 }

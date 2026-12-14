@@ -1,7 +1,7 @@
 package YoutubeArchiverDatabase.ServiceRunner;
 
-import YoutubeArchiverDatabase.Logging.LogMessage;
 import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
+import YoutubeArchiverDatabase.Utility.ApplicationLog;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
@@ -254,12 +254,12 @@ public abstract class ShellRunner
             // Pre-run Failure!
             if (!prerunResult)
             {
-                ApplicationHelpers.Log(LogMessage.Error("Execution halted due to user code:  ShellRunner Pre-run failure"));
+                ApplicationLog.YoutubeDownloader().Error("Execution halted due to user code:  ShellRunner Pre-run failure").Publish();
                 return false;
             }
 
             // Log Official Command Line
-            ApplicationHelpers.Log(LogMessage.Info("Executing Shell Command:  " + commandLine));
+            ApplicationLog.YoutubeDownloader().Info("Executing Shell Command:  " + commandLine).Publish();
 
             // Typically this kind of constructor would throw some kind of exception.. but probably not
             // the way this class was built since Java's try-catch-with-resources was made for
@@ -289,15 +289,15 @@ public abstract class ShellRunner
                         continue;
 
                     if (line.toLowerCase().contains("error"))
-                        ApplicationHelpers.Log(LogMessage.Error(this.executableName + ": \t\t" + line));
+                        ApplicationLog.YoutubeDownloader().Error(this.executableName + ": \t\t" + line).Publish();
 
                     else
-                        ApplicationHelpers.Log(LogMessage.Info(this.executableName + ": \t\t" + line));
+                        ApplicationLog.YoutubeDownloader().Info(this.executableName + ": \t\t" + line).Publish();
                 }
             }
             int exitCode = process.waitFor();
 
-            ApplicationHelpers.Log(LogMessage.Info("Exited with error code : " + exitCode));
+            ApplicationLog.YoutubeDownloader().Info("Exited with error code : " + exitCode).Publish();
 
             // Close Process
             process.close();
@@ -309,8 +309,8 @@ public abstract class ShellRunner
             // Post-run Failure!
             if (!postrunResult)
             {
-                ApplicationHelpers.Log(LogMessage.Error("Execution halted due to user code:  ShellRunner Post-run failure"));
-                ApplicationHelpers.Log(LogMessage.Error("Execution halted due to user code:  The process otherwise exited with code " + exitCode));
+                ApplicationLog.YoutubeDownloader().Error("Execution halted due to user code:  ShellRunner Post-run failure").Publish();
+                ApplicationLog.YoutubeDownloader().Error("Execution halted due to user code:  The process otherwise exited with code " + exitCode).Publish();
                 return false;
             }
 
@@ -318,7 +318,7 @@ public abstract class ShellRunner
         }
         catch (Exception e)
         {
-            ApplicationHelpers.Log(LogMessage.Error("ShellRunner has encountered an unexpected error", e));
+            ApplicationLog.System().Error("ShellRunner has encountered an unexpected error", e).Publish();
         }
 
         return false;

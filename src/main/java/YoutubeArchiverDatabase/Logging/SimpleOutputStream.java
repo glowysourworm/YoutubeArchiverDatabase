@@ -31,7 +31,7 @@ public class SimpleOutputStream extends OutputStream
     {
         if (buffer.length() > 0)
         {
-            logger.Log(new LogMessage(buffer.toString(), level, null));
+            logger.Info(buffer.toString());
             buffer.setLength(0); // Clear buffer
         }
     }

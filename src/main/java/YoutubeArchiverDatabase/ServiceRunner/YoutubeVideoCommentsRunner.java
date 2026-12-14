@@ -1,12 +1,11 @@
 package YoutubeArchiverDatabase.ServiceRunner;
 
 import YoutubeArchiverDatabase.Configuration.YoutubeArchiverConfiguration;
-import YoutubeArchiverDatabase.Logging.LogMessage;
 import YoutubeArchiverDatabase.Service.EventModel.YoutubeDownloaderRequest;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.VideoMetadata.Comment;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.VideoMetadata.YoutubeVideoMetadata;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.YoutubeDownloaderRunType;
-import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
+import YoutubeArchiverDatabase.Utility.ApplicationLog;
 import tools.jackson.core.type.TypeReference;
 
 import java.nio.file.Path;
@@ -65,13 +64,13 @@ public class YoutubeVideoCommentsRunner extends YoutubeDownloaderRunner<List<Com
 
             else
             {
-                ApplicationHelpers.Log(LogMessage.Error("Error parsing yt-dlp metadata file (for comments list)"));
+                ApplicationLog.YoutubeDownloader().Error("Error parsing yt-dlp metadata file (for comments list)").Publish();
                 return null;
             }
         }
         catch (Exception e)
         {
-            ApplicationHelpers.Log(LogMessage.Error("Error parsing yt-dlp metadata file (for comments list)"));
+            ApplicationLog.System().Error("Error parsing yt-dlp metadata file (for comments list)").Publish();
             return null;
         }
     }
