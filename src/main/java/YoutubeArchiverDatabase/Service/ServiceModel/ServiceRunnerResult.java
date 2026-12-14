@@ -1,4 +1,4 @@
-package YoutubeArchiverDatabase.Model.ServiceModel;
+package YoutubeArchiverDatabase.Service.ServiceModel;
 
 import YoutubeArchiverDatabase.DatabaseModel.ServiceRunner;
 import YoutubeArchiverDatabase.DatabaseModel.ServiceRunnerLog;

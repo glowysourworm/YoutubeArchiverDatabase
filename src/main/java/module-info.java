@@ -26,7 +26,7 @@ module YoutubeArchiverDatabase {
     exports YoutubeArchiverDatabase.DatabaseModel;
     exports YoutubeArchiverDatabase.Service;
     exports YoutubeArchiverDatabase.Service.EventModel;
-    exports YoutubeArchiverDatabase.Model.ServiceModel;
+    exports YoutubeArchiverDatabase.Service.ServiceModel;
     exports YoutubeArchiverDatabase.Utility;
     exports YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel;
     exports YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader;

@@ -1,8 +1,10 @@
-package YoutubeArchiverDatabase.Model.ServiceModel;
+package YoutubeArchiverDatabase.Service.ServiceModel;
 
 import YoutubeArchiverDatabase.DatabaseModel.ServiceRunner;
 import YoutubeArchiverDatabase.DatabaseModel.ServiceRunnerLog;
+import YoutubeArchiverDatabase.Service.EventModel.YoutubeDownloaderRequest;
 import YoutubeArchiverDatabase.Service.YoutubeEntityService;
+import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.YoutubeDownloaderRunType;
 import YoutubeArchiverDatabase.Utility.MathHelpers;
 
 import java.time.Duration;
@@ -23,6 +25,7 @@ public class ServiceRunnerModel<T>
 
     // Service Runner(s):  each pertains to a listener; but there may be multiple runners per listener
     private ServiceRunner activeRunner;
+    private YoutubeDownloaderRequest activeRequest;
     private Instant activeStartTime;
 
     public ServiceRunnerModel(YoutubeEntityService youtubeEntityService)
@@ -40,13 +43,15 @@ public class ServiceRunnerModel<T>
         this.listeners = new HashMap<>();
         this.activeRunner = null;
         this.activeStartTime = null;
+        this.activeRequest = null;
     }
 
     /// Notifies listeners; provides run data; updates ServiceRunner (database); and sets model inactive to prepare for next run.
     public void CompleteRun(boolean result, String resultMessage, T runData)
     {
         if (this.activeRunner == null ||
-            this.activeStartTime == null)
+            this.activeStartTime == null ||
+            this.activeRequest == null)
             throw new IllegalStateException("Service run is already complete! Please initialize new run.");
 
         var deltaSeconds = Duration.between(this.activeStartTime, Instant.now()).getSeconds();
@@ -87,15 +92,36 @@ public class ServiceRunnerModel<T>
         return this.activeRunner != null;
     }
 
+    /// Sets the request type to follow the service runner download workflow in YoutubeServiceRunner
+    public void SetActiveRequest(YoutubeDownloaderRunType nextType)
+    {
+        // This will force the downloader to select the next shell runner
+        // when executing the downloader service
+        this.activeRequest.runType = nextType;
+    }
+
+    /// Returns active request
+    public YoutubeDownloaderRequest GetActiveRequest()
+    {
+        return this.activeRequest;
+    }
+
+    public ServiceRunner GetActiveRunner()
+    {
+        return this.activeRunner;
+    }
+
     /// Sets model for the next service runner
-    public void InitializeRun(ServiceRunner serviceRunner) throws IllegalStateException
+    public void InitializeRun(ServiceRunner serviceRunner, YoutubeDownloaderRequest request) throws IllegalStateException
     {
         if (this.activeRunner != null ||
-            this.activeStartTime != null)
+            this.activeStartTime != null ||
+            this.activeRequest != null)
             throw new IllegalStateException("Service run is still active! Please complete run before starting another.");
 
         this.activeRunner = serviceRunner;
         this.activeStartTime = Instant.now();
+        this.activeRequest = request;
     }
 
     public String AddListener(Consumer<ServiceRunnerResult<T>> listener)

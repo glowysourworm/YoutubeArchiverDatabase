@@ -16,19 +16,19 @@ public class ServiceRunner extends YoutubeArchiverEntityBase
     {
         this.trackedEntityId = UUID.randomUUID().toString();
         this.serviceRunnerTypeId = UUID.randomUUID().toString();
-        this.videoFormatId = UUID.randomUUID().toString();
+        this.videoFormatId = "";
         this.targetId = UUID.randomUUID().toString();
         this.subtitleFormat = "";
         this.subtitleLanguage = "";
-        this.attemptFrequencySeconds = 0;
+        this.attemptFrequencySeconds = 43200;                       // 12 hours
         this.attemptRetryCount = 0;
-        this.attemptMaxRetries = 0;
+        this.attemptMaxRetries = 5;
         this.averageTimeSeconds = 0.0;
         this.attemptCount = 0;
-        this.includeComments= false;
-        this.includeDescription = false;
-        this.includeFormats = false;
-        this.includeLiveChat = false;
+        this.includeComments= true;
+        this.includeDescription = true;
+        this.includeFormats = true;
+        this.includeLiveChat = true;
         this.includeMediaFile = false;
         this.includeSubtitles = false;
         this.audioOnly = false;

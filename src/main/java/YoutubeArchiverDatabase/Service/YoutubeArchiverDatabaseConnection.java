@@ -1,11 +1,11 @@
 package YoutubeArchiverDatabase.Service;
 
 import YoutubeArchiverDatabase.Configuration.YoutubeArchiverConfiguration;
+import YoutubeArchiverDatabase.DatabaseModel.*;
 import YoutubeArchiverDatabase.Event.DatabaseChangedEvent;
 import YoutubeArchiverDatabase.Event.DatabaseChangedEventData;
 import YoutubeArchiverDatabase.Event.EventAggregator;
 import YoutubeArchiverDatabase.Logging.LogMessage;
-import YoutubeArchiverDatabase.DatabaseModel.*;
 import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
@@ -89,6 +89,39 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
 
         return null;
     }
+
+    /// Returns entity with primary key specified by a String
+    /// @param type Type of entity
+    /// @param whereClause String where clase (omitting the WHERE)
+    /// @return Loaded entity
+    /// @param <T> Type of entity
+    public <T extends YoutubeArchiverEntityBase> T GetEntityWhere(Class<T> type, String whereClause)
+    {
+        var result = new AtomicReference<T>();
+
+        if (ExecuteDB(session ->
+        {
+            var sql = String.format("SELECT * FROM %1s WHERE %2s", type.getSimpleName(), whereClause);
+            var query = session.createNativeQuery(sql);
+
+            T entity = null;
+
+            if (query.getFetchSize() != null && query.getFetchSize() > 0)
+            {
+                entity = (T)query.getResultList().get(0);
+                result.set(entity);
+            }
+
+            session.clear();
+            session.close();
+
+            return SessionResult.From(entity != null, SessionResultType.Select);
+        }))
+            return result.get();
+
+        return null;
+    }
+
     public <T extends YoutubeArchiverEntityBase> int GetEntityCount(Class<T> type)
     {
         var result = new AtomicInteger(0);
@@ -369,8 +402,11 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
     }
     public <T extends YoutubeArchiverEntityBase> boolean AddUpdate(T entity)
     {
-        if (TrackedEntity.class.isAssignableFrom(entity.getClass()))
+        if (YoutubeEntityMapper.IsTrackedEntity(entity.getClass()))
             throw new IllegalArgumentException("Trying to Add/Update an entity that has hash value tracking. Please use AddUpdateTrackedEntity()");
+
+        if (YoutubeEntityMapper.IsOnlineEntity(entity.getClass()))
+            throw new IllegalArgumentException("Trying to Add/Update an entity that has hash value tracking and is classified as online. Please use AddUpdateOnlineEntity()");
 
         // Validation
         if (!Validate(entity))
@@ -418,7 +454,7 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
     {
         if (!YoutubeEntityMapper.IsTrackedEntity(entity.getClass()) ||
              YoutubeEntityMapper.IsOnlineEntity(entity.getClass()))
-            throw new IllegalArgumentException("Trying to Add/Update as a TrackedEntity. Please use the appropriate method.");
+            throw new IllegalArgumentException("Trying to Add/Update as a TrackedEntity or OnlineEntity. Please use the appropriate method.");
 
         if (YoutubeComment.class.isAssignableFrom(entity.getClass()))
             throw new IllegalArgumentException("Trying to Add/Update a comment using generic method. Please use AddUpdateComment() to track historical data");
@@ -797,6 +833,7 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
             configuration.addAnnotatedClass(ChannelView.class);
             configuration.addAnnotatedClass(CommentHistoricalView.class);
             configuration.addAnnotatedClass(CommentView.class);
+            configuration.addAnnotatedClass(Language.class);
             configuration.addAnnotatedClass(LiveChatView.class);
             configuration.addAnnotatedClass(LocalComment.class);
             configuration.addAnnotatedClass(LocalCommentView.class);

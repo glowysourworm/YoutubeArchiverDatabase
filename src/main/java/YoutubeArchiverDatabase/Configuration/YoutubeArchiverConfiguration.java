@@ -24,7 +24,8 @@ public class YoutubeArchiverConfiguration
 
      */
 
-    public ServiceRunner defaultRunnerOptions;
+    public ServiceRunner defaultChannelRunner;
+    public ServiceRunner defaultVideoRunner;
 
     @JsonCreator
     public YoutubeArchiverConfiguration()
@@ -36,7 +37,8 @@ public class YoutubeArchiverConfiguration
         this.youtubeDataDirectory = "youtube-data";
         this.youtubeApiKey = "<YOUR GOOGLE API KEY>";
 
-        this.defaultRunnerOptions = new ServiceRunner();
+        this.defaultChannelRunner = new ServiceRunner();
+        this.defaultVideoRunner = new ServiceRunner();
     }
 
     @JsonIgnore

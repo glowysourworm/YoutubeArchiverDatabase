@@ -2,7 +2,7 @@ package YoutubeArchiverDatabase.Service;
 
 import YoutubeArchiverDatabase.DatabaseModel.*;
 import YoutubeArchiverDatabase.Logging.LogMessage;
-import YoutubeArchiverDatabase.Model.ServiceModel.ServiceRunnerTypes;
+import YoutubeArchiverDatabase.Service.ServiceModel.ServiceRunnerTypes;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.VideoMetadata.Comment;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.VideoMetadata.YoutubeVideoMetadata;
 import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
@@ -20,16 +20,10 @@ public class YoutubeEntityMapper
     /// @param <T> Type of entity
     public static <T extends YoutubeArchiverEntityBase> boolean IsTrackedEntity(Class<T> type)
     {
-        return !type.equals(ChannelView.class) &&
-                !type.equals(CommentHistoricalView.class) &&
-                !type.equals(CommentView.class) &&
-                !type.equals(LiveChatView.class) &&
-                !type.equals(LocalCommentView.class) &&
-                !type.equals(SearchFilter.class) &&
-                !type.equals(UserGroupUserMap.class) &&
-                !type.equals(UserGroupView.class) &&
-                !type.equals(UserView.class) &&
-                !type.equals(VideoView.class);
+        return type.equals(LocalComment.class) ||
+               type.equals(ServiceRunner.class) ||
+               type.equals(UserGroup.class) ||
+               type.equals(YoutubeCommentHistorical.class);
     }
 
     /// Returns true if the entity shares a table hierarchy with OnlineEntity - which will include all
@@ -42,12 +36,11 @@ public class YoutubeEntityMapper
         // NOTE:  The YoutubeVideo is an OnlineEntity; but the YoutubeVideoExtension does not itself carry
         //        any tracking information. That is left to the hash value calculation of the YoutubeVideo.
 
-        return type.equals(OnlineEntity.class) ||
-                type.equals(YoutubeChannel.class) ||
-                type.equals(YoutubeChat.class) ||
-                type.equals(YoutubeComment.class) ||
-                type.equals(YoutubeUser.class) ||
-                type.equals(YoutubeVideo.class);
+        return type.equals(YoutubeChannel.class) ||
+               type.equals(YoutubeChat.class) ||
+               type.equals(YoutubeComment.class) ||
+               type.equals(YoutubeUser.class) ||
+               type.equals(YoutubeVideo.class);
     }
 
 
@@ -234,6 +227,40 @@ public class YoutubeEntityMapper
 
         // Required
         result.setOnlineEntityId(channelId);
+
+        return result;
+    }
+
+    /// Creates a clone of the service runner. This is usually done for the defaults stored in the configuration
+    /// @param serviceRunner Any other service runner
+    /// @param targetId ID of the OnlineEntity target (this is primarily here just as a reminder to set it)
+    /// @return A local entity for storage
+    public static ServiceRunner CreateNew(ServiceRunner serviceRunner, String targetId) throws IllegalArgumentException
+    {
+        // Sets Base Entity Defaults (valid) (will require PK using SetId)
+        var result = new ServiceRunner();
+
+        // Required PK (constructor), all FK's
+        result.setTargetId(targetId);
+        result.setServiceRunnerTypeId(serviceRunner.getServiceRunnerTypeId());
+
+        // Non-Nullable
+        result.setAttemptCount(serviceRunner.getAttemptCount());
+        result.setAttemptFrequencySeconds(serviceRunner.getAttemptFrequencySeconds());
+        result.setAttemptMaxRetries(serviceRunner.getAttemptMaxRetries());
+        result.setAttemptRetryCount(serviceRunner.getAttemptRetryCount());
+        result.setAudioOnly(serviceRunner.getAudioOnly());
+        result.setAverageTimeSeconds(serviceRunner.getAverageTimeSeconds());
+        result.setEmbedSubtitles(serviceRunner.getEmbedSubtitles());
+        result.setIncludeComments(serviceRunner.getIncludeComments());
+        result.setIncludeDescription(serviceRunner.getIncludeDescription());
+        result.setIncludeFormats(serviceRunner.getIncludeFormats());
+        result.setIncludeLiveChat(serviceRunner.getIncludeLiveChat());
+        result.setIncludeMediaFile(serviceRunner.getIncludeMediaFile());
+        result.setIncludeSubtitles(serviceRunner.getIncludeSubtitles());
+        result.setSubtitleFormat(serviceRunner.getSubtitleFormat());
+        result.setSubtitleLanguage(serviceRunner.getSubtitleLanguage());
+        result.setVideoFormatId(serviceRunner.getVideoFormatId());
 
         return result;
     }

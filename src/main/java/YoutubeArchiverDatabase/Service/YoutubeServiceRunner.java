@@ -1,12 +1,12 @@
 package YoutubeArchiverDatabase.Service;
 
+import YoutubeArchiverDatabase.DatabaseModel.ChannelView;
 import YoutubeArchiverDatabase.DatabaseModel.ServiceRunner;
 import YoutubeArchiverDatabase.DatabaseModel.ServiceRunnerType;
-import YoutubeArchiverDatabase.Service.EventModel.YoutubeDownloaderRequest;
-import YoutubeArchiverDatabase.Service.EventModel.YoutubeVideoMetadataCompleteEvent;
-import YoutubeArchiverDatabase.Model.ServiceModel.ServiceRunnerModel;
-import YoutubeArchiverDatabase.Model.ServiceModel.ServiceRunnerResult;
-import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.VideoMetadata.YoutubeVideoMetadata;
+import YoutubeArchiverDatabase.DatabaseModel.VideoView;
+import YoutubeArchiverDatabase.Service.EventModel.*;
+import YoutubeArchiverDatabase.Service.ServiceModel.ServiceRunnerModel;
+import YoutubeArchiverDatabase.Service.ServiceModel.ServiceRunnerResult;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.YoutubeDownloaderRunType;
 
 import java.util.function.Consumer;
@@ -22,36 +22,207 @@ public class YoutubeServiceRunner implements IYoutubeServiceRunner
     private final YoutubeEntityService youtubeEntityService;
 
     // Video Metadata:  User Listeners
-    private final ServiceRunnerModel<YoutubeVideoMetadata> videoMetadataModel;
+    private final ServiceRunnerModel<VideoView> videoModel;
+    private final ServiceRunnerModel<ChannelView> channelModel;
 
     public YoutubeServiceRunner(YoutubeDownloaderService youtubeDownloaderService, YoutubeEntityService youtubeEntityService)
     {
         this.youtubeDownloaderService = youtubeDownloaderService;
         this.youtubeEntityService = youtubeEntityService;
 
-        this.videoMetadataModel = new ServiceRunnerModel<>(youtubeEntityService);                           // Performs Database Operations!
+        this.videoModel = new ServiceRunnerModel<>(youtubeEntityService);                                   // Performs Database Operations!
+        this.channelModel = new ServiceRunnerModel<>(youtubeEntityService);                                 // Performs Database Operations!
+
         this.youtubeDownloaderService.AddListener_VideoMetadataComplete(this::OnVideoMetadataComplete);
+        this.youtubeDownloaderService.AddListener_VideoDownloadComplete(this::OnVideoDownloadComplete);
+        this.youtubeDownloaderService.AddListener_AudioDownloadComplete(this::OnAudioDownloadComplete);
+        this.youtubeDownloaderService.AddListener_ChannelVideoListComplete(this::OnChannelVideoListComplete);
+        this.youtubeDownloaderService.AddListener_VideoLiveChatComplete(this::OnVideoLiveChatComplete);
+
+        // Workflows:
+        //
+        // Video:   Metadata -> (?) Live Chat(s) -> (?) Video / Audio -> (complete)
+        // Channel: Video List -> (complete)
+        //
     }
 
     // -> Video Metadata: Complete
     private void OnVideoMetadataComplete(YoutubeVideoMetadataCompleteEvent event)
     {
-        if (!this.videoMetadataModel.IsActiveRun())
+        if (!this.videoModel.IsActiveRun())
             throw new IllegalStateException("Active run data interrupted or not stored properly:  YoutubeServiceRunner -> VideoMetadata");
 
-        // -> Database Update (service runner entities) -> Notify Listeners
-        this.videoMetadataModel.CompleteRun(event.result, "TODO", event.payload);
+        // -> Apply YoutubeVideoMetadata:  YoutubeVideo, YoutubeVideoExtension, YoutubeComment
+        if (event.result)
+            this.youtubeEntityService.ApplyMetadataResult(event.payload);
+
+        // Failure!
+        else
+        {
+            // Notify Listeners
+            this.videoModel.CompleteRun(event.result,"TODO", null);
+            return;
+        }
+
+        // -> Live Chat
+        if ((event.payload.is_live ||
+             event.payload.was_live) &&
+             this.videoModel.GetActiveRunner().getIncludeLiveChat())
+        {
+            // Update Run Type
+            this.videoModel.SetActiveRequest(YoutubeDownloaderRunType.VideoLiveChat);
+            this.youtubeDownloaderService.ExecuteRequestAsync(this.videoModel.GetActiveRequest());
+        }
+
+        // -> Audio Download
+        else if (this.videoModel.GetActiveRunner().getIncludeMediaFile() &&
+                 this.videoModel.GetActiveRunner().getAudioOnly())
+        {
+            // Update Run Type: Audio (only) Media
+            this.videoModel.SetActiveRequest(YoutubeDownloaderRunType.VideoAudioDownload);
+            this.youtubeDownloaderService.ExecuteRequestAsync(this.videoModel.GetActiveRequest());
+        }
+
+        // -> Video Download
+        else if (this.videoModel.GetActiveRunner().getIncludeMediaFile())
+        {
+            // Update Run Type: Audio (only) Media
+            this.videoModel.SetActiveRequest(YoutubeDownloaderRunType.VideoDownload);
+            this.youtubeDownloaderService.ExecuteRequestAsync(this.videoModel.GetActiveRequest());
+        }
+
+        // Complete Run: Success based on last shell runner
+        else
+        {
+            var request = this.videoModel.GetActiveRequest();
+
+            // Fetch Result
+            var videoView = this.youtubeEntityService.GetEntity(VideoView.class, request.videoId);
+
+            // Notify Listeners
+            this.videoModel.CompleteRun(event.result,"TODO", videoView);
+        }
+    }
+    private void OnChannelVideoListComplete(YoutubeChannelVideoListCompleteEvent result)
+    {
+
+    }
+    private void OnVideoLiveChatComplete(YoutubeVideoLiveChatCompleteEvent event)
+    {
+        if (!this.videoModel.IsActiveRun())
+            throw new IllegalStateException("Active run data interrupted or not stored properly:  YoutubeServiceRunner -> VideoMetadata");
+
+        // -> Apply YoutubeLiveChat:  YoutubeChat
+        if (event.result)
+            this.youtubeEntityService.ApplyLiveChatResult(event.payload);
+
+        // Failure!
+        else
+        {
+            // Notify Listeners
+            this.videoModel.CompleteRun(event.result,"TODO", null);
+            return;
+        }
+
+        // -> Audio Download
+        if (this.videoModel.GetActiveRunner().getIncludeMediaFile() &&
+            this.videoModel.GetActiveRunner().getAudioOnly())
+        {
+            // Update Run Type: Audio (only) Media
+            this.videoModel.SetActiveRequest(YoutubeDownloaderRunType.VideoAudioDownload);
+            this.youtubeDownloaderService.ExecuteRequestAsync(this.videoModel.GetActiveRequest());
+        }
+
+        // -> Video Download
+        else if (this.videoModel.GetActiveRunner().getIncludeMediaFile())
+        {
+            // Update Run Type: Audio (only) Media
+            this.videoModel.SetActiveRequest(YoutubeDownloaderRunType.VideoDownload);
+            this.youtubeDownloaderService.ExecuteRequestAsync(this.videoModel.GetActiveRequest());
+        }
+
+        // Complete Run: Success based on last shell runner
+        else
+        {
+            var request = this.videoModel.GetActiveRequest();
+
+            // Fetch Result
+            var videoView = this.youtubeEntityService.GetEntity(VideoView.class, request.videoId);
+
+            // Notify Listeners
+            this.videoModel.CompleteRun(event.result,"TODO", videoView);
+        }
+    }
+    private void OnAudioDownloadComplete(YoutubeAudioDownloadCompleteEvent event)
+    {
+        if (!this.videoModel.IsActiveRun())
+            throw new IllegalStateException("Active run data interrupted or not stored properly:  YoutubeServiceRunner -> VideoMetadata");
+
+        var request = this.videoModel.GetActiveRequest();
+
+        // -> Apply Media Download:  YoutubeVideoExtension (plus tracking data for YoutubeVideo)
+        if (event.result)
+            this.youtubeEntityService.ApplyMediaDownloadResult(request.videoId, event.payload, true);      // Audio Media
+
+        // Failure!
+        else
+        {
+            // Notify Listeners
+            this.videoModel.CompleteRun(event.result,"TODO", null);
+            return;
+        }
+
+        // Fetch Result!
+        var videoView = this.youtubeEntityService.GetEntity(VideoView.class, request.videoId);
+
+        // Success!  (notifies listeners)
+        this.videoModel.CompleteRun(event.result,"TODO", videoView);
+    }
+    private void OnVideoDownloadComplete(YoutubeVideoDownloadCompleteEvent event)
+    {
+        if (!this.videoModel.IsActiveRun())
+            throw new IllegalStateException("Active run data interrupted or not stored properly:  YoutubeServiceRunner -> VideoMetadata");
+
+        var request = this.videoModel.GetActiveRequest();
+
+        // -> Apply Media Download:  YoutubeVideoExtension (plus tracking data for YoutubeVideo)
+        if (event.result)
+            this.youtubeEntityService.ApplyMediaDownloadResult(request.videoId, event.payload, false);     // Video Media
+
+        // Failure!
+        else
+        {
+            // Notify Listeners
+            this.videoModel.CompleteRun(event.result,"TODO", null);
+            return;
+        }
+
+        // Fetch Result!
+        var videoView = this.youtubeEntityService.GetEntity(VideoView.class, request.videoId);
+
+        // Success!  (notifies listeners)
+        this.videoModel.CompleteRun(event.result,"TODO", videoView);
     }
 
     @Override
-    public String AddListener_VideoMetadata(Consumer<ServiceRunnerResult<YoutubeVideoMetadata>> listener)
+    public String AddListener_Video(Consumer<ServiceRunnerResult<VideoView>> listener)
     {
-        return this.videoMetadataModel.AddListener(listener);
+        return this.videoModel.AddListener(listener);
     }
     @Override
-    public void RemoveListener_VideoMetadata(String listenerToken)
+    public String AddListener_Channel(Consumer<ServiceRunnerResult<ChannelView>> listener)
     {
-        this.videoMetadataModel.RemoveListener(listenerToken);
+        return this.channelModel.AddListener(listener);
+    }
+    @Override
+    public void RemoveListener_Video(String listenerToken)
+    {
+        this.videoModel.RemoveListener(listenerToken);
+    }
+    @Override
+    public void RemoveListener_Channel(String listenerToken)
+    {
+        this.channelModel.RemoveListener(listenerToken);
     }
     @Override
     public void RunAsync_Video(ServiceRunner model, String videoId) throws IllegalArgumentException
@@ -67,7 +238,7 @@ public class YoutubeServiceRunner implements IYoutubeServiceRunner
         request.runType = YoutubeDownloaderRunType.VideoMetadata;
 
         // Initialize Run
-        this.videoMetadataModel.InitializeRun(model);
+        this.videoModel.InitializeRun(model, request);
 
         // -> Execute (async)
         this.youtubeDownloaderService.ExecuteRequestAsync(request);

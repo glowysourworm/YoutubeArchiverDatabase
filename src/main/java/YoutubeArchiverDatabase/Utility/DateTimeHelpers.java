@@ -1,8 +1,10 @@
 package YoutubeArchiverDatabase.Utility;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 
 public class DateTimeHelpers
 {
@@ -28,6 +30,32 @@ public class DateTimeHelpers
         {
             return "";
         }
+    }
+
+    public static String FormatDuration(Duration duration)
+    {
+        if (duration == null)
+            return "Unknown";
+
+        long totalMillis = (long) duration.toMillis();
+
+        if (totalMillis == 0)
+            return "0 seconds";
+
+        java.time.Duration d = java.time.Duration.ofMillis(totalMillis);
+
+        long days = d.toDaysPart();
+        int hours = d.toHoursPart();
+        int minutes = d.toMinutesPart();
+        int seconds = d.toSecondsPart();
+
+        var parts = new ArrayList<String>();
+        if (days > 0) parts.add(days + (days == 1 ? " Day" : " Days"));
+        if (hours > 0) parts.add(hours + (hours == 1 ? " Hour" : " Hours"));
+        if (minutes > 0) parts.add(minutes + (minutes == 1 ? " Minute" : " Minutes"));
+        if (seconds > 0) parts.add(seconds + (seconds == 1 ? " Second" : " Seconds"));
+
+        return String.join(", ", parts);
     }
 
     /// Returns timestamp for the UNIX string provided

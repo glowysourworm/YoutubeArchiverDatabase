@@ -1,10 +1,9 @@
-package YoutubeArchiverDatabase.Model.ServiceModel;
+package YoutubeArchiverDatabase.Service.ServiceModel;
 
 public enum ServiceRunnerTypes
 {
     Video(1),
-    Channel(2),
-    User(3);
+    Channel(2);
 
     private final int value;
 

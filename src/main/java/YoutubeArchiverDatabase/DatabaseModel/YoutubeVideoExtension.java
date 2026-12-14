@@ -11,6 +11,11 @@ import java.time.LocalTime;
 @Table(name = "youtubevideoextension", schema = "youtubearchiver")
 public class YoutubeVideoExtension extends YoutubeArchiverEntityBase
 {
+    public YoutubeVideoExtension()
+    {
+
+    }
+
     @Id
     @Column(name = "videoId", nullable = false, length = 100)
     private String videoId;
@@ -45,9 +50,9 @@ public class YoutubeVideoExtension extends YoutubeArchiverEntityBase
     @Column(name = "fullTitle", length = 300)
     private String fullTitle;
 
-    @Column(name = "categories", length = 300)
+    @Column(name = "categories", length = 1000)
     private String categories;
-    @Column(name = "tags", length = 300)
+    @Column(name = "tags", length = 1000)
     private String tags;
     @Column(name = "liveStatus", length = 50)
     private String liveStatus;

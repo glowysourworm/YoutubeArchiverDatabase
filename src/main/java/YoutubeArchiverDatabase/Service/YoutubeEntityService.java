@@ -4,11 +4,12 @@ import YoutubeArchiverDatabase.Configuration.YoutubeArchiverConfiguration;
 import YoutubeArchiverDatabase.IYoutubeArchiverInitializer;
 import YoutubeArchiverDatabase.Logging.LogMessage;
 import YoutubeArchiverDatabase.DatabaseModel.*;
-import YoutubeArchiverDatabase.Model.ServiceModel.ServiceRunnerTypes;
+import YoutubeArchiverDatabase.Service.ServiceModel.ServiceRunnerTypes;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.LiveChat.YoutubeLiveChat;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.VideoMetadata.YoutubeVideoMetadata;
 import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
 
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -119,6 +120,24 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
         }
     }
 
+    /// Returns ServiceRunner for the target (OnlineEntity) provided. Defaults to null.
+    /// @param targetId OnlineEntity id (PK) for the target of the service runner
+    /// @return ServiceRunner instance or null
+    public ServiceRunner GetServiceRunner(String targetId)
+    {
+        CheckInitialization();
+
+        try(var connection = new YoutubeArchiverDatabaseConnection(this.configuration))
+        {
+            return connection.GetEntityWhere(ServiceRunner.class, String.format("targetId='%1s'",targetId));
+        }
+        catch (Exception e)
+        {
+            ApplicationHelpers.Log(LogMessage.Error("Error reading entity data from database:  " + e.getMessage(), e));
+            return null;
+        }
+    }
+
     /// Initializes the component with the application configuration: This will load necessary entity
     /// tables and make sure things are configured properly with respect to the database.
     ///
@@ -205,6 +224,21 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
 
         try(var connection = new YoutubeArchiverDatabaseConnection(this.configuration))
         {
+            // Table Hierarchy:  (Any Entity) <- TrackedEntity <- OnlineEntity <- YoutubeComment
+
+            // YoutubeComment:  Requires historical comment creation
+            if (entity.getClass().equals(YoutubeComment.class))
+                return connection.AddUpdateComment((YoutubeComment) entity);
+
+            // OnlineEntity
+            else if (YoutubeEntityMapper.IsOnlineEntity(entity.getClass()))
+                return connection.AddUpdateOnlineEntity(entity);
+
+            // TrackedEntity
+            else if (YoutubeEntityMapper.IsTrackedEntity(entity.getClass()))
+                return connection.AddUpdateTrackedEntity(entity);
+
+            // Any Entity (does not share TrackedEntity, or OnlineEntity tables)
             return connection.AddUpdate(entity);
         }
         catch (Exception e)
@@ -407,6 +441,29 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
             ApplicationHelpers.Log(LogMessage.Info("Adding %1d YoutubeChat entities to the local database", youtubeLiveChats.size()));
 
             return connection.AddUpdateOnlineEntityBulk(youtubeLiveChats);
+        }
+        catch (Exception e)
+        {
+            ApplicationHelpers.Log(LogMessage.Error("Error updating Youtube Archiver Database:  " + e.getMessage(), e));
+            return false;
+        }
+    }
+
+    public boolean ApplyMediaDownloadResult(String videoId, Path mediaFile, boolean audioOnly)
+    {
+        try(var connection = new YoutubeArchiverDatabaseConnection(this.configuration))
+        {
+            var youtubeVideo = connection.GetEntity(YoutubeVideo.class, videoId);
+            var youtubeVideoExt = connection.GetEntity(YoutubeVideoExtension.class, videoId);
+
+            youtubeVideoExt.setMediaFileName(mediaFile.toFile().toString());
+            youtubeVideoExt.setIsDownloaded(true);
+            youtubeVideoExt.setIsAudioOnlyDownload(audioOnly);
+
+            connection.AddUpdate(youtubeVideoExt);                  // Hash Value (update)
+            connection.AddUpdateOnlineEntity(youtubeVideo);         // Updates Modified Date (based on hash value)
+
+            return true;
         }
         catch (Exception e)
         {

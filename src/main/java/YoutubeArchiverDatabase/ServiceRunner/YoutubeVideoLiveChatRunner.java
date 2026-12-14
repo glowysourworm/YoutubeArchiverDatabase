@@ -2,14 +2,15 @@ package YoutubeArchiverDatabase.ServiceRunner;
 
 import YoutubeArchiverDatabase.Configuration.YoutubeArchiverConfiguration;
 import YoutubeArchiverDatabase.Logging.LogMessage;
-import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
-import YoutubeArchiverDatabase.Utility.DateTimeHelpers;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.LiveChat.YoutubeLiveChat;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.LiveChat.YoutubeLiveChatMessage;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.LiveChat.YoutubeLiveChatRawMessage;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.YoutubeDownloaderRunType;
+import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
+import YoutubeArchiverDatabase.Utility.DateTimeHelpers;
 import tools.jackson.core.type.TypeReference;
 
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 
@@ -62,12 +63,18 @@ public class YoutubeVideoLiveChatRunner extends YoutubeDownloaderRunner<YoutubeL
     ///
     /// @param executableTempDirectory Temp directory for the run data
     /// @param exitCode                Exit code of the application
-    /// @return The result of the shell operation
+    /// @return The result of the shell operation (or null by default)
     @Override
     protected YoutubeLiveChat ProvideResult(Path executableTempDirectory, int exitCode)
     {
         try
         {
+            var liveChatFile = Path.of(executableTempDirectory.toString(), this.videoId + ".live_chat.json");
+
+            // Live Chat file not created
+            if (!Files.exists(liveChatFile))
+                return null;
+
             var liveChatData = super.ParseDownloaderData_NDJSON(new TypeReference<YoutubeLiveChatRawMessage>(){}, executableTempDirectory, this.videoId + ".live_chat.json");
 
             if (liveChatData == null)
