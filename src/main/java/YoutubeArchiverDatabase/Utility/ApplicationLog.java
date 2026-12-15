@@ -12,6 +12,17 @@ public class ApplicationLog
     private static final ILogger<LogMessage> serviceRunnerLogger = new SimpleLogger(LogOutputType.ServiceRunner);
     private static final ILogger<LogMessage> youtubeDownloaderLogger = new SimpleLogger(LogOutputType.YoutubeDownloader);
 
+    public static ILogger<LogMessage> Get(LogOutputType logOutputType)
+    {
+        switch (logOutputType)
+        {
+            case System: return systemLogger;
+            case Database: return databaseLogger;
+            case ServiceRunner: return serviceRunnerLogger;
+            case YoutubeDownloader: return youtubeDownloaderLogger;
+            default: throw new IllegalArgumentException("Unhandled log output type");
+        }
+    }
     public static ILogger<LogMessage> System()
     {
         return systemLogger;

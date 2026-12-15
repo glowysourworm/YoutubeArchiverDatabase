@@ -98,7 +98,7 @@ public class ServiceRunnerModel<T>
     {
         // This will force the downloader to select the next shell runner
         // when executing the downloader service
-        this.activeRequest.runType = nextType;
+        this.activeRequest.setRunType(nextType);
     }
 
     /// Returns active request

@@ -19,7 +19,7 @@ public class SimpleLogger implements ILogger<LogMessage>
         this.logOutputType = outputType;
     }
 
-    public List<LogMessage> Get()
+    public List<LogMessage> GetMessages()
     {
         return this.logMessages;
     }

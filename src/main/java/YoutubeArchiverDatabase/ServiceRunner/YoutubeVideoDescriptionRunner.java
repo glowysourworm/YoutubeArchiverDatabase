@@ -93,7 +93,7 @@ public class YoutubeVideoDescriptionRunner extends YoutubeDownloaderRunner<Strin
     {
         // Command Template:  Replace {videoId}
         //
-        return EXECUTE_DESCRIPTION_TEMPLATE.replace("{videoId}", this.request.videoId)
-                                           .replace("{browser}", this.request.browserType.toString().toLowerCase());
+        return EXECUTE_DESCRIPTION_TEMPLATE.replace("{videoId}", this.request.getVideoId())
+                                           .replace("{browser}", this.request.getBrowserType().toString().toLowerCase());
     }
 }

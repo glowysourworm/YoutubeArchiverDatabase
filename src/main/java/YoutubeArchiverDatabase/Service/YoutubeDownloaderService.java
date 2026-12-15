@@ -243,7 +243,7 @@ public class YoutubeDownloaderService implements IYoutubeArchiverInitializer
 
         try
         {
-            switch (request.runType)
+            switch (request.getRunType())
             {
                 case YoutubeDownloaderRunType.VideoMetadata:
                 {
@@ -326,7 +326,7 @@ public class YoutubeDownloaderService implements IYoutubeArchiverInitializer
                 }
                 break;
                 default:
-                    throw new EnumConstantNotPresentException(YoutubeDownloaderRunType.class,  request.runType.toString());
+                    throw new EnumConstantNotPresentException(YoutubeDownloaderRunType.class,  request.getRunType().toString());
             }
         }
         catch (Exception e)

@@ -19,5 +19,5 @@ public interface ILogger<T extends LogMessage>
     LogMessage Error(String message, Throwable error);
     LogMessage Critical(String message, Throwable error);
 
-    List<LogMessage> Get();
+    List<LogMessage> GetMessages();
 }

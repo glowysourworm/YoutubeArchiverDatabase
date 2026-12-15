@@ -57,7 +57,7 @@ public class YoutubeVideoCommentsRunner extends YoutubeDownloaderRunner<List<Com
     {
         try
         {
-            var metadata = super.ParseDownloaderData_JSON(new TypeReference<YoutubeVideoMetadata>(){}, executableTempDirectory, this.request.videoId + ".info.json");
+            var metadata = super.ParseDownloaderData_JSON(new TypeReference<YoutubeVideoMetadata>(){}, executableTempDirectory, this.request.getVideoId() + ".info.json");
 
             if (metadata != null)
                 return metadata.comments;
@@ -85,7 +85,7 @@ public class YoutubeVideoCommentsRunner extends YoutubeDownloaderRunner<List<Com
     {
         // Command Template:  Replace {videoId}
         //
-        return EXECUTE_COMMENTS_TEMPLATE.replace("{videoId}", this.request.videoId)
-                                        .replace("{browser}", this.request.browserType.toString().toLowerCase());
+        return EXECUTE_COMMENTS_TEMPLATE.replace("{videoId}", this.request.getVideoId())
+                                        .replace("{browser}", this.request.getBrowserType().toString().toLowerCase());
     }
 }

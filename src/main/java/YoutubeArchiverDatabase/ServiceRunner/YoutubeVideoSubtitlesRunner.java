@@ -142,7 +142,7 @@ public class YoutubeVideoSubtitlesRunner extends YoutubeDownloaderRunner<List<Su
     {
         // Command Template:  Replace {videoId}
         //
-        return EXECUTE_VIDEO_SUBTITLE_LIST_TEMPLATE.replace("{videoId}", this.request.videoId)
-                                                   .replace("{browser}", this.request.browserType.toString().toLowerCase());
+        return EXECUTE_VIDEO_SUBTITLE_LIST_TEMPLATE.replace("{videoId}", this.request.getVideoId())
+                                                   .replace("{browser}", this.request.getBrowserType().toString().toLowerCase());
     }
 }

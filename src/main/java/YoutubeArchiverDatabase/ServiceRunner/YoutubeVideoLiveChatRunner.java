@@ -69,13 +69,13 @@ public class YoutubeVideoLiveChatRunner extends YoutubeDownloaderRunner<YoutubeL
     {
         try
         {
-            var liveChatFile = Path.of(executableTempDirectory.toString(), this.request.videoId + ".live_chat.json");
+            var liveChatFile = Path.of(executableTempDirectory.toString(), this.request.getVideoId() + ".live_chat.json");
 
             // Live Chat file not created
             if (!Files.exists(liveChatFile))
                 return null;
 
-            var liveChatData = super.ParseDownloaderData_NDJSON(new TypeReference<YoutubeLiveChatRawMessage>(){}, executableTempDirectory, this.request.videoId + ".live_chat.json");
+            var liveChatData = super.ParseDownloaderData_NDJSON(new TypeReference<YoutubeLiveChatRawMessage>(){}, executableTempDirectory, this.request.getVideoId() + ".live_chat.json");
 
             if (liveChatData == null)
             {
@@ -133,7 +133,7 @@ public class YoutubeVideoLiveChatRunner extends YoutubeDownloaderRunner<YoutubeL
                 }
             }
 
-            return new YoutubeLiveChat(this.request.videoId, result);
+            return new YoutubeLiveChat(this.request.getVideoId(), result);
         }
         catch (Exception e)
         {
@@ -152,7 +152,7 @@ public class YoutubeVideoLiveChatRunner extends YoutubeDownloaderRunner<YoutubeL
     {
         // Command Template:  Replace {videoId}
         //
-        return EXECUTE_LIVE_CHAT_TEMPLATE.replace("{videoId}", this.request.videoId)
-                                         .replace("{browser}", this.request.browserType.toString().toLowerCase());
+        return EXECUTE_LIVE_CHAT_TEMPLATE.replace("{videoId}", this.request.getVideoId())
+                                         .replace("{browser}", this.request.getBrowserType().toString().toLowerCase());
     }
 }

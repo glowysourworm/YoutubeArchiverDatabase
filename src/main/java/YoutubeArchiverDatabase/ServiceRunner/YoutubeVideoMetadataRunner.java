@@ -55,7 +55,7 @@ public class YoutubeVideoMetadataRunner extends YoutubeDownloaderRunner<YoutubeV
     {
         try
         {
-            return super.ParseDownloaderData_JSON(new TypeReference<YoutubeVideoMetadata>(){}, executableTempDirectory, this.request.videoId + ".info.json");
+            return super.ParseDownloaderData_JSON(new TypeReference<YoutubeVideoMetadata>(){}, executableTempDirectory, this.request.getVideoId() + ".info.json");
         }
         catch (Exception e)
         {
@@ -74,19 +74,19 @@ public class YoutubeVideoMetadataRunner extends YoutubeDownloaderRunner<YoutubeV
     {
         var options = "";
 
-        if (this.request.includeMetadataComments)
+        if (this.request.getIncludeComments())
             options += " --write-comments ";
 
-        if ( this.request.includeMetadataDescription)
+        if ( this.request.getIncludeDescription())
             options += " --write-description ";
 
-        if (this.request.includeMetadataSubtitles)
+        if (this.request.getIncludeSubtitles())
             options += " --write-subs ";
 
         // Command Template:  Replace {videoId}
         //
-        return EXECUTE_METADATA_TEMPLATE.replace("{videoId}", this.request.videoId)
+        return EXECUTE_METADATA_TEMPLATE.replace("{videoId}", this.request.getVideoId())
                                         .replace("{options}", options)
-                                        .replace("{browser}", this.request.browserType.toString().toLowerCase());
+                                        .replace("{browser}", this.request.getBrowserType().toString().toLowerCase());
     }
 }

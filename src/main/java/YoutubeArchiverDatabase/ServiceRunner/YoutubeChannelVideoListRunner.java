@@ -117,8 +117,8 @@ public class YoutubeChannelVideoListRunner extends YoutubeDownloaderRunner<List<
         //
         return EXECUTE_VIDEO_LIST_TEMPLATE.replace("{videoFields}", finalVideoFields)
                                           .replace("{videoListFileName}", VIDEO_LIST_FILE_NAME)
-                                          .replace("{channelUrl}", this.request.channelUrl)
-                                          .replace("{browser}", this.request.browserType.toString().toLowerCase());
+                                          .replace("{channelUrl}", this.request.getChannelId())
+                                          .replace("{browser}", this.request.getBrowserType().toString().toLowerCase());
     }
 
     private List<String> GetVideoListResult(Path executableTempDirectory) throws Exception

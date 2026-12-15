@@ -7,6 +7,7 @@ import YoutubeArchiverDatabase.DatabaseModel.VideoView;
 import YoutubeArchiverDatabase.Service.EventModel.*;
 import YoutubeArchiverDatabase.Service.ServiceModel.ServiceRunnerModel;
 import YoutubeArchiverDatabase.Service.ServiceModel.ServiceRunnerResult;
+import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.YoutubeDownloaderBrowserType;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.YoutubeDownloaderRunType;
 
 import java.util.function.Consumer;
@@ -97,7 +98,7 @@ public class YoutubeServiceRunner implements IYoutubeServiceRunner
             var request = this.videoModel.GetActiveRequest();
 
             // Fetch Result
-            var videoView = this.youtubeEntityService.GetEntity(VideoView.class, request.videoId);
+            var videoView = this.youtubeEntityService.GetEntity(VideoView.class, request.getVideoId());
 
             // Notify Listeners
             this.videoModel.CompleteRun(event.result,"TODO", videoView);
@@ -147,7 +148,7 @@ public class YoutubeServiceRunner implements IYoutubeServiceRunner
             var request = this.videoModel.GetActiveRequest();
 
             // Fetch Result
-            var videoView = this.youtubeEntityService.GetEntity(VideoView.class, request.videoId);
+            var videoView = this.youtubeEntityService.GetEntity(VideoView.class, request.getVideoId());
 
             // Notify Listeners
             this.videoModel.CompleteRun(event.result,"TODO", videoView);
@@ -162,7 +163,7 @@ public class YoutubeServiceRunner implements IYoutubeServiceRunner
 
         // -> Apply Media Download:  YoutubeVideoExtension (plus tracking data for YoutubeVideo)
         if (event.result)
-            this.youtubeEntityService.ApplyMediaDownloadResult(request.videoId, event.payload, true);      // Audio Media
+            this.youtubeEntityService.ApplyMediaDownloadResult(request.getVideoId(), event.payload, true);      // Audio Media
 
         // Failure!
         else
@@ -173,7 +174,7 @@ public class YoutubeServiceRunner implements IYoutubeServiceRunner
         }
 
         // Fetch Result!
-        var videoView = this.youtubeEntityService.GetEntity(VideoView.class, request.videoId);
+        var videoView = this.youtubeEntityService.GetEntity(VideoView.class, request.getVideoId());
 
         // Success!  (notifies listeners)
         this.videoModel.CompleteRun(event.result,"TODO", videoView);
@@ -187,7 +188,7 @@ public class YoutubeServiceRunner implements IYoutubeServiceRunner
 
         // -> Apply Media Download:  YoutubeVideoExtension (plus tracking data for YoutubeVideo)
         if (event.result)
-            this.youtubeEntityService.ApplyMediaDownloadResult(request.videoId, event.payload, false);     // Video Media
+            this.youtubeEntityService.ApplyMediaDownloadResult(request.getVideoId(), event.payload, false);     // Video Media
 
         // Failure!
         else
@@ -198,7 +199,7 @@ public class YoutubeServiceRunner implements IYoutubeServiceRunner
         }
 
         // Fetch Result!
-        var videoView = this.youtubeEntityService.GetEntity(VideoView.class, request.videoId);
+        var videoView = this.youtubeEntityService.GetEntity(VideoView.class, request.getVideoId());
 
         // Success!  (notifies listeners)
         this.videoModel.CompleteRun(event.result,"TODO", videoView);
@@ -233,9 +234,7 @@ public class YoutubeServiceRunner implements IYoutubeServiceRunner
             throw new IllegalArgumentException("ServiceRunnerType not found:  " +  model.getServiceRunnerTypeId());
 
         // Video Metadata
-        var request = new YoutubeDownloaderRequest();
-        request.videoId = videoId;
-        request.runType = YoutubeDownloaderRunType.VideoMetadata;
+        var request = YoutubeDownloaderRequest.FromServiceRunner(model, YoutubeDownloaderRunType.VideoMetadata, YoutubeDownloaderBrowserType.Firefox);
 
         // Initialize Run
         this.videoModel.InitializeRun(model, request);
