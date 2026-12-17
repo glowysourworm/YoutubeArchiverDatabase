@@ -8,6 +8,26 @@ import java.util.regex.Pattern;
 /// String utility that removes implicit regex from the standard String.split(...).
 public final class StringUtility
 {
+    /// Trims the string with ellipsis added if it is too small
+    /// @param text The string
+    /// @param maxLength Total max length (including ellipsis)
+    /// @return Truncated string
+    public static String Truncate(String text, int maxLength)
+    {
+        if (text == null)
+            throw new IllegalArgumentException("Invalid or null string:  StringUtility.Truncate");
+
+        if (maxLength <= 3)
+            throw new IllegalArgumentException("Invalid max length (must be greater than 3):  StringUtility.Truncate");
+
+        var clean = text.strip();
+
+        if (clean.length() <= (maxLength - 3))
+            return clean;
+
+        return clean.substring(0, maxLength - 3) + "...";
+    }
+
     public static String[] Split(String theString, char character)
     {
         return SplitImpl(theString, String.valueOf(character), EnumSet.of(StringSplitOptions.None));
