@@ -199,7 +199,7 @@ public class YoutubeEntityValidator
             throw new IllegalArgumentException("YoutubeChannel entity is null");
 
         return Validate(entity, "OnlineEntityId", entity.getOnlineEntityId()) &&
-                Validate(entity, "Name", entity.getName());
+                Validate(entity, "Title", entity.getTitle());
     }
 
     public boolean Validate(YoutubeVideo entity)

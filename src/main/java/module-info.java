@@ -1,15 +1,21 @@
 module YoutubeArchiverDatabase {
     requires jakarta.persistence;
     requires jakarta.annotation;
-    requires com.google.api.services.youtube;
-    requires com.google.api.client;
-    requires com.google.api.client.json.gson;
     requires org.hibernate.orm.core;
     requires tools.jackson.databind;
-    requires google.api.client;
+
     requires java.desktop;
     requires jakarta.transaction;
+
+    requires google.api.client;
     requires com.google.errorprone.annotations;
+    requires com.google.api.client.extensions.jetty.auth;
+    requires com.google.api.client.extensions.java6.auth;
+    requires com.google.api.client;
+    requires com.google.api.client.auth;
+    requires com.google.api.services.youtube;
+    requires com.google.api.client.json.gson;
+    requires google.cloud.cloudquotas;
 
     // Jakarta / Hibernate Issue:  It's trying to reflect the private fields rather that use the properties. So,
     //                             instead of making them public, we'll follow the suggested route of "opening the

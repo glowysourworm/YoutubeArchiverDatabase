@@ -35,11 +35,13 @@ CREATE TABLE `channelview` (
 	`dateDeleted` DATETIME NULL,
 	`apiCreated` BIT(1) NOT NULL,
 	`hashValue` VARCHAR(1) NOT NULL COLLATE 'utf8mb4_uca1400_ai_ci',
-	`name` VARCHAR(1) NOT NULL COLLATE 'utf8mb4_uca1400_ai_ci',
-	`imageURL` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`title` VARCHAR(1) NOT NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`thumbnailURL` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`bannerURL` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci',
 	`description` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci',
 	`followerCount` INT(11) NULL,
-	`verified` BIT(1) NULL
+	`verified` BIT(1) NULL,
+	`subscribed` BIT(1) NULL
 );
 
 -- Dumping structure for view YoutubeArchiver.commenthistoricalview
@@ -85,7 +87,8 @@ CREATE TABLE IF NOT EXISTS `language` (
   `name` varchar(100) NOT NULL,
   `iso639_1` varchar(100) NOT NULL,
   `iso639_2` varchar(30) NOT NULL,
-  `iso639_2B` varchar(30) DEFAULT NULL
+  `iso639_2B` varchar(30) DEFAULT NULL,
+  PRIMARY KEY (`name`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci COMMENT='ISO 639-1, ISO 639-2, ISO 639-2/B';
 
 -- Data exporting was unselected.
@@ -346,11 +349,13 @@ CREATE TABLE `videoview` (
 DROP TABLE IF EXISTS `youtubechannel`;
 CREATE TABLE IF NOT EXISTS `youtubechannel` (
   `onlineEntityId` varchar(100) NOT NULL,
-  `name` varchar(500) NOT NULL,
-  `imageURL` varchar(3000) DEFAULT NULL,
-  `description` varchar(10000) DEFAULT NULL,
+  `title` varchar(500) NOT NULL,
+  `thumbnailURL` varchar(3000) DEFAULT NULL,
+  `bannerURL` varchar(3000) DEFAULT NULL,
+  `description` varchar(6000) DEFAULT NULL,
   `followerCount` int(11) DEFAULT NULL,
   `verified` bit(1) DEFAULT NULL,
+  `subscribed` bit(1) DEFAULT NULL,
   PRIMARY KEY (`onlineEntityId`),
   CONSTRAINT `YoutubeChannel_OnlineEntity_FK` FOREIGN KEY (`onlineEntityId`) REFERENCES `onlineentity` (`trackedEntityId`) ON DELETE NO ACTION ON UPDATE NO ACTION
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
@@ -469,8 +474,8 @@ CREATE TABLE IF NOT EXISTS `youtubevideoextension` (
   `wasLive` bit(1) DEFAULT NULL,
   `isDownloaded` bit(1) DEFAULT NULL,
   `isAudioOnlyDownload` bit(1) DEFAULT NULL,
-  `categories` varchar(300) DEFAULT NULL,
-  `tags` varchar(300) DEFAULT NULL,
+  `categories` varchar(1000) DEFAULT NULL,
+  `tags` varchar(1000) DEFAULT NULL,
   `liveStatus` varchar(50) DEFAULT NULL,
   `formatId` varchar(20) DEFAULT NULL,
   `formatName` varchar(100) DEFAULT NULL,
@@ -489,7 +494,7 @@ CREATE TABLE IF NOT EXISTS `youtubevideoextension` (
 DROP TABLE IF EXISTS `channelview`;
 CREATE ALGORITHM=UNDEFINED SQL SECURITY DEFINER VIEW `channelview` AS SELECT online.trackedEntityId id, online.unread, online.important, online.suspicious, online.malicious, online.dateDeletedOnline,
 		 entity.dateCreated, entity.dateModified, entity.dateDeleted, entity.apiCreated, entity.hashValue,
-		 yc.`name`, yc.imageURL, yc.`description`, yc.followerCount, yc.verified
+		 yc.title, yc.thumbnailURL, yc.bannerURL, yc.`description`, yc.followerCount, yc.verified, yc.subscribed
 		 
 FROM youtubechannel yc 
 JOIN onlineentity online ON yc.onlineEntityId = online.trackedEntityId 

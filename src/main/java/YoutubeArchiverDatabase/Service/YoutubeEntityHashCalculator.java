@@ -111,10 +111,12 @@ public final class YoutubeEntityHashCalculator
     /// @return Calculated hash value
     public static String CreateHashValue(YoutubeChannel channel)
     {
-        return String.valueOf(Objects.hash(channel.getDescription(),
-                                           channel.getImageURL(),
-                                           channel.getName(),
+        return String.valueOf(Objects.hash(channel.getTitle(),
+                                           channel.getDescription(),
                                            channel.getFollowerCount(),
+                                           channel.getThumbnailURL(),
+                                           channel.getBannerURL(),
+                                           channel.getSubscribed(),
                                            channel.getVerified()));
     }
 

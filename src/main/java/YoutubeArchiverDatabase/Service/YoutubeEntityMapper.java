@@ -74,11 +74,13 @@ public class YoutubeEntityMapper
         var result = new YoutubeChannel();
 
         result.setOnlineEntityId(entity.getOnlineEntityId());
-        result.setName(entity.getName());
-        result.setImageURL(entity.getImageURL());
+        result.setTitle(entity.getTitle());
         result.setDescription(entity.getDescription());
-        result.setFollowerCount(entity.getFollowerCount());
+        result.setThumbnailURL(entity.getThumbnailURL());
+        result.setBannerURL(entity.getBannerURL());
         result.setVerified(entity.getVerified());
+        result.setSubscribed(entity.getSubscribed());
+        result.setFollowerCount(entity.getFollowerCount());
 
         return result;
     }
@@ -218,13 +220,55 @@ public class YoutubeEntityMapper
         var result = new YoutubeChannel();
 
         // Nullable
+        result.setTitle(null);
         result.setDescription(null);
         result.setFollowerCount(null);
-        result.setImageURL(null);
-        result.setName(null);
+        result.setThumbnailURL(null);
+        result.setBannerURL(null);
+        result.setSubscribed(null);
         result.setVerified(null);
 
         // Required
+        result.setOnlineEntityId(channelId);
+
+        return result;
+    }
+
+    /// Creates a YoutubeChannel from data collected from a 3rd party.
+    /// @param channelId Channel ID
+    /// @param title Channel title or name
+    /// @param description Channel description
+    /// @param thumbnailURL Channel image URL (typically "default" thumbnail from Google's API)
+    /// @param bannerURL Channel banner URL
+    /// @param subscribed (nullable) subscription flag for the user's channel
+    /// @param verified (nullable) Verification flag (does not come from Google's API)
+    /// @param followerCount Channel subscriber count
+    /// @return A new YoutubeChannel entity for sending to the database. Will require an OnlineEntity; and TrackedEntity.
+    public static YoutubeChannel CreateNew(String channelId,
+                                           String title,
+                                           String description,
+                                           String thumbnailURL,
+                                           String bannerURL,
+                                           Boolean subscribed,
+                                           Boolean verified,
+                                           int followerCount)
+    {
+        if (channelId == null || channelId.isEmpty())
+            throw new IllegalArgumentException("channelId cannot be null or empty");
+
+        // Sets Base Entity Defaults (valid) (will require PK)
+        var result = new YoutubeChannel();
+
+        // Nullable
+        result.setTitle(title);
+        result.setThumbnailURL(thumbnailURL);
+        result.setBannerURL(bannerURL);
+        result.setDescription(description);
+        result.setFollowerCount(followerCount);
+        result.setVerified(verified);
+        result.setSubscribed(subscribed);
+
+        // Required (PK)
         result.setOnlineEntityId(channelId);
 
         return result;
@@ -288,11 +332,9 @@ public class YoutubeEntityMapper
         // Sets Base Entity Defaults (valid) (will require PK using SetId)
         var result = new YoutubeChannel();
 
-        // Nullable
-        result.setDescription(null);
+        // Nullable (other nullable fields are left out)
         result.setFollowerCount(metadata.channel_follower_count);
-        result.setImageURL(null);
-        result.setName(metadata.channel);
+        result.setTitle(metadata.channel);
         result.setVerified(metadata.channel_is_verified);
 
         // Sets Base Entity Ids (required)

@@ -1,5 +1,7 @@
 package YoutubeArchiverDatabase.Utility;
 
+import com.google.api.client.util.DateTime;
+
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalTime;
@@ -79,6 +81,14 @@ public class DateTimeHelpers
         if (seconds > 0) parts.add(seconds + (seconds == 1 ? " Second" : " Seconds"));
 
         return String.join(", ", parts);
+    }
+
+    public static Instant ToInstant(DateTime dateTime)
+    {
+        // Epoch Milliseconds (UNIX timestamp long)
+        var utcValue = dateTime.getValue();
+
+        return Instant.ofEpochMilli(utcValue);
     }
 
     /// Returns timestamp for the UNIX string provided

@@ -12,6 +12,7 @@ public class YoutubeArchiverConfiguration
     public String databasePassword;
     public String youtubeDataDirectory;
     public String youtubeApiKey;
+    public String googleClientSecretsFile;
 
     /*
         Service Runner Configuration:  These will need defaults for when the user interacts to manually fetch data

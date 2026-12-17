@@ -13,12 +13,6 @@ public class YoutubeChannel extends YoutubeArchiverEntityBase
     @Column(name = "onlineEntityId", nullable = false, length = 100)
     private String onlineEntityId;
 
-    @Column(name = "name", length = 500, nullable = false)
-    private String name;
-
-    @Column(name = "imageURL", length = 3000)
-    private String imageURL;
-
     @Column(name = "description", length = 10000)
     private String description;
 
@@ -27,6 +21,14 @@ public class YoutubeChannel extends YoutubeArchiverEntityBase
 
     @Column(name = "verified")
     private Boolean verified;
+    @Column(name = "title", nullable = false, length = 500)
+    private String title;
+    @Column(name = "thumbnailURL", length = 3000)
+    private String thumbnailURL;
+    @Column(name = "bannerURL", length = 3000)
+    private String bannerURL;
+    @Column(name = "subscribed")
+    private Boolean subscribed;
 
     public String getOnlineEntityId()
     {
@@ -36,26 +38,6 @@ public class YoutubeChannel extends YoutubeArchiverEntityBase
     public void setOnlineEntityId(String onlineEntityId)
     {
         this.onlineEntityId = onlineEntityId;
-    }
-
-    public String getName()
-    {
-        return name;
-    }
-
-    public void setName(String name)
-    {
-        this.name = name;
-    }
-
-    public String getImageURL()
-    {
-        return imageURL;
-    }
-
-    public void setImageURL(String imageURL)
-    {
-        this.imageURL = imageURL;
     }
 
     public String getDescription()
@@ -87,6 +69,38 @@ public class YoutubeChannel extends YoutubeArchiverEntityBase
     {
         this.verified = verified;
     }
+    public String getTitle()
+    {
+        return title;
+    }
+    public void setTitle(String title)
+    {
+        this.title = title;
+    }
+    public String getThumbnailURL()
+    {
+        return thumbnailURL;
+    }
+    public void setThumbnailURL(String thumbnailURL)
+    {
+        this.thumbnailURL = thumbnailURL;
+    }
+    public String getBannerURL()
+    {
+        return bannerURL;
+    }
+    public void setBannerURL(String bannerURL)
+    {
+        this.bannerURL = bannerURL;
+    }
+    public Boolean getSubscribed()
+    {
+        return subscribed;
+    }
+    public void setSubscribed(Boolean subscribed)
+    {
+        this.subscribed = subscribed;
+    }
 
     /// This will return the primary key (the use of the base class overlapped with integer primary keys). This
     /// could be changed in the future when the database gets refactored.
@@ -102,6 +116,6 @@ public class YoutubeChannel extends YoutubeArchiverEntityBase
     @Override
     public String GetName()
     {
-        return this.getName();
+        return this.getTitle();
     }
 }

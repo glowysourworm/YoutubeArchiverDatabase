@@ -1,5 +1,7 @@
 package YoutubeArchiverDatabase.DatabaseModel;
 
+import YoutubeArchiverDatabase.Utility.DateTimeHelpers;
+import com.google.api.client.util.DateTime;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -13,6 +15,23 @@ import java.time.Instant;
 @Table(name = "channelview", schema = "youtubearchiver")
 public class ChannelView extends YoutubeArchiverViewBase
 {
+    public ChannelView()
+    {
+
+    }
+    public ChannelView(String id, String title, String description, String thumbnailURL, String bannerURL, Boolean subscribed, Boolean verified, DateTime dateCreated, int followerCount)
+    {
+        this.id = id;
+        this.title = title;
+        this.description = description;
+        this.thumbnailURL = thumbnailURL;
+        this.bannerURL = bannerURL;
+        this.subscribed = subscribed;
+        this.verified = verified;
+        this.dateCreated = DateTimeHelpers.ToInstant(dateCreated);
+        this.followerCount = followerCount;
+    }
+
     @Id
     @Column(name = "id", nullable = false, length = 100)
     private String id;
@@ -47,12 +66,6 @@ public class ChannelView extends YoutubeArchiverViewBase
     @Column(name = "hashValue", nullable = false, length = 1000)
     private String hashValue;
 
-    @Column(name = "name", length = 500, nullable = false)
-    private String name;
-
-    @Column(name = "imageURL", length = 3000)
-    private String imageURL;
-
     @Column(name = "description", length = 10000)
     private String description;
 
@@ -61,6 +74,18 @@ public class ChannelView extends YoutubeArchiverViewBase
 
     @Column(name = "verified")
     private Boolean verified;
+
+    @Column(name = "title", nullable = false, length = 500)
+    private String title;
+
+    @Column(name = "thumbnailURL", length = 3000)
+    private String thumbnailURL;
+
+    @Column(name = "bannerURL", length = 3000)
+    private String bannerURL;
+
+    @Column(name = "subscribed")
+    private Boolean subscribed;
 
     public String getId()
     {
@@ -117,16 +142,6 @@ public class ChannelView extends YoutubeArchiverViewBase
         return hashValue;
     }
 
-    public String getName()
-    {
-        return name;
-    }
-
-    public String getImageURL()
-    {
-        return imageURL;
-    }
-
     public String getDescription()
     {
         return description;
@@ -140,6 +155,38 @@ public class ChannelView extends YoutubeArchiverViewBase
     public Boolean getVerified()
     {
         return verified;
+    }
+    public String getTitle()
+    {
+        return title;
+    }
+    public void setTitle(String title)
+    {
+        this.title = title;
+    }
+    public String getThumbnailURL()
+    {
+        return thumbnailURL;
+    }
+    public void setThumbnailURL(String thumbnailURL)
+    {
+        this.thumbnailURL = thumbnailURL;
+    }
+    public String getBannerURL()
+    {
+        return bannerURL;
+    }
+    public void setBannerURL(String bannerURL)
+    {
+        this.bannerURL = bannerURL;
+    }
+    public Boolean getSubscribed()
+    {
+        return subscribed;
+    }
+    public void setSubscribed(Boolean subscribed)
+    {
+        this.subscribed = subscribed;
     }
 
     /// This will return the primary key (the use of the base class overlapped with integer primary keys). This
@@ -156,6 +203,6 @@ public class ChannelView extends YoutubeArchiverViewBase
     @Override
     public String GetName()
     {
-        return this.getName();
+        return this.getTitle();
     }
 }
