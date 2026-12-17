@@ -2,6 +2,7 @@ package YoutubeArchiverDatabase.Utility;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalTime;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -25,6 +26,28 @@ public class DateTimeHelpers
                                              .withZone(offset);
 
             return formatter.format(instant);
+        }
+        catch (Exception ex)
+        {
+            return "";
+        }
+    }
+
+    /// Formats date object using standard format string; and returns empty string on default.
+    /// @param localTime (ACCEPTS NULLS) Instant object
+    /// @param formatString Format string
+    /// @return Formatted text (or empty string on default)
+    public static String FormatLocalTime(LocalTime localTime, String formatString, ZoneOffset offset)
+    {
+        if (localTime == null)
+            return "";
+
+        try
+        {
+            var formatter = DateTimeFormatter.ofPattern(formatString)
+                                             .withZone(offset);
+
+            return formatter.format(localTime);
         }
         catch (Exception ex)
         {
