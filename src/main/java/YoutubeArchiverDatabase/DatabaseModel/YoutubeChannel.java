@@ -29,6 +29,8 @@ public class YoutubeChannel extends YoutubeArchiverEntityBase
     private String bannerURL;
     @Column(name = "subscribed")
     private Boolean subscribed;
+    @Column(name = "owned")
+    private Boolean owned;
 
     public String getOnlineEntityId()
     {
@@ -100,6 +102,14 @@ public class YoutubeChannel extends YoutubeArchiverEntityBase
     public void setSubscribed(Boolean subscribed)
     {
         this.subscribed = subscribed;
+    }
+    public Boolean getOwned()
+    {
+        return owned;
+    }
+    public void setOwned(Boolean owned)
+    {
+        this.owned = owned;
     }
 
     /// This will return the primary key (the use of the base class overlapped with integer primary keys). This

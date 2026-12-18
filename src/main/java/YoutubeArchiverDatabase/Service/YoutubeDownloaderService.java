@@ -27,6 +27,7 @@ public class YoutubeDownloaderService implements IYoutubeArchiverInitializer
 
     private final List<Consumer<YoutubeAudioDownloadCompleteEvent>> audioDownloadListeners;
     private final List<Consumer<YoutubeChannelVideoListCompleteEvent>> channelVideoListListeners;
+    private final List<Consumer<YoutubeChannelIdCompleteEvent>> channelIdListeners;
     private final List<Consumer<YoutubeVideoCommentsCompleteEvent>> videoCommentsListeners;
     private final List<Consumer<YoutubeVideoDescriptionCompleteEvent>> videoDescriptionListeners;
     private final List<Consumer<YoutubeVideoDownloadCompleteEvent>> videoDownloadListeners;
@@ -46,6 +47,7 @@ public class YoutubeDownloaderService implements IYoutubeArchiverInitializer
     {
         this.audioDownloadListeners = new ArrayList<>();
         this.channelVideoListListeners = new ArrayList<>();
+        this.channelIdListeners = new ArrayList<>();
         this.videoCommentsListeners = new ArrayList<>();
         this.videoDescriptionListeners = new ArrayList<>();
         this.videoDownloadListeners = new ArrayList<>();
@@ -94,6 +96,19 @@ public class YoutubeDownloaderService implements IYoutubeArchiverInitializer
         for (var listener : this.channelVideoListListeners)
         {
             listener.accept(new YoutubeChannelVideoListCompleteEvent(videoIds, videoIds != null));
+        }
+
+        CheckWork();
+    }
+    private void OnYoutubeChannelIdComplete(String channelId)
+    {
+        // Work Count
+        this.workCount.decrementAndGet();
+
+        // -> Publish Response (request (saved), payload, success / failure)
+        for (var listener : this.channelIdListeners)
+        {
+            listener.accept(new YoutubeChannelIdCompleteEvent(channelId, channelId != null));
         }
 
         CheckWork();
@@ -325,6 +340,16 @@ public class YoutubeDownloaderService implements IYoutubeArchiverInitializer
                     runner = null;
                 }
                 break;
+                case YoutubeDownloaderRunType.ChannelId:
+                {
+                    var runner = new YoutubeChannelIdRunner(this.configuration);
+                    runner.AddListener(this::OnYoutubeChannelIdComplete);
+                    runner.Initialize(request);
+                    runner.Execute();
+                    runner.RemoveListener(this::OnYoutubeChannelIdComplete);
+                    runner = null;
+                }
+                break;
                 default:
                     throw new EnumConstantNotPresentException(YoutubeDownloaderRunType.class,  request.getRunType().toString());
             }
@@ -350,6 +375,14 @@ public class YoutubeDownloaderService implements IYoutubeArchiverInitializer
     public void RemoveListener_ChannelVideoListComplete(Consumer<YoutubeChannelVideoListCompleteEvent> listener)
     {
         this.channelVideoListListeners.remove(listener);
+    }
+    public void AddListener_ChannelIdComplete(Consumer<YoutubeChannelIdCompleteEvent> listener)
+    {
+        this.channelIdListeners.add(listener);
+    }
+    public void RemoveListener_ChannelIdComplete(Consumer<YoutubeChannelIdCompleteEvent> listener)
+    {
+        this.channelIdListeners.remove(listener);
     }
     public void AddListener_VideoCommentsComplete(Consumer<YoutubeVideoCommentsCompleteEvent> listener)
     {

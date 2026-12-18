@@ -11,19 +11,21 @@ public class YoutubeDownloaderRequest
     private YoutubeDownloaderBrowserType browserType;
     private String videoId;
     private String channelId;
+    private String channelName;
 
     private boolean includeMetadataComments;
     private boolean includeMetadataDescription;
     private boolean includeMetadataSubtitles;
 
     private YoutubeDownloaderRequest(YoutubeDownloaderRunType runType, YoutubeDownloaderBrowserType browserType,
-                                     String videoId, String channelId, boolean includeMetadataComments,
+                                     String videoId, String channelId, String channelName, boolean includeMetadataComments,
                                      boolean includeMetadataDescription, boolean includeMetadataSubtitles)
     {
         this.runType = runType;
         this.browserType = browserType;
         this.videoId = videoId;
         this.channelId = channelId;
+        this.channelName = channelName;
         this.includeMetadataComments = includeMetadataComments;
         this.includeMetadataDescription = includeMetadataDescription;
         this.includeMetadataSubtitles = includeMetadataSubtitles;
@@ -31,11 +33,15 @@ public class YoutubeDownloaderRequest
     }
     public static YoutubeDownloaderRequest Video(YoutubeDownloaderRunType runType, YoutubeDownloaderBrowserType browserType, String videoId)
     {
-        return new YoutubeDownloaderRequest(runType, browserType, videoId, null, false, false, false);
+        return new YoutubeDownloaderRequest(runType, browserType, videoId, null, null, false, false, false);
     }
-    public static YoutubeDownloaderRequest Channel(YoutubeDownloaderRunType runType, YoutubeDownloaderBrowserType browserType, String channelId)
+    public static YoutubeDownloaderRequest ChannelId(YoutubeDownloaderRunType runType, YoutubeDownloaderBrowserType browserType, String channelId)
     {
-        return new YoutubeDownloaderRequest(runType, browserType, null, channelId, false, false, false);
+        return new YoutubeDownloaderRequest(runType, browserType, null, channelId, null, false, false, false);
+    }
+    public static YoutubeDownloaderRequest ChannelName(YoutubeDownloaderRunType runType, YoutubeDownloaderBrowserType browserType, String channelName)
+    {
+        return new YoutubeDownloaderRequest(runType, browserType, null, null, channelName, false, false, false);
     }
     public static YoutubeDownloaderRequest FromServiceRunner(ServiceRunner runner, YoutubeDownloaderRunType runType, YoutubeDownloaderBrowserType browserType)
     {
@@ -48,9 +54,9 @@ public class YoutubeDownloaderRequest
             case YoutubeDownloaderRunType.VideoSubtitleList:
             case YoutubeDownloaderRunType.VideoDownload:
             case YoutubeDownloaderRunType.VideoAudioDownload:
-                return new YoutubeDownloaderRequest(runType, browserType, runner.getTargetId(), null, runner.getIncludeComments(), runner.getIncludeDescription(), runner.getIncludeSubtitles());
+                return new YoutubeDownloaderRequest(runType, browserType, runner.getTargetId(), null, null, runner.getIncludeComments(), runner.getIncludeDescription(), runner.getIncludeSubtitles());
             case YoutubeDownloaderRunType.ChannelVideoList:
-                return new YoutubeDownloaderRequest(runType, browserType, null, runner.getTargetId(), runner.getIncludeComments(), runner.getIncludeDescription(), runner.getIncludeSubtitles());
+                return new YoutubeDownloaderRequest(runType, browserType, null, runner.getTargetId(), null, runner.getIncludeComments(), runner.getIncludeDescription(), runner.getIncludeSubtitles());
             default:
                 throw new  IllegalArgumentException("Unknown runType: " + runType);
         }
@@ -76,6 +82,7 @@ public class YoutubeDownloaderRequest
     {
         return this.channelId;
     }
+    public String getChannelName() { return this.channelName; }
     public boolean getIncludeComments()
     {
         return this.includeMetadataComments;

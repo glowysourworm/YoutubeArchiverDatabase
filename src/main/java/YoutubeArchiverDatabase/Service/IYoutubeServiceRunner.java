@@ -9,11 +9,11 @@ import java.util.function.Consumer;
 
 public interface IYoutubeServiceRunner
 {
-    String AddListener_Video(Consumer<ServiceRunnerResult<VideoView>> listener);
-    String AddListener_Channel(Consumer<ServiceRunnerResult<ChannelView>> listener);
+    void AddListener_Video(Consumer<ServiceRunnerResult<VideoView>> listener);
+    void AddListener_Channel(Consumer<ServiceRunnerResult<ChannelView>> listener);
 
-    void RemoveListener_Video(String listenerToken);
-    void RemoveListener_Channel(String listenerToken);
+    void RemoveListener_Video(Consumer<ServiceRunnerResult<VideoView>> listener);
+    void RemoveListener_Channel(Consumer<ServiceRunnerResult<ChannelView>> listener);
 
     void RunAsync_Channel(ServiceRunner model, String channelId);
     void RunAsync_Video(ServiceRunner model, String videoId);

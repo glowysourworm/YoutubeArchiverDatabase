@@ -102,6 +102,10 @@ public class VideoView extends YoutubeArchiverViewBase
     private String subtitlesFileName;
     @Column(name = "tags", length = 300)
     private String tags;
+    @Column(name = "subscribed")
+    private Boolean subscribed;
+    @Column(name = "owned")
+    private Boolean owned;
 
     public String getId()
     {
@@ -289,6 +293,22 @@ public class VideoView extends YoutubeArchiverViewBase
     public void setTags(String tags)
     {
         this.tags = tags;
+    }
+    public Boolean getSubscribed()
+    {
+        return subscribed;
+    }
+    public void setSubscribed(Boolean subscribed)
+    {
+        this.subscribed = subscribed;
+    }
+    public Boolean getOwned()
+    {
+        return owned;
+    }
+    public void setOwned(Boolean owned)
+    {
+        this.owned = owned;
     }
 
     /// This will return the primary key (the use of the base class overlapped with integer primary keys). This

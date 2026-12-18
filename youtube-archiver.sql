@@ -41,7 +41,8 @@ CREATE TABLE `channelview` (
 	`description` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci',
 	`followerCount` INT(11) NULL,
 	`verified` BIT(1) NULL,
-	`subscribed` BIT(1) NULL
+	`subscribed` BIT(1) NULL,
+	`owned` BIT(1) NULL
 );
 
 -- Dumping structure for view YoutubeArchiver.commenthistoricalview
@@ -295,6 +296,8 @@ CREATE TABLE `userview` (
 	`name` VARCHAR(1) NOT NULL COLLATE 'utf8mb4_uca1400_ai_ci',
 	`userIconURL` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci',
 	`verified` BIT(1) NOT NULL,
+	`owned` BIT(1) NULL,
+	`subscribed` BIT(1) NULL,
 	`dateDeletedOnline` DATETIME NULL,
 	`unread` BIT(1) NOT NULL,
 	`important` BIT(1) NOT NULL,
@@ -342,7 +345,9 @@ CREATE TABLE `videoview` (
 	`subtitlesFileName` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci',
 	`tags` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci',
 	`viewCount` INT(11) NULL,
-	`wasLive` BIT(1) NULL
+	`wasLive` BIT(1) NULL,
+	`subscribed` BIT(1) NULL,
+	`owned` BIT(1) NULL
 );
 
 -- Dumping structure for table YoutubeArchiver.youtubechannel
@@ -356,6 +361,7 @@ CREATE TABLE IF NOT EXISTS `youtubechannel` (
   `followerCount` int(11) DEFAULT NULL,
   `verified` bit(1) DEFAULT NULL,
   `subscribed` bit(1) DEFAULT NULL,
+  `owned` bit(1) DEFAULT NULL,
   PRIMARY KEY (`onlineEntityId`),
   CONSTRAINT `YoutubeChannel_OnlineEntity_FK` FOREIGN KEY (`onlineEntityId`) REFERENCES `onlineentity` (`trackedEntityId`) ON DELETE NO ACTION ON UPDATE NO ACTION
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
@@ -494,7 +500,7 @@ CREATE TABLE IF NOT EXISTS `youtubevideoextension` (
 DROP TABLE IF EXISTS `channelview`;
 CREATE ALGORITHM=UNDEFINED SQL SECURITY DEFINER VIEW `channelview` AS SELECT online.trackedEntityId id, online.unread, online.important, online.suspicious, online.malicious, online.dateDeletedOnline,
 		 entity.dateCreated, entity.dateModified, entity.dateDeleted, entity.apiCreated, entity.hashValue,
-		 yc.title, yc.thumbnailURL, yc.bannerURL, yc.`description`, yc.followerCount, yc.verified, yc.subscribed
+		 yc.title, yc.thumbnailURL, yc.bannerURL, yc.`description`, yc.followerCount, yc.verified, yc.subscribed, yc.owned
 		 
 FROM youtubechannel yc 
 JOIN onlineentity online ON yc.onlineEntityId = online.trackedEntityId 
@@ -547,12 +553,15 @@ JOIN trackedentity entity ON t.trackedEntityId = entity.id
 
 -- Removing temporary table and create final VIEW structure
 DROP TABLE IF EXISTS `userview`;
-CREATE ALGORITHM=UNDEFINED SQL SECURITY DEFINER VIEW `userview` AS SELECT u.onlineEntityId id, u.`name`, u.userIconURL, u.verified,
+CREATE ALGORITHM=UNDEFINED SQL SECURITY DEFINER VIEW `userview` AS SELECT u.onlineEntityId id, u.`name`, u.userIconURL, u.verified, ch.owned, ch.subscribed,
 	    online.dateDeletedOnline, online.unread, online.important, online.suspicious, online.malicious,
 	    entity.dateCreated, entity.dateModified, entity.dateDeleted, entity.apiCreated, entity.hashValue
+	    
 FROM youtubeuser u
-JOIN onlineEntity online ON u.onlineEntityId = online.trackedEntityId
-JOIN trackedentity entity ON entity.id = online.trackedEntityId 
+JOIN onlineentity online ON u.onlineEntityId = online.trackedEntityId
+JOIN trackedentity entity ON online.trackedEntityId = entity.id
+LEFT OUTER JOIN youtubecomment c ON u.onlineEntityId = c.userId
+LEFT OUTER JOIN youtubechannel ch ON c.channelId = ch.onlineEntityId 
 ;
 
 -- Removing temporary table and create final VIEW structure
@@ -579,9 +588,12 @@ CREATE ALGORITHM=UNDEFINED SQL SECURITY DEFINER VIEW `videoview` AS SELECT entit
 		videoExtension.subtitlesFileName, 			
 		videoExtension.tags, 
 		videoExtension.viewCount, 
-		videoExtension.wasLive
+		videoExtension.wasLive,
+		c.subscribed,
+		c.owned
 	    
 FROM youtubevideo video
+JOIN youtubechannel c ON video.channelId = c.onlineEntityId 
 JOIN youtubevideoextension videoExtension ON video.onlineEntityId = videoExtension.videoId 
 JOIN onlineentity entity ON video.onlineEntityId = entity.trackedEntityId
 JOIN trackedentity tracked ON entity.trackedEntityId = tracked.id 

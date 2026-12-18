@@ -8,6 +8,7 @@ public class YoutubeUrlParser
 {
     final String[] CHANNEL_URL_FORMATS = {
             "{scheme}://{domain-chunk}/{channelName}",
+            "{scheme}://{domain-chunk}/channel/{channelId}",
     };
     final String[] VIDEO_URL_FORMATS = {
             "{scheme}://{domain-chunk}/watch?v={videoId}",
@@ -47,6 +48,13 @@ public class YoutubeUrlParser
     public boolean ParseChannelName(String url)
     {
         this.result = Parse(url, CHANNEL_URL_FORMATS, "{channelName}");
+
+        return this.result != null;
+    }
+
+    public boolean ParseChannelId(String url)
+    {
+        this.result = Parse(url, CHANNEL_URL_FORMATS, "{channelId}");
 
         return this.result != null;
     }

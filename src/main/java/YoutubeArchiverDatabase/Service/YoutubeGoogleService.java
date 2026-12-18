@@ -24,7 +24,7 @@ import java.util.List;
 public class YoutubeGoogleService implements IYoutubeArchiverInitializer
 {
     private final static String YOUTUBE_COMMENT_THREADS_API_OPTIONS = "snippet,replies";
-    private final static String YOUTUBE_SUBSCRIPTIONS_API_OPTIONS = "snippet,subscriberSnippet";
+    private final static String YOUTUBE_SUBSCRIPTIONS_API_OPTIONS = "snippet";
     private final static String YOUTUBE_CHANNEL_API_OPTIONS = "id,snippet,statistics,brandingSettings";
 
     // Readonly Scope (see Google API help)
@@ -36,6 +36,7 @@ public class YoutubeGoogleService implements IYoutubeArchiverInitializer
 
     private YoutubeArchiverConfiguration configuration;
     private YouTube service;
+    private boolean initialized;
 
     public YoutubeGoogleService()
     {
@@ -125,10 +126,10 @@ public class YoutubeGoogleService implements IYoutubeArchiverInitializer
 
     private ChannelView MapChannel(Subscription subscription)
     {
-        var channelId = subscription.getSubscriberSnippet().getChannelId();
-        var channelTitle = subscription.getSubscriberSnippet().getTitle();
-        var channelDescription = subscription.getSubscriberSnippet().getDescription();
-        var channelThumbnailURL = subscription.getSubscriberSnippet().getThumbnails().getDefault().getUrl();
+        var channelId = subscription.getSnippet().getResourceId().getChannelId();
+        var channelTitle = subscription.getSnippet().getTitle();
+        var channelDescription = subscription.getSnippet().getDescription();
+        var channelThumbnailURL = subscription.getSnippet().getThumbnails().getDefault().getUrl();
         var channelPublishedDate = subscription.getSnippet().getPublishedAt();
         var channelSubscriberCount = 0;
 
@@ -227,19 +228,13 @@ public class YoutubeGoogleService implements IYoutubeArchiverInitializer
         return 0;
     }
 
-    /// Initializes the component with the application configuration
-    ///
-    /// @param configuration Application configuration
-    @Override
-    public void Initialize(YoutubeArchiverConfiguration configuration)
+    private void Authorize()
     {
-        if (configuration.googleClientSecretsFile == null ||
-            configuration.googleClientSecretsFile.isBlank())
+        if (this.configuration.googleClientSecretsFile == null ||
+            this.configuration.googleClientSecretsFile.isBlank())
             return;
 
-        this.configuration = configuration;
-
-        try(var reader = new FileReader(configuration.googleClientSecretsFile))
+        try(var reader = new FileReader(this.configuration.googleClientSecretsFile))
         {
             // This typically goes in the bin directory (probably using jetty); but I'm going
             // to avoid more configuration issues.
@@ -260,6 +255,15 @@ public class YoutubeGoogleService implements IYoutubeArchiverInitializer
 
             // Finally, this seemed the obvious solution.
             this.service = new YouTube.Builder(transport, GsonFactory.getDefaultInstance(), credentials).build();
+            this.initialized = true;
+        }
+        catch (Error e)
+        {
+            ApplicationLog.System().Critical("Google Youtube API Error:  " + e.getMessage(), e).Publish();
+            ApplicationLog.System().Critical("Google Youtube API Error:  Please contact application administrator.").Publish();
+
+            this.service = null;
+            this.initialized = false;
         }
         catch (Exception e)
         {
@@ -270,7 +274,19 @@ public class YoutubeGoogleService implements IYoutubeArchiverInitializer
             ApplicationLog.System().Info("Google API:  4) Make sure you've updated the Youtube Archiver configuration to reflect these changes");
 
             this.service = null;
+            this.initialized = false;
         }
+    }
+
+    /// Initializes the component with the application configuration
+    ///
+    /// @param configuration Application configuration
+    @Override
+    public void Initialize(YoutubeArchiverConfiguration configuration)
+    {
+        this.configuration = configuration;
+        this.initialized = false;
+        this.service = null;
     }
 
     /// Returns true if the component has already been initialized
@@ -279,11 +295,15 @@ public class YoutubeGoogleService implements IYoutubeArchiverInitializer
     @Override
     public boolean IsInitialized()
     {
-        return this.service != null;
+        return this.initialized;
     }
 
     private void CheckInitialization() throws IllegalStateException
     {
+        if (!IsInitialized())
+        {
+            Authorize();
+        }
         if (!IsInitialized())
             throw new IllegalStateException("Youtube Google API was not initialized. Please check that your API key is properly configured.");
     }

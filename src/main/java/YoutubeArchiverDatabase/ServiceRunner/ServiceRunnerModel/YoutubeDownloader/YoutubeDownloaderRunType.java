@@ -9,7 +9,8 @@ public enum YoutubeDownloaderRunType
     VideoSubtitleList(4),
     VideoDownload(5),
     VideoAudioDownload(6),
-    ChannelVideoList(7);
+    ChannelVideoList(7),
+    ChannelId(8);
 
     private int value;
 
@@ -37,6 +38,7 @@ public enum YoutubeDownloaderRunType
             case 5: return "Video Download";
             case 6: return "Audio Download (only)";
             case 7: return "Channel Video List";
+            case 8: return "Channel Id";
             default:
                 throw new UnsupportedOperationException("Unhandled YoutubeDownloaderRunType value");
         }

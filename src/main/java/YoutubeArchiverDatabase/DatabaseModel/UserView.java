@@ -55,6 +55,10 @@ public class UserView extends YoutubeArchiverViewBase
 
     @Column(name = "hashValue", nullable = false, length = 1000)
     private String hashValue;
+    @Column(name = "owned")
+    private Boolean owned;
+    @Column(name = "subscribed")
+    private Boolean subscribed;
 
     public String getId()
     {
@@ -124,6 +128,22 @@ public class UserView extends YoutubeArchiverViewBase
     public String getHashValue()
     {
         return hashValue;
+    }
+    public Boolean getOwned()
+    {
+        return owned;
+    }
+    public void setOwned(Boolean owned)
+    {
+        this.owned = owned;
+    }
+    public Boolean getSubscribed()
+    {
+        return subscribed;
+    }
+    public void setSubscribed(Boolean subscribed)
+    {
+        this.subscribed = subscribed;
     }
 
     /// This will return the primary key (the use of the base class overlapped with integer primary keys). This

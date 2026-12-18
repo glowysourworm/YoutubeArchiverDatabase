@@ -64,6 +64,37 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
 
         return new ArrayList<>();
     }
+
+    /// Returns entities of the specified type; and applies where clause to the query. This clause should
+    /// be in native SQL.
+    /// @param type Type of entity to query
+    /// @param whereClause Where clause (native SQL)
+    /// @return List of query results
+    /// @param <T> Type of entity to query
+    public <T extends YoutubeArchiverEntityBase> List<T> GetEntitiesWhere(Class<T> type, String whereClause)
+    {
+        var result = new AtomicReference<List<T>>();
+
+        if (ExecuteDB(session ->
+        {
+            session.beginTransaction();
+
+            var query = String.format("SELECT * FROM %1s WHERE %2s", type.getSimpleName(), whereClause);
+            var collection = session.createNativeQuery(query, type)
+                                    .getResultList();
+
+            result.set(collection);
+
+            session.clear();
+            session.close();
+
+            return SessionResult.From(collection != null, SessionResultType.Select);
+        }))
+            return result.get();
+
+        return new ArrayList<>();
+    }
+
     /// Returns entity with primary key specified by a String
     /// @param type Type of entity
     /// @param id String ID of the entity (primary key)
@@ -137,6 +168,28 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
 
             return SessionResult.From(true, SessionResultType.Select);
         }))
+            return result.get();
+
+        return 0;
+    }
+
+    public <T extends YoutubeArchiverEntityBase> int GetEntityCountWhere(Class<T> type,  String whereClause)
+    {
+        var result = new AtomicInteger(0);
+
+        if (ExecuteDB(session ->
+                      {
+                          var query = String.format("SELECT COUNT(*) FROM %1s WHERE %2s;", type.getSimpleName(), whereClause);
+                          var count = session.createNativeQuery(query)
+                                             .getSingleResult();
+
+                          result.set(((Number)count).intValue());
+
+                          session.clear();
+                          session.close();
+
+                          return SessionResult.From(true, SessionResultType.Select);
+                      }))
             return result.get();
 
         return 0;

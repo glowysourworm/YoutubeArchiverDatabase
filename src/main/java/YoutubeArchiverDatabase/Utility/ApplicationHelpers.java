@@ -2,6 +2,7 @@ package YoutubeArchiverDatabase.Utility;
 
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.SerializationFeature;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -157,6 +158,7 @@ public class ApplicationHelpers
         {
             mapper = mapper.rebuild()
                     .configure(DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES, false)
+                    .configure(SerializationFeature.INDENT_OUTPUT, true)
                     .build();
         }
 
@@ -171,6 +173,7 @@ public class ApplicationHelpers
                     .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
                     .configure(DeserializationFeature.FAIL_ON_INVALID_SUBTYPE, false)
                     .configure(DeserializationFeature.USE_LONG_FOR_INTS, true)
+                    .configure(SerializationFeature.INDENT_OUTPUT, true)
                     .build();
         }
 

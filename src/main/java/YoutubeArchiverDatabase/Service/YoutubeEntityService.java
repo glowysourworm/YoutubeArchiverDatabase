@@ -58,6 +58,7 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
         }
     }
 
+
     public <T extends YoutubeArchiverEntityBase> int GetEntityCount(Class<T> entityType)
     {
         CheckInitialization();
@@ -66,6 +67,21 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
         try(var connection = new YoutubeArchiverDatabaseConnection(this.configuration))
         {
             return connection.GetEntityCount(entityType);
+        }
+        catch (Exception e)
+        {
+            ApplicationLog.System().Error("Error reading entity data from database:  " + e.getMessage(), e).Publish();
+            return 0;
+        }
+    }
+    public <T extends YoutubeArchiverEntityBase> int GetEntityCountWhere(Class<T> entityType, String whereClause)
+    {
+        CheckInitialization();
+
+        // Database
+        try(var connection = new YoutubeArchiverDatabaseConnection(this.configuration))
+        {
+            return connection.GetEntityCountWhere(entityType, whereClause);
         }
         catch (Exception e)
         {
@@ -86,6 +102,102 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
         {
             ApplicationLog.System().Error("Error reading entity data from database:  " + e.getMessage(), e).Publish();
             return new ArrayList<>();
+        }
+    }
+
+    public List<ChannelView> GetMyChannels()
+    {
+        CheckInitialization();
+
+        // Database
+        try(var connection = new YoutubeArchiverDatabaseConnection(this.configuration))
+        {
+            return connection.GetEntitiesWhere(ChannelView.class, "owned=true");
+        }
+        catch (Exception e)
+        {
+            ApplicationLog.System().Error("Error reading entity data from database:  " + e.getMessage(), e).Publish();
+            return new ArrayList<>();
+        }
+    }
+    public List<ChannelView> GetSubscribedChannels()
+    {
+        CheckInitialization();
+
+        // Database
+        try(var connection = new YoutubeArchiverDatabaseConnection(this.configuration))
+        {
+            return connection.GetEntitiesWhere(ChannelView.class, "subscribed=true");
+        }
+        catch (Exception e)
+        {
+            ApplicationLog.System().Error("Error reading entity data from database:  " + e.getMessage(), e).Publish();
+            return new ArrayList<>();
+        }
+    }
+    public List<VideoView> GetMyVideos()
+    {
+        CheckInitialization();
+
+        // Database
+        try(var connection = new YoutubeArchiverDatabaseConnection(this.configuration))
+        {
+            return connection.GetEntitiesWhere(VideoView.class, "owned=true");
+        }
+        catch (Exception e)
+        {
+            ApplicationLog.System().Error("Error reading entity data from database:  " + e.getMessage(), e).Publish();
+            return new ArrayList<>();
+        }
+    }
+    public List<VideoView> GetSubscribedVideos()
+    {
+        CheckInitialization();
+
+        // Database
+        try(var connection = new YoutubeArchiverDatabaseConnection(this.configuration))
+        {
+            return connection.GetEntitiesWhere(VideoView.class, "subscribed=true");
+        }
+        catch (Exception e)
+        {
+            ApplicationLog.System().Error("Error reading entity data from database:  " + e.getMessage(), e).Publish();
+            return new ArrayList<>();
+        }
+    }
+    public List<UserView> GetMyUsers()
+    {
+        CheckInitialization();
+
+        // Database
+        try(var connection = new YoutubeArchiverDatabaseConnection(this.configuration))
+        {
+            // These are users, via comments, joined through the comment's channel, where
+            // the channel itself is owned.
+            return connection.GetEntitiesWhere(UserView.class, "owned=true");
+        }
+        catch (Exception e)
+        {
+            ApplicationLog.System().Error("Error reading entity data from database:  " + e.getMessage(), e).Publish();
+            return new ArrayList<>();
+        }
+    }
+
+    public ChannelView GetChannelByName(String channelName)
+    {
+        CheckInitialization();
+
+        // Database
+        try(var connection = new YoutubeArchiverDatabaseConnection(this.configuration))
+        {
+            // These are users, via comments, joined through the comment's channel, where
+            // the channel itself is owned.
+            return connection.GetEntityWhere(ChannelView.class, "title=" + channelName);
+        }
+        catch (Exception e)
+        {
+            ApplicationLog.System().Error("Error reading entity data from database:  " + e.getMessage(), e).Publish();
+            return null;
         }
     }
 
