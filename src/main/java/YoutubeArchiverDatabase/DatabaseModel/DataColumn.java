@@ -11,6 +11,7 @@ public @interface DataColumn
 {
     boolean defaultColumn() default false;
     String displayName() default "";
+    boolean isDefaultSearch() default false;
     int order() default 0;
     String rowStyle() default "";
     String columnStyle() default "";

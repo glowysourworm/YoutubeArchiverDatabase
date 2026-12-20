@@ -1,5 +1,6 @@
 package YoutubeArchiverDatabase.Service;
 
+import YoutubeArchiverDatabase.DatabaseModel.DataColumn;
 import YoutubeArchiverDatabase.DatabaseModel.YoutubeArchiverViewBase;
 import YoutubeArchiverDatabase.Model.*;
 import YoutubeArchiverDatabase.Utility.StringUtility;
@@ -21,23 +22,14 @@ public class SearchFilterInputDeserializer
 
     private final String IS_BETWEEN_PARENS_REGEX = "([^\"]*)";
 
-    private String lastMessage;
-
     public SearchFilterInputDeserializer()
     {
-        this.lastMessage = "";
-    }
-
-    public String GetLastMessage()
-    {
-        return this.lastMessage;
     }
     public SearchFilterModel Deserialize(String input, Class<? extends YoutubeArchiverViewBase> targetType) throws Exception
     {
         if (input == null ||  input.isBlank())
         {
-            this.lastMessage = "";
-            return null;
+            return BuildDefault(input, targetType);
         }
 
         // Separate into operands
@@ -126,6 +118,50 @@ public class SearchFilterInputDeserializer
         return model;
     }
 
+    private SearchFilterModel BuildDefault(String input, Class<? extends YoutubeArchiverViewBase> targetType) throws Exception
+    {
+        var result = new SearchFilterModel();
+        var searchTerm = BuildDefaultSearchTerm(input, targetType);
+
+        // Entity Type
+        result.entityType = targetType;
+
+        // Default Term
+        result.searchTerms.add(searchTerm);
+
+        return result;
+    }
+
+    private SearchFilterTerm BuildDefaultSearchTerm(String input, Class<? extends YoutubeArchiverViewBase> targetType) throws Exception
+    {
+        var fields = targetType.getDeclaredFields();
+
+        for (var field : fields)
+        {
+            var annotation = field.getAnnotation(DataColumn.class);
+
+            // Default Column!
+            if (annotation != null && annotation.isDefaultSearch())
+            {
+                var searchTerm = new SearchFilterTerm();
+                var defaultInput = input == null ? "" : input;
+
+                searchTerm.fieldName = field.getName();
+                searchTerm.rawString = defaultInput;
+                searchTerm.fieldFilter = defaultInput;
+                searchTerm.fieldOperation = GetFieldOperator(field);
+                searchTerm.fieldComparison = SearchFilterComparison.None;
+                searchTerm.binaryOperation = SearchFilterBinaryOperator.NONE;
+
+                return searchTerm;
+            }
+        }
+
+        throw new Exception("No default column found for entity (see @DataColumn):  " + targetType.getSimpleName());
+    }
+
+
+
     private SearchFilterTerm ParseFilterOperand(String operand, SearchFilterBinaryOperator operator, Class<? extends YoutubeArchiverViewBase> targetType) throws Exception
     {
         var result = new SearchFilterTerm();
@@ -145,6 +181,10 @@ public class SearchFilterInputDeserializer
             result.fieldFilter = operand.replace(filterField.getName().toLowerCase(Locale.ROOT) + ":", "");
             result.fieldOperation = GetFieldOperator(filterField);
             result.fieldComparison = GetFieldComparison(result.fieldOperation, result.fieldFilter);
+        }
+        else
+        {
+            return BuildDefaultSearchTerm(operand, targetType);
         }
 
         return result;

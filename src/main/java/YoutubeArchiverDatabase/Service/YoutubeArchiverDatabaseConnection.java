@@ -5,6 +5,7 @@ import YoutubeArchiverDatabase.DatabaseModel.*;
 import YoutubeArchiverDatabase.Event.DatabaseChangedEvent;
 import YoutubeArchiverDatabase.Event.DatabaseChangedEventData;
 import YoutubeArchiverDatabase.Event.EventAggregator;
+import YoutubeArchiverDatabase.Service.ServiceModel.EntityPagedResult;
 import YoutubeArchiverDatabase.Utility.ApplicationLog;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
@@ -63,6 +64,64 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
             return result.get();
 
         return new ArrayList<>();
+    }
+
+    public <T extends YoutubeArchiverEntityBase> EntityPagedResult<T> GetEntitiesPaged(Class<T> type, int pageNumber, int pageSize)
+    {
+        // Skip where query if null
+        return GetEntitiesPaged(type, null, pageNumber, pageSize);
+    }
+
+    public <T extends YoutubeArchiverEntityBase> EntityPagedResult<T> GetEntitiesPaged(Class<T> type, String where, int pageNumber, int pageSize)
+    {
+        if (pageNumber < 1 || pageSize <= 0)
+            throw new IllegalArgumentException("Illegal page number or page size");
+
+        var result = new AtomicReference<List<T>>();
+        var count = new AtomicInteger();
+        var searchCount = new AtomicInteger();
+
+        if (ExecuteDB(session ->
+        {
+            session.beginTransaction();
+
+            var limit = pageSize;
+            var offset = (pageNumber - 1) * pageSize;
+            var query = where != null ? String.format("SELECT * FROM %1s WHERE %2s LIMIT %3d OFFSET %4d",  type.getSimpleName(), where, limit, offset) :
+                                        String.format("SELECT * FROM %1s LIMIT %2d OFFSET %3d",  type.getSimpleName(), limit, offset);
+
+            var countQuery = String.format("SELECT COUNT(*) FROM %1s;", type.getSimpleName());
+            var searchCountQuery = where != null ? String.format("SELECT COUNT(*) FROM %1s WHERE %2s",  type.getSimpleName(), where) :
+                                                   countQuery;
+
+            // Table Page Result
+            var collection = session.createNativeQuery(query, type).getResultList();
+
+            // Count Result
+            var countResult = session.createNativeQuery(countQuery)
+                                     .getSingleResult();
+
+            // Search Count Result
+            var searchCountResult = where != null ? session.createNativeQuery(searchCountQuery).getSingleResult() : countResult;
+
+            result.set(collection);
+            count.set(((Number)countResult).intValue());
+            searchCount.set(((Number)searchCountResult).intValue());
+
+            session.clear();
+            session.close();
+
+            return SessionResult.From(collection != null, SessionResultType.Select);
+        }))
+        {
+            return new EntityPagedResult<>(result.get(),
+                                           count.get(),
+                                           searchCount.get(),
+                                           (int)(count.get() / (double)pageSize),
+                                           pageNumber - 1, pageSize);
+        }
+
+        return new EntityPagedResult<>(new ArrayList<>(), 0, 0, 0, 0, pageSize);
     }
 
     /// Returns entities of the specified type; and applies where clause to the query. This clause should

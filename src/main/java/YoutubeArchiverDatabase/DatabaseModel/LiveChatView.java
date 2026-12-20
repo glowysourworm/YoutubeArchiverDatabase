@@ -25,7 +25,7 @@ public class LiveChatView extends YoutubeArchiverViewBase
     public String userChannelId;
 
     @Column(name = "userSimpleName", nullable = false, length = 100)
-    @DataColumn(displayName = "User Simple Name", defaultColumn = true, order = 0)
+    @DataColumn(displayName = "User Simple Name", defaultColumn = true, order = 0, isDefaultSearch = true)
     public String userSimpleName;
 
     @Column(name = "userImageUrl", length = 3000)

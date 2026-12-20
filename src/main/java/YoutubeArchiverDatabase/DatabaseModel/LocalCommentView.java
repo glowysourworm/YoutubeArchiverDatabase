@@ -25,7 +25,7 @@ public class LocalCommentView extends YoutubeArchiverViewBase
     public Boolean important;
 
     @Column(name = "text", length = 10000)
-    @DataColumn(displayName = "Text", defaultColumn = true, order = 0)
+    @DataColumn(displayName = "Text", defaultColumn = true, order = 0, isDefaultSearch = true)
     public String text;
 
     @Column(name = "dateCreated", nullable = false)

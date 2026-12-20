@@ -17,7 +17,7 @@ public class UserGroupView extends YoutubeArchiverViewBase
     public String id;
 
     @Column(name = "name", nullable = false, length = 100)
-    @DataColumn(displayName = "Name", defaultColumn = true, order = 0)
+    @DataColumn(displayName = "Name", defaultColumn = true, order = 0, isDefaultSearch = true)
     public String name;
 
     @Column(name = "description", length = 1000)

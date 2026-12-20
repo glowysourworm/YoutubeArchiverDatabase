@@ -30,38 +30,31 @@ public class SearchFilterSqlSerializer
     private final String DATETIME_COMPARISON_GREATERTHANOREQUAL = "%1s >= %2$tY-%2$tm-%2$td %2$tH:%2$tM:%2$tS";
     private final String DATETIME_COMPARISON_EQUAL = "%1s = %2$tY-%2$tm-%2$td %2$tH:%2$tM:%2$tS";
 
-    private boolean result;
-    private String errorMessage;
-
     public SearchFilterSqlSerializer()
     {
-        this.result = true;
-        this.errorMessage = "";
     }
 
-    public void Reset()
-    {
-        this.result = true;
-        this.errorMessage = "";
-    }
-    public String GetErrorMessage()
-    {
-        return this.errorMessage;
-    }
+    /// Creates where clause for SQL query from the provided filter
+    /// @param filter Filter model created from search front-end + <code>SearchFilterInputDeserializer</code>
+    /// @return The SQL where clause for this filter - which should match the entity type.
     public String Serialize(SearchFilterModel filter)
     {
         var query = "";
 
         for (var term : filter.searchTerms)
         {
+            if (term.fieldName == null ||
+                term.fieldFilter == null ||
+                term.fieldName.isBlank() ||
+                term.fieldFilter.isBlank())
+                continue;
+
             var sqlTerm = CreateSqlTerm(term);
 
             if (sqlTerm == null ||
                 sqlTerm.isBlank())
             {
-                this.result = false;
-                this.errorMessage = "Error creating search filter";
-                return null;
+                continue;
             }
 
             query += sqlTerm;
@@ -91,14 +84,20 @@ public class SearchFilterSqlSerializer
                 break;
             case NumberComparison:
                 sqlTerm = CreateNumberComparison(term);
+                break;
             case DateComparison:
                 sqlTerm = CreateDateTimeComparison(term);
+                break;
             case TimeComparison:
                 sqlTerm = CreateTimeComparison(term);
+                break;
             case Boolean:
                 sqlTerm = String.format("%1s = %2s", term.fieldName, term.fieldFilter);
+                break;
             case StringFilter:
-                sqlTerm = String.format("%1s LIKE '%%%2s%%'", term.fieldName, term.fieldFilter);
+                // Format escape %%%2s%% left a space in front of the term
+                sqlTerm = String.format("%1s LIKE '%2s'", term.fieldName, "%" + term.fieldFilter + "%");
+                break;
             default:
                 throw new  IllegalArgumentException("Unhandled search filter field operation type");
         }

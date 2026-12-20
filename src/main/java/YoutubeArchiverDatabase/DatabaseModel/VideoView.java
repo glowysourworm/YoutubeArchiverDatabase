@@ -58,7 +58,7 @@ public class VideoView extends YoutubeArchiverViewBase
     public String channelId;
 
     @Column(name = "title", length = 100)
-    @DataColumn(displayName = "Title", defaultColumn = true, order = 0)
+    @DataColumn(displayName = "Title", defaultColumn = true, order = 0, isDefaultSearch = true)
     public String title;
 
     @Column(name = "imageURL", length = 3000)

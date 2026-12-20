@@ -88,7 +88,7 @@ public class ChannelView extends YoutubeArchiverViewBase
     public Boolean verified;
 
     @Column(name = "title", nullable = false, length = 500)
-    @DataColumn(displayName = "Title", defaultColumn = true, order = 0)
+    @DataColumn(displayName = "Title", defaultColumn = true, order = 0, isDefaultSearch = true)
     public String title;
 
     @Column(name = "thumbnailURL", length = 3000)

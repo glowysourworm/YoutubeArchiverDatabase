@@ -3,6 +3,8 @@ package YoutubeArchiverDatabase.Service;
 import YoutubeArchiverDatabase.Configuration.YoutubeArchiverConfiguration;
 import YoutubeArchiverDatabase.DatabaseModel.*;
 import YoutubeArchiverDatabase.IYoutubeArchiverInitializer;
+import YoutubeArchiverDatabase.Service.ServiceModel.EntityPagedRequest;
+import YoutubeArchiverDatabase.Service.ServiceModel.EntityPagedResult;
 import YoutubeArchiverDatabase.Service.ServiceModel.ServiceRunnerTypes;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.LiveChat.YoutubeLiveChat;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.VideoMetadata.YoutubeVideoMetadata;
@@ -39,6 +41,30 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
         {
             ApplicationLog.System().Error("Error reading entity data from database:  " + e.getMessage(), e).Publish();
             return new ArrayList<>();
+        }
+    }
+    public <T extends YoutubeArchiverEntityBase> EntityPagedResult<T> GetEntities(EntityPagedRequest<T> request)
+    {
+        CheckInitialization();
+
+        try(var connection = new YoutubeArchiverDatabaseConnection(this.configuration))
+        {
+            // Serialize Search Filter
+            var serializer = new SearchFilterSqlSerializer();
+
+            // Create Where Clause:  If there is an error this will return null
+            var whereClause = serializer.Serialize(request.searchModel);
+
+            // Default (no where clause)
+            if (whereClause == null || whereClause.isBlank())
+                return connection.GetEntitiesPaged(request.entityType, request.pageNumber, request.pageSize);
+
+            return connection.GetEntitiesPaged(request.entityType, whereClause, request.pageNumber, request.pageSize);
+        }
+        catch (Exception e)
+        {
+            ApplicationLog.System().Error("Error reading entity data from database:  " + e.getMessage(), e).Publish();
+            return new EntityPagedResult<>(new ArrayList<>(), 0, 0,0, 0, request.pageSize);
         }
     }
 
