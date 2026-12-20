@@ -1,9 +1,6 @@
 package YoutubeArchiverDatabase.DatabaseModel;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import org.hibernate.annotations.Immutable;
 
 import java.time.Instant;
@@ -11,305 +8,146 @@ import java.time.LocalTime;
 
 @Entity
 @Immutable
+@Access(AccessType.FIELD)
 @Table(name = "videoview", schema = "youtubearchiver")
 public class VideoView extends YoutubeArchiverViewBase
 {
     @Id
     @Column(name = "id", nullable = false, length = 100)
-    private String id;
+    @DataColumn(displayName = "Id")
+    public String id;
 
     @Column(name = "unread", nullable = false)
-    private Boolean unread;
+    @DataColumn(displayName = "Unread", rowStyle = "unread")
+    public Boolean unread;
 
     @Column(name = "important", nullable = false)
-    private Boolean important;
+    @DataColumn(displayName = "Important", rowStyle = "important")
+    public Boolean important;
 
     @Column(name = "suspicious", nullable = false)
-    private Boolean suspicious;
+    @DataColumn(displayName = "Suspicious", rowStyle = "suspicious")
+    public Boolean suspicious;
 
     @Column(name = "malicious", nullable = false)
-    private Boolean malicious;
+    @DataColumn(displayName = "Malicious", rowStyle = "malicious")
+    public Boolean malicious;
 
     @Column(name = "dateCreated", nullable = false)
-    private Instant dateCreated;
+    @DataColumn(displayName = "Date Created")
+    public Instant dateCreated;
 
     @Column(name = "dateModified", nullable = false)
-    private Instant dateModified;
+    @DataColumn(displayName = "Date Modified")
+    public Instant dateModified;
 
     @Column(name = "dateDeleted")
-    private Instant dateDeleted;
+    @DataColumn(displayName = "Date Deleted")
+    public Instant dateDeleted;
 
     @Column(name = "apiCreated", nullable = false)
-    private Boolean apiCreated;
+    @DataColumn(displayName = "Google API")
+    public Boolean apiCreated;
 
     @Column(name = "hashValue", nullable = false, length = 1000)
-    private String hashValue;
+    @DataColumn(displayName = "Hash Value")
+    public String hashValue;
 
     @Column(name = "channelId", nullable = false, length = 100)
-    private String channelId;
+    @DataColumn(displayName = "Channel Id")
+    public String channelId;
 
     @Column(name = "title", length = 100)
-    private String title;
+    @DataColumn(displayName = "Title", defaultColumn = true, order = 0)
+    public String title;
 
     @Column(name = "imageURL", length = 3000)
-    private String imageURL;
+    @DataColumn(displayName = "Image")
+    public String imageURL;
 
     @Column(name = "duration")
-    private LocalTime duration;
+    @DataColumn(displayName = "Duration")
+    public LocalTime duration;
 
     @Column(name = "viewCount")
-    private Integer viewCount;
+    @DataColumn(displayName = "Views", defaultColumn = true, order = 1)
+    public Integer viewCount;
 
     @Column(name = "likeCount")
-    private Integer likeCount;
+    @DataColumn(displayName = "Likes", defaultColumn = true, order = 2)
+    public Integer likeCount;
 
     @Column(name = "commentCount")
-    private Integer commentCount;
+    @DataColumn(displayName = "Comments", defaultColumn = true, order = 3)
+    public Integer commentCount;
 
     @Column(name = "isLive")
-    private Boolean isLive;
+    @DataColumn(displayName = "Is Live")
+    public Boolean isLive;
 
     @Column(name = "wasLive")
-    private Boolean wasLive;
+    @DataColumn(displayName = "Was Live")
+    public Boolean wasLive;
 
     @Column(name = "isDownloaded")
-    private Boolean isDownloaded;
+    @DataColumn(displayName = "Downloaded")
+    public Boolean isDownloaded;
 
     @Column(name = "isAudioOnlyDownload")
-    private Boolean isAudioOnlyDownload;
+    @DataColumn(displayName = "Audio Only")
+    public Boolean isAudioOnlyDownload;
 
     @Column(name = "formatExtension", length = 30)
-    private String formatExtension;
+    @DataColumn(displayName = "Format")
+    public String formatExtension;
 
     @Column(name = "fullTitle", length = 300)
-    private String fullTitle;
+    @DataColumn(displayName = "Full Title")
+    public String fullTitle;
 
     @Column(name = "categories", length = 300)
-    private String categories;
+    @DataColumn(displayName = "Categories")
+    public String categories;
+
     @Column(name = "descriptionFileName", length = 300)
-    private String descriptionFileName;
+    @DataColumn(displayName = "Description File")
+    public String descriptionFileName;
+
     @Column(name = "formatId", length = 20)
-    private String formatId;
+    @DataColumn(displayName = "Format Id")
+    public String formatId;
+
     @Column(name = "formatName", length = 100)
-    private String formatName;
+    @DataColumn(displayName = "Format")
+    public String formatName;
+
     @Column(name = "formatsFileName", length = 300)
-    private String formatsFileName;
+    @DataColumn(displayName = "Format Info File")
+    public String formatsFileName;
+
     @Column(name = "liveStatus", length = 50)
-    private String liveStatus;
+    @DataColumn(displayName = "Live Status")
+    public String liveStatus;
+
     @Column(name = "mediaFileName", length = 300)
-    private String mediaFileName;
+    @DataColumn(displayName = "Media File", defaultColumn = true, order = 4)
+    public String mediaFileName;
+
     @Column(name = "subtitlesFileName", length = 300)
-    private String subtitlesFileName;
+    @DataColumn(displayName = "Subtitle Info File")
+    public String subtitlesFileName;
+
     @Column(name = "tags", length = 300)
-    private String tags;
+    @DataColumn(displayName = "Tags")
+    public String tags;
+
     @Column(name = "subscribed")
-    private Boolean subscribed;
+    @DataColumn(displayName = "Subscribed", rowStyle = "subscribed")
+    public Boolean subscribed;
+
     @Column(name = "owned")
-    private Boolean owned;
-
-    public String getId()
-    {
-        return id;
-    }
-
-    public Boolean getUnread()
-    {
-        return unread;
-    }
-
-    public Boolean getImportant()
-    {
-        return important;
-    }
-
-    public Boolean getSuspicious()
-    {
-        return suspicious;
-    }
-
-    public Boolean getMalicious()
-    {
-        return malicious;
-    }
-
-    public Instant getDateCreated()
-    {
-        return dateCreated;
-    }
-
-    public Instant getDateModified()
-    {
-        return dateModified;
-    }
-
-    public Instant getDateDeleted()
-    {
-        return dateDeleted;
-    }
-
-    public Boolean getApiCreated()
-    {
-        return apiCreated;
-    }
-
-    public String getHashValue()
-    {
-        return hashValue;
-    }
-
-    public String getChannelId()
-    {
-        return channelId;
-    }
-
-    public String getTitle()
-    {
-        return title;
-    }
-
-    public String getImageURL()
-    {
-        return imageURL;
-    }
-
-    public LocalTime getDuration()
-    {
-        return duration;
-    }
-
-    public Integer getViewCount()
-    {
-        return viewCount;
-    }
-
-    public Integer getLikeCount()
-    {
-        return likeCount;
-    }
-
-    public Integer getCommentCount()
-    {
-        return commentCount;
-    }
-
-    public Boolean getIsLive()
-    {
-        return isLive;
-    }
-
-    public Boolean getWasLive()
-    {
-        return wasLive;
-    }
-
-    public Boolean getIsDownloaded()
-    {
-        return isDownloaded;
-    }
-
-    public Boolean getIsAudioOnlyDownload()
-    {
-        return isAudioOnlyDownload;
-    }
-
-    public String getFormatExtension()
-    {
-        return formatExtension;
-    }
-
-    public String getFullTitle()
-    {
-        return fullTitle;
-    }
-
-    public String getCategories()
-    {
-        return categories;
-    }
-    public void setCategories(String categories)
-    {
-        this.categories = categories;
-    }
-    public String getDescriptionFileName()
-    {
-        return descriptionFileName;
-    }
-    public void setDescriptionFileName(String descriptionFileName)
-    {
-        this.descriptionFileName = descriptionFileName;
-    }
-    public String getFormatId()
-    {
-        return formatId;
-    }
-    public void setFormatId(String formatId)
-    {
-        this.formatId = formatId;
-    }
-    public String getFormatName()
-    {
-        return formatName;
-    }
-    public void setFormatName(String formatName)
-    {
-        this.formatName = formatName;
-    }
-    public String getFormatsFileName()
-    {
-        return formatsFileName;
-    }
-    public void setFormatsFileName(String formatsFileName)
-    {
-        this.formatsFileName = formatsFileName;
-    }
-    public String getLiveStatus()
-    {
-        return liveStatus;
-    }
-    public void setLiveStatus(String liveStatus)
-    {
-        this.liveStatus = liveStatus;
-    }
-    public String getMediaFileName()
-    {
-        return mediaFileName;
-    }
-    public void setMediaFileName(String mediaFileName)
-    {
-        this.mediaFileName = mediaFileName;
-    }
-    public String getSubtitlesFileName()
-    {
-        return subtitlesFileName;
-    }
-    public void setSubtitlesFileName(String subtitlesFileName)
-    {
-        this.subtitlesFileName = subtitlesFileName;
-    }
-    public String getTags()
-    {
-        return tags;
-    }
-    public void setTags(String tags)
-    {
-        this.tags = tags;
-    }
-    public Boolean getSubscribed()
-    {
-        return subscribed;
-    }
-    public void setSubscribed(Boolean subscribed)
-    {
-        this.subscribed = subscribed;
-    }
-    public Boolean getOwned()
-    {
-        return owned;
-    }
-    public void setOwned(Boolean owned)
-    {
-        this.owned = owned;
-    }
+    @DataColumn(displayName = "Owned", rowStyle = "owned")
+    public Boolean owned;
 
     /// This will return the primary key (the use of the base class overlapped with integer primary keys). This
     /// could be changed in the future when the database gets refactored.
@@ -326,6 +164,54 @@ public class VideoView extends YoutubeArchiverViewBase
     public String GetName()
     {
         return this.title;
+    }
+
+    @Override
+    public Boolean getApiCreated()
+    {
+        return this.apiCreated;
+    }
+
+    @Override
+    public Instant getDateCreated()
+    {
+        return this.dateCreated;
+    }
+
+    @Override
+    public Instant getDateModified()
+    {
+        return this.dateModified;
+    }
+
+    @Override
+    public Instant getDateDeleted()
+    {
+        return this.dateDeleted;
+    }
+
+    @Override
+    public Boolean getUnread()
+    {
+        return this.unread;
+    }
+
+    @Override
+    public Boolean getImportant()
+    {
+        return this.important;
+    }
+
+    @Override
+    public Boolean getSuspicious()
+    {
+        return this.suspicious;
+    }
+
+    @Override
+    public Boolean getMalicious()
+    {
+        return this.malicious;
     }
 
     @Override

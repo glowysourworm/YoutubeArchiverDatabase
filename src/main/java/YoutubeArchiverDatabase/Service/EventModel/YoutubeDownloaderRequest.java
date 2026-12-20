@@ -54,9 +54,9 @@ public class YoutubeDownloaderRequest
             case YoutubeDownloaderRunType.VideoSubtitleList:
             case YoutubeDownloaderRunType.VideoDownload:
             case YoutubeDownloaderRunType.VideoAudioDownload:
-                return new YoutubeDownloaderRequest(runType, browserType, runner.getTargetId(), null, null, runner.getIncludeComments(), runner.getIncludeDescription(), runner.getIncludeSubtitles());
+                return new YoutubeDownloaderRequest(runType, browserType, runner.targetId, null, null, runner.includeComments, runner.includeDescription, runner.includeSubtitles);
             case YoutubeDownloaderRunType.ChannelVideoList:
-                return new YoutubeDownloaderRequest(runType, browserType, null, runner.getTargetId(), null, runner.getIncludeComments(), runner.getIncludeDescription(), runner.getIncludeSubtitles());
+                return new YoutubeDownloaderRequest(runType, browserType, null, runner.targetId, null, runner.includeComments, runner.includeDescription, runner.includeSubtitles);
             default:
                 throw new  IllegalArgumentException("Unknown runType: " + runType);
         }

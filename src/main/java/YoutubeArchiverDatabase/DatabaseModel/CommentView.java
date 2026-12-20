@@ -1,146 +1,80 @@
 package YoutubeArchiverDatabase.DatabaseModel;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import org.hibernate.annotations.Immutable;
 
 import java.time.Instant;
 
 @Entity
 @Immutable
+@Access(AccessType.FIELD)
 @Table(name = "commentview", schema = "youtubearchiver")
 public class CommentView extends YoutubeArchiverViewBase
 {
     @Id
     @Column(name = "id", nullable = false, length = 100)
-    private String id;
+    @DataColumn(displayName = "Id")
+    public String id;
 
     @Column(name = "parentId", length = 100)
-    private String parentId;
+    @DataColumn(displayName = "Parent Id")
+    public String parentId;
 
     @Column(name = "userId", nullable = false, length = 100)
-    private String userId;
+    @DataColumn(displayName = "User Id", defaultColumn = true, order = 1)
+    public String userId;
 
     @Column(name = "channelId", nullable = false, length = 100)
-    private String channelId;
+    @DataColumn(displayName = "Channel Id")
+    public String channelId;
 
     @Column(name = "videoId", nullable = false, length = 100)
-    private String videoId;
+    @DataColumn(displayName = "Video Id")
+    public String videoId;
 
     @Column(name = "text", length = 10000)
-    private String text;
+    @DataColumn(displayName = "Text", defaultColumn = true, order = 0)
+    public String text;
 
     @Column(name = "unread", nullable = false)
-    private Boolean unread;
+    @DataColumn(displayName = "Unread", rowStyle = "unread")
+    public Boolean unread;
 
     @Column(name = "important", nullable = false)
-    private Boolean important;
+    @DataColumn(displayName = "Important", rowStyle = "important")
+    public Boolean important;
 
     @Column(name = "suspicious", nullable = false)
-    private Boolean suspicious;
+    @DataColumn(displayName = "Suspicious", rowStyle = "suspicious")
+    public Boolean suspicious;
 
     @Column(name = "malicious", nullable = false)
-    private Boolean malicious;
+    @DataColumn(displayName = "Malicious", rowStyle = "malicious")
+    public Boolean malicious;
 
     @Column(name = "dateDeletedOnline")
-    private Instant dateDeletedOnline;
+    @DataColumn(displayName = "Date Deleted Online", defaultColumn = true, order = 4)
+    public Instant dateDeletedOnline;
 
     @Column(name = "dateCreated", nullable = false)
-    private Instant dateCreated;
+    @DataColumn(displayName = "Date Created", defaultColumn = true, order = 2)
+    public Instant dateCreated;
 
     @Column(name = "dateModified", nullable = false)
-    private Instant dateModified;
+    @DataColumn(displayName = "Date Modified", defaultColumn = true, order = 3)
+    public Instant dateModified;
 
     @Column(name = "dateDeleted")
-    private Instant dateDeleted;
+    @DataColumn(displayName = "Date Deleted")
+    public Instant dateDeleted;
 
     @Column(name = "apiCreated", nullable = false)
-    private Boolean apiCreated;
+    @DataColumn(displayName = "Google API")
+    public Boolean apiCreated;
 
     @Column(name = "hashValue", nullable = false, length = 1000)
-    private String hashValue;
-
-    public String getId()
-    {
-        return id;
-    }
-
-    public String getParentId()
-    {
-        return parentId;
-    }
-
-    public String getUserId()
-    {
-        return userId;
-    }
-
-    public String getChannelId()
-    {
-        return channelId;
-    }
-
-    public String getVideoId()
-    {
-        return videoId;
-    }
-
-    public String getText()
-    {
-        return text;
-    }
-
-    public Boolean getUnread()
-    {
-        return unread;
-    }
-
-    public Boolean getImportant()
-    {
-        return important;
-    }
-
-    public Boolean getSuspicious()
-    {
-        return suspicious;
-    }
-
-    public Boolean getMalicious()
-    {
-        return malicious;
-    }
-
-    public Instant getDateDeletedOnline()
-    {
-        return dateDeletedOnline;
-    }
-
-    public Instant getDateCreated()
-    {
-        return dateCreated;
-    }
-
-    public Instant getDateModified()
-    {
-        return dateModified;
-    }
-
-    public Instant getDateDeleted()
-    {
-        return dateDeleted;
-    }
-
-    public Boolean getApiCreated()
-    {
-        return apiCreated;
-    }
-
-    public String getHashValue()
-    {
-        return hashValue;
-    }
+    @DataColumn(displayName = "Hash Value")
+    public String hashValue;
 
     /// This will return the primary key (the use of the base class overlapped with integer primary keys). This
     /// could be changed in the future when the database gets refactored.
@@ -157,5 +91,59 @@ public class CommentView extends YoutubeArchiverViewBase
     public String GetName()
     {
         return this.id;
+    }
+
+    @Override
+    public Boolean getApiCreated()
+    {
+        return this.apiCreated;
+    }
+
+    @Override
+    public Instant getDateCreated()
+    {
+        return this.dateCreated;
+    }
+
+    @Override
+    public Instant getDateModified()
+    {
+        return this.dateModified;
+    }
+
+    @Override
+    public Instant getDateDeleted()
+    {
+        return this.dateDeleted;
+    }
+
+    @Override
+    public Boolean getUnread()
+    {
+        return this.unread;
+    }
+
+    @Override
+    public Boolean getImportant()
+    {
+        return this.important;
+    }
+
+    @Override
+    public Boolean getSuspicious()
+    {
+        return this.suspicious;
+    }
+
+    @Override
+    public Boolean getMalicious()
+    {
+        return this.malicious;
+    }
+
+    @Override
+    public Instant getDateDeletedOnline()
+    {
+        return this.dateDeletedOnline;
     }
 }

@@ -17,6 +17,8 @@ module YoutubeArchiverDatabase {
     requires com.google.api.client.json.gson;
     requires google.cloud.cloudquotas;
     requires jdk.httpserver;
+    requires jsr305;
+    requires org.jspecify;
 
     // Jakarta / Hibernate Issue:  It's trying to reflect the private fields rather that use the properties. So,
     //                             instead of making them public, we'll follow the suggested route of "opening the

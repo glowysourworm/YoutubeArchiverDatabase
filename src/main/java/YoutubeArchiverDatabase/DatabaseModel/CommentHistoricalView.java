@@ -1,112 +1,48 @@
 package YoutubeArchiverDatabase.DatabaseModel;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import org.hibernate.annotations.Immutable;
 
 import java.time.Instant;
 
 @Entity
 @Immutable
+@Access(AccessType.FIELD)
 @Table(name = "commenthistoricalview", schema = "youtubearchiver")
 public class CommentHistoricalView extends YoutubeArchiverViewBase
 {
     @Id
     @Column(name = "id", nullable = false, length = 100)
-    private String id;
+    @DataColumn(displayName = "Id")
+    public String id;
 
     @Column(name = "commentId", nullable = false, length = 100)
-    private String commentId;
+    @DataColumn(displayName = "Comment Id")
+    public String commentId;
 
     @Column(name = "text", length = 10000)
-    private String text;
+    @DataColumn(displayName = "Text", defaultColumn = true, order = 0)
+    public String text;
 
     @Column(name = "dateCreated", nullable = false)
-    private Instant dateCreated;
+    @DataColumn(displayName = "Date Created", defaultColumn = true, order = 1)
+    public Instant dateCreated;
 
     @Column(name = "dateModified", nullable = false)
-    private Instant dateModified;
+    @DataColumn(displayName = "Date Modified", defaultColumn = true, order = 2)
+    public Instant dateModified;
 
     @Column(name = "dateDeleted")
-    private Instant dateDeleted;
+    @DataColumn(displayName = "Date Deleted")
+    public Instant dateDeleted;
 
     @Column(name = "apiCreated", nullable = false)
-    private Boolean apiCreated;
+    @DataColumn(displayName = "Google API")
+    public Boolean apiCreated;
 
     @Column(name = "hashValue", nullable = false, length = 1000)
-    private String hashValue;
-
-    public String getId()
-    {
-        return id;
-    }
-
-    public String getCommentId()
-    {
-        return commentId;
-    }
-
-    public String getText()
-    {
-        return text;
-    }
-
-    public Instant getDateCreated()
-    {
-        return dateCreated;
-    }
-
-    public Instant getDateModified()
-    {
-        return dateModified;
-    }
-
-    public Instant getDateDeleted()
-    {
-        return dateDeleted;
-    }
-
-    @Override
-    public Boolean getUnread()
-    {
-        return false;
-    }
-
-    @Override
-    public Boolean getImportant()
-    {
-        return false;
-    }
-
-    @Override
-    public Boolean getSuspicious()
-    {
-        return false;
-    }
-
-    @Override
-    public Boolean getMalicious()
-    {
-        return false;
-    }
-
-    @Override
-    public Instant getDateDeletedOnline()
-    {
-        return null;
-    }
-
-    public Boolean getApiCreated()
-    {
-        return this.apiCreated;
-    }
-
-    public String getHashValue()
-    {
-        return this.hashValue;
-    }
+    @DataColumn(displayName = "Hash Value")
+    public String hashValue;
 
     /// This will return the primary key (the use of the base class overlapped with integer primary keys). This
     /// could be changed in the future when the database gets refactored.
@@ -115,13 +51,67 @@ public class CommentHistoricalView extends YoutubeArchiverViewBase
     @Override
     public String GetId()
     {
-        return this.getId();
+        return this.id;
     }
 
     /// This will be a display name for any derived entity
     @Override
     public String GetName()
     {
-        return this.getId();
+        return this.id;
+    }
+
+    @Override
+    public Boolean getApiCreated()
+    {
+        return this.apiCreated;
+    }
+
+    @Override
+    public Instant getDateCreated()
+    {
+        return this.dateCreated;
+    }
+
+    @Override
+    public Instant getDateModified()
+    {
+        return this.dateModified;
+    }
+
+    @Override
+    public Instant getDateDeleted()
+    {
+        return this.dateDeleted;
+    }
+
+    @Override
+    public Boolean getUnread()
+    {
+        return null;
+    }
+
+    @Override
+    public Boolean getImportant()
+    {
+        return null;
+    }
+
+    @Override
+    public Boolean getSuspicious()
+    {
+        return null;
+    }
+
+    @Override
+    public Boolean getMalicious()
+    {
+        return null;
+    }
+
+    @Override
+    public Instant getDateDeletedOnline()
+    {
+        return null;
     }
 }

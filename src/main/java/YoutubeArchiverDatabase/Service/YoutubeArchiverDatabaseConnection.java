@@ -525,7 +525,7 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
 
             // Hash Value:  This carries the relevant information about what values we're tracking
             //              for "what constitutes modification" of the entity
-            trackedEntity.setHashValue(YoutubeEntityHashCalculator.CreateHashValue(entity));
+            trackedEntity.hashValue = YoutubeEntityHashCalculator.CreateHashValue(entity);
 
             // Table Hierarchy: Tracked Entity <- Entity X
             return Add(session, trackedEntity) &&
@@ -544,7 +544,7 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
                 throw new RuntimeException("TrackedEntity missing for comment: " + existing.GetId());
             }
 
-            var oldHashValue = trackedEntity.getHashValue();
+            var oldHashValue = trackedEntity.hashValue;
             var newHashValue = YoutubeEntityHashCalculator.CreateHashValue(entity);
 
             // Tracked Entity:  Update the hash value
@@ -554,8 +554,8 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
                 existing = YoutubeEntityMapper.Map(entity);
 
                 // Tracked Entity: Update tracking information
-                trackedEntity.setHashValue(newHashValue);
-                trackedEntity.setDateModified(Instant.now());
+                trackedEntity.hashValue = newHashValue;
+                trackedEntity.dateModified = Instant.now();
 
                 // Table Hierarchy: Tracked Entity <- Entity X
                 return Update(session, trackedEntity) &&
@@ -603,7 +603,7 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
 
                 // Hash Value:  This carries the relevant information about what values we're tracking
                 //              for "what constitutes modification" of the entity
-                trackedEntity.setHashValue(YoutubeEntityHashCalculator.CreateHashValue(entity));
+                trackedEntity.hashValue = YoutubeEntityHashCalculator.CreateHashValue(entity);
 
                 addResult &= Add(session, trackedEntity);
             }
@@ -613,7 +613,7 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
                 onlineEntity = new OnlineEntity(entity.GetId());
 
                 // Online Entity:  Mark Unread
-                onlineEntity.setUnread(true);
+                onlineEntity.unread = true;
 
                 addResult &= Add(session, onlineEntity);
             }
@@ -640,7 +640,7 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
                 throw new RuntimeException("OnlineEntity missing for entity: " + existing.GetId());
             }
 
-            var oldHashValue = trackedEntity.getHashValue();
+            var oldHashValue = trackedEntity.hashValue;
             var newHashValue = YoutubeEntityHashCalculator.CreateHashValue(entity);
 
             // Tracked Entity:  Update the hash value
@@ -650,11 +650,11 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
                 existing = YoutubeEntityMapper.Map(entity);
 
                 // Tracked Entity: Update tracking information
-                trackedEntity.setHashValue(newHashValue);
-                trackedEntity.setDateModified(Instant.now());
+                trackedEntity.hashValue = newHashValue;
+                trackedEntity.dateModified = Instant.now();
 
                 // Online Entity:  Mark Unread
-                onlineEntity.setUnread(true);
+                onlineEntity.unread = true;
 
                 // Table Hierarchy: Tracked Entity <- Online Entity <- Entity X
                 return Update(session, trackedEntity) &&
@@ -684,10 +684,10 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
 
             // Hash Value:  This carries the relevant information about what values we're tracking
             //              for "what constitutes modification" of the entity
-            trackedEntity.setHashValue(YoutubeEntityHashCalculator.CreateHashValue(commentData));
+            trackedEntity.hashValue = YoutubeEntityHashCalculator.CreateHashValue(commentData);
 
             // Online Entity:  Mark Unread
-            onlineEntity.setUnread(true);
+            onlineEntity.unread = true;
 
             // Table Hierarchy: Tracked Entity <- Online Entity <- Entity X
             return Add(session, trackedEntity) &&
@@ -714,7 +714,7 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
             }
 
             // Tracked Entity:  Compare hash values
-            var oldHashValue = trackedEntity.getHashValue();
+            var oldHashValue = trackedEntity.hashValue;
             var newHashValue = YoutubeEntityHashCalculator.CreateHashValue(commentData);
 
             // -> Create Comment History
@@ -727,21 +727,21 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
                 var historicalComment = new YoutubeCommentHistorical();
 
                 // -> ID is consistent for the hierarchy
-                historicalComment.setTrackedEntityId(historicalCommentTrackedEntity.getId());
+                historicalComment.trackedEntityId = historicalCommentTrackedEntity.id;
 
                 // -> Map Tracking Information (for this historical comment)
-                historicalCommentTrackedEntity.setApiCreated(trackedEntity.getApiCreated());
-                historicalCommentTrackedEntity.setDateDeleted(null);
+                historicalCommentTrackedEntity.apiCreated = trackedEntity.apiCreated;
+                historicalCommentTrackedEntity.dateDeleted = null;
 
                 // -> Map properties from current comment
-                historicalComment.setText(comment.getText());
+                historicalComment.text = comment.text;
 
                 // Hash Value:  Create tracking information for the historical comment
-                historicalCommentTrackedEntity.setHashValue(YoutubeEntityHashCalculator.CreateHashValue(historicalComment));   // Calculate hash value
+                historicalCommentTrackedEntity.hashValue = YoutubeEntityHashCalculator.CreateHashValue(historicalComment);   // Calculate hash value
 
                 // Validate
                 if (!entityValidator.Validate(historicalComment) ||
-                        !entityValidator.Validate(historicalCommentTrackedEntity))
+                    !entityValidator.Validate(historicalCommentTrackedEntity))
                 {
                     ApplicationLog.Database().Error(entityValidator.GetLastValidationMessage());
                     return false;
@@ -758,10 +758,10 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
                 comment = YoutubeEntityMapper.Map(commentData);
 
                 // Tracked Entity: Update the modification date
-                trackedEntity.setDateModified(Instant.now());
+                trackedEntity.dateModified = Instant.now();
 
                 // Online Entity:  Set "unread" to notify user of change
-                onlineEntity.setUnread(true);
+                onlineEntity.unread = true;
 
                 // Table Hierarchy: Tracked Entity <- Online Entity <- Entity X
                 return Update(session, trackedEntity) &&

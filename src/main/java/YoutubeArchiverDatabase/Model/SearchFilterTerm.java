@@ -2,17 +2,13 @@ package YoutubeArchiverDatabase.Model;
 
 public class SearchFilterTerm
 {
-    // Search / Filter: The three enumerations show what this term will do
-    //                  when it is evaluated. The field will then be filtered
-    //                  accordingly.
+    // Search / Filter: The search filter lists terms with the following format
     //
-    //                  This must be translated into SQL syntax; and so will
-    //                  be done at a later date. The skeleton of it will be
-    //                  put for the front end and service design.
+    //                  [field]:[filter] (AND / OR) [field]:[filter] ...
     //
-
-    public SearchFilterTerm leftOperand;
-    public SearchFilterTerm rightOperand;
+    //                  This must be translated into SQL syntax; and applied to
+    //                  entities or views.
+    //
 
     public SearchFilterBinaryOperator binaryOperation;
     public SearchFilterFieldOperator fieldOperation;
@@ -20,14 +16,13 @@ public class SearchFilterTerm
 
     public String fieldName;
     public String fieldFilter;
+    public String rawString;
 
     public SearchFilterTerm()
     {
         this.binaryOperation = SearchFilterBinaryOperator.NONE;
         this.fieldOperation = SearchFilterFieldOperator.None;
         this.fieldComparison = SearchFilterComparison.None;
-        this.leftOperand = new SearchFilterTerm();
-        this.rightOperand = new SearchFilterTerm();
         this.fieldName = "";
         this.fieldFilter = "";
     }

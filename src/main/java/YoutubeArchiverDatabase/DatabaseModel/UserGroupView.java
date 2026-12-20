@@ -1,112 +1,48 @@
 package YoutubeArchiverDatabase.DatabaseModel;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import org.hibernate.annotations.Immutable;
 
 import java.time.Instant;
 
 @Entity
 @Immutable
+@Access(AccessType.FIELD)
 @Table(name = "usergroupview", schema = "youtubearchiver")
 public class UserGroupView extends YoutubeArchiverViewBase
 {
     @Id
     @Column(name = "id", nullable = false, length = 100)
-    private String id;
+    @DataColumn(displayName = "Id")
+    public String id;
 
     @Column(name = "name", nullable = false, length = 100)
-    private String name;
+    @DataColumn(displayName = "Name", defaultColumn = true, order = 0)
+    public String name;
 
     @Column(name = "description", length = 1000)
-    private String description;
+    @DataColumn(displayName = "Description")
+    public String description;
 
     @Column(name = "dateCreated", nullable = false)
-    private Instant dateCreated;
+    @DataColumn(displayName = "Date Created", defaultColumn = true, order = 1)
+    public Instant dateCreated;
 
     @Column(name = "dateModified", nullable = false)
-    private Instant dateModified;
+    @DataColumn(displayName = "Date Modified", defaultColumn = true, order = 2)
+    public Instant dateModified;
 
     @Column(name = "dateDeleted")
-    private Instant dateDeleted;
+    @DataColumn(displayName = "Date Deleted")
+    public Instant dateDeleted;
 
     @Column(name = "apiCreated", nullable = false)
-    private Boolean apiCreated;
+    @DataColumn(displayName = "Google API")
+    public Boolean apiCreated;
 
     @Column(name = "hashValue", nullable = false, length = 1000)
-    private String hashValue;
-
-    public String getId()
-    {
-        return id;
-    }
-
-    public String getName()
-    {
-        return name;
-    }
-
-    public String getDescription()
-    {
-        return description;
-    }
-
-    public Instant getDateCreated()
-    {
-        return dateCreated;
-    }
-
-    public Instant getDateModified()
-    {
-        return dateModified;
-    }
-
-    public Instant getDateDeleted()
-    {
-        return dateDeleted;
-    }
-
-    public Boolean getApiCreated()
-    {
-        return apiCreated;
-    }
-
-    public String getHashValue()
-    {
-        return hashValue;
-    }
-
-    @Override
-    public Boolean getUnread()
-    {
-        return false;
-    }
-
-    @Override
-    public Boolean getImportant()
-    {
-        return false;
-    }
-
-    @Override
-    public Boolean getSuspicious()
-    {
-        return false;
-    }
-
-    @Override
-    public Boolean getMalicious()
-    {
-        return false;
-    }
-
-    @Override
-    public Instant getDateDeletedOnline()
-    {
-        return null;
-    }
+    @DataColumn(displayName = "HashValue")
+    public String hashValue;
 
     /// This will return the primary key (the use of the base class overlapped with integer primary keys). This
     /// could be changed in the future when the database gets refactored.
@@ -122,6 +58,60 @@ public class UserGroupView extends YoutubeArchiverViewBase
     @Override
     public String GetName()
     {
-        return this.id;
+        return this.name;
+    }
+
+    @Override
+    public Boolean getApiCreated()
+    {
+        return this.apiCreated;
+    }
+
+    @Override
+    public Instant getDateCreated()
+    {
+        return this.dateCreated;
+    }
+
+    @Override
+    public Instant getDateModified()
+    {
+        return this.dateModified;
+    }
+
+    @Override
+    public Instant getDateDeleted()
+    {
+        return this.dateDeleted;
+    }
+
+    @Override
+    public Boolean getUnread()
+    {
+        return null;
+    }
+
+    @Override
+    public Boolean getImportant()
+    {
+        return null;
+    }
+
+    @Override
+    public Boolean getSuspicious()
+    {
+        return null;
+    }
+
+    @Override
+    public Boolean getMalicious()
+    {
+        return null;
+    }
+
+    @Override
+    public Instant getDateDeletedOnline()
+    {
+        return null;
     }
 }

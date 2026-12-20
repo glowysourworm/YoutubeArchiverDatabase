@@ -1,36 +1,15 @@
 package YoutubeArchiverDatabase.DatabaseModel;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 
 import java.time.Instant;
 import java.util.UUID;
 
 @Entity
+@Access(AccessType.FIELD)
 @Table(name = "trackedentity", schema = "youtubearchiver")
 public class TrackedEntity extends YoutubeArchiverEntityBase
 {
-    @Id
-    @Column(name = "id", nullable = false, length = 100)
-    private String id;
-
-    @Column(name = "dateCreated", nullable = false)
-    private Instant dateCreated;
-
-    @Column(name = "dateModified", nullable = false)
-    private Instant dateModified;
-
-    @Column(name = "dateDeleted")
-    private Instant dateDeleted;
-
-    @Column(name = "apiCreated", nullable = false)
-    private Boolean apiCreated;
-
-    @Column(name = "hashValue", nullable = false, length = 1000)
-    private String hashValue;
-
     public TrackedEntity()
     {
         this.id = UUID.randomUUID().toString();
@@ -51,65 +30,30 @@ public class TrackedEntity extends YoutubeArchiverEntityBase
         this.hashValue = "";
     }
 
-    public String getId()
-    {
-        return id;
-    }
+    @Id
+    @Column(name = "id", nullable = false, length = 100)
+    @DataColumn(required = true)
+    public String id;
 
-    public void setId(String id)
-    {
-        this.id = id;
-    }
+    @Column(name = "dateCreated", nullable = false)
+    @DataColumn(required = true)
+    public Instant dateCreated;
 
-    public Instant getDateCreated()
-    {
-        return dateCreated;
-    }
+    @Column(name = "dateModified", nullable = false)
+    @DataColumn(required = true)
+    public Instant dateModified;
 
-    public void setDateCreated(Instant dateCreated)
-    {
-        this.dateCreated = dateCreated;
-    }
+    @Column(name = "dateDeleted")
+    @DataColumn(required = true)
+    public Instant dateDeleted;
 
-    public Instant getDateModified()
-    {
-        return dateModified;
-    }
+    @Column(name = "apiCreated", nullable = false)
+    @DataColumn(required = true)
+    public Boolean apiCreated;
 
-    public void setDateModified(Instant dateModified)
-    {
-        this.dateModified = dateModified;
-    }
-
-    public Instant getDateDeleted()
-    {
-        return dateDeleted;
-    }
-
-    public void setDateDeleted(Instant dateDeleted)
-    {
-        this.dateDeleted = dateDeleted;
-    }
-
-    public Boolean getApiCreated()
-    {
-        return apiCreated;
-    }
-
-    public void setApiCreated(Boolean apiCreated)
-    {
-        this.apiCreated = apiCreated;
-    }
-
-    public String getHashValue()
-    {
-        return hashValue;
-    }
-
-    public void setHashValue(String hashValue)
-    {
-        this.hashValue = hashValue;
-    }
+    @Column(name = "hashValue", nullable = false, length = 1000)
+    @DataColumn(required = true)
+    public String hashValue;
 
     /// This will return the primary key (the use of the base class overlapped with integer primary keys). This
     /// could be changed in the future when the database gets refactored.
@@ -118,13 +62,13 @@ public class TrackedEntity extends YoutubeArchiverEntityBase
     @Override
     public String GetId()
     {
-        return this.getId();
+        return this.id;
     }
 
     /// This will be a display name for any derived entity
     @Override
     public String GetName()
     {
-        return this.getId();
+        return this.id;
     }
 }

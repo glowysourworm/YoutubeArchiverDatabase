@@ -2,16 +2,14 @@ package YoutubeArchiverDatabase.DatabaseModel;
 
 import YoutubeArchiverDatabase.Utility.DateTimeHelpers;
 import com.google.api.client.util.DateTime;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import org.hibernate.annotations.Immutable;
 
 import java.time.Instant;
 
 @Entity
 @Immutable
+@Access(AccessType.FIELD)
 @Table(name = "channelview", schema = "youtubearchiver")
 public class ChannelView extends YoutubeArchiverViewBase
 {
@@ -34,170 +32,80 @@ public class ChannelView extends YoutubeArchiverViewBase
 
     @Id
     @Column(name = "id", nullable = false, length = 100)
-    private String id;
+    @DataColumn(displayName = "Id")
+    public String id;
 
     @Column(name = "unread", nullable = false)
-    private Boolean unread;
+    @DataColumn(displayName = "Unread", rowStyle = "unread")
+    public Boolean unread;
 
     @Column(name = "important", nullable = false)
-    private Boolean important;
+    @DataColumn(displayName = "Important", rowStyle = "important")
+    public Boolean important;
 
     @Column(name = "suspicious", nullable = false)
-    private Boolean suspicious;
+    @DataColumn(displayName = "Suspicious", rowStyle = "suspicious")
+    public Boolean suspicious;
 
     @Column(name = "malicious", nullable = false)
-    private Boolean malicious;
+    @DataColumn(displayName = "Malicious", rowStyle = "malicious")
+    public Boolean malicious;
 
     @Column(name = "dateDeletedOnline")
-    private Instant dateDeletedOnline;
+    @DataColumn(displayName = "Date Deleted Online")
+    public Instant dateDeletedOnline;
 
     @Column(name = "dateCreated", nullable = false)
-    private Instant dateCreated;
+    @DataColumn(displayName = "Date Created", defaultColumn = true, order = 1)
+    public Instant dateCreated;
 
     @Column(name = "dateModified", nullable = false)
-    private Instant dateModified;
+    @DataColumn(displayName = "Date Modified", defaultColumn = true, order = 2)
+    public Instant dateModified;
 
     @Column(name = "dateDeleted")
-    private Instant dateDeleted;
+    @DataColumn(displayName = "Date Deleted")
+    public Instant dateDeleted;
 
     @Column(name = "apiCreated", nullable = false)
-    private Boolean apiCreated;
+    @DataColumn(displayName = "Google API")
+    public Boolean apiCreated;
 
     @Column(name = "hashValue", nullable = false, length = 1000)
-    private String hashValue;
+    @DataColumn(displayName = "Hash Value")
+    public String hashValue;
 
     @Column(name = "description", length = 10000)
-    private String description;
+    @DataColumn(displayName = "Description")
+    public String description;
 
     @Column(name = "followerCount")
-    private Integer followerCount;
+    @DataColumn(displayName = "Followers")
+    public Integer followerCount;
 
     @Column(name = "verified")
-    private Boolean verified;
+    @DataColumn(displayName = "Verified")
+    public Boolean verified;
 
     @Column(name = "title", nullable = false, length = 500)
-    private String title;
+    @DataColumn(displayName = "Title", defaultColumn = true, order = 0)
+    public String title;
 
     @Column(name = "thumbnailURL", length = 3000)
-    private String thumbnailURL;
+    @DataColumn(displayName = "Thumbnail")
+    public String thumbnailURL;
 
     @Column(name = "bannerURL", length = 3000)
-    private String bannerURL;
+    @DataColumn(displayName = "Banner")
+    public String bannerURL;
 
     @Column(name = "subscribed")
-    private Boolean subscribed;
+    @DataColumn(displayName = "Subscribed", rowStyle = "subscribed")
+    public Boolean subscribed;
+
     @Column(name = "owned")
-    private Boolean owned;
-
-    public String getId()
-    {
-        return id;
-    }
-
-    public Boolean getUnread()
-    {
-        return unread;
-    }
-
-    public Boolean getImportant()
-    {
-        return important;
-    }
-
-    public Boolean getSuspicious()
-    {
-        return suspicious;
-    }
-
-    public Boolean getMalicious()
-    {
-        return malicious;
-    }
-
-    public Instant getDateDeletedOnline()
-    {
-        return dateDeletedOnline;
-    }
-
-    public Instant getDateCreated()
-    {
-        return dateCreated;
-    }
-
-    public Instant getDateModified()
-    {
-        return dateModified;
-    }
-
-    public Instant getDateDeleted()
-    {
-        return dateDeleted;
-    }
-
-    public Boolean getApiCreated()
-    {
-        return apiCreated;
-    }
-
-    public String getHashValue()
-    {
-        return hashValue;
-    }
-
-    public String getDescription()
-    {
-        return description;
-    }
-
-    public Integer getFollowerCount()
-    {
-        return followerCount;
-    }
-
-    public Boolean getVerified()
-    {
-        return verified;
-    }
-    public String getTitle()
-    {
-        return title;
-    }
-    public void setTitle(String title)
-    {
-        this.title = title;
-    }
-    public String getThumbnailURL()
-    {
-        return thumbnailURL;
-    }
-    public void setThumbnailURL(String thumbnailURL)
-    {
-        this.thumbnailURL = thumbnailURL;
-    }
-    public String getBannerURL()
-    {
-        return bannerURL;
-    }
-    public void setBannerURL(String bannerURL)
-    {
-        this.bannerURL = bannerURL;
-    }
-    public Boolean getSubscribed()
-    {
-        return subscribed;
-    }
-    public void setSubscribed(Boolean subscribed)
-    {
-        this.subscribed = subscribed;
-    }
-    public Boolean getOwned()
-    {
-        return owned;
-    }
-    public void setOwned(Boolean owned)
-    {
-        this.owned = owned;
-    }
+    @DataColumn(displayName = "Owned", rowStyle = "owned")
+    public Boolean owned;
 
     /// This will return the primary key (the use of the base class overlapped with integer primary keys). This
     /// could be changed in the future when the database gets refactored.
@@ -206,13 +114,67 @@ public class ChannelView extends YoutubeArchiverViewBase
     @Override
     public String GetId()
     {
-        return this.getId();
+        return this.id;
     }
 
     /// This will be a display name for any derived entity
     @Override
     public String GetName()
     {
-        return this.getTitle();
+        return this.title;
+    }
+
+    @Override
+    public Boolean getApiCreated()
+    {
+        return this.apiCreated;
+    }
+
+    @Override
+    public Instant getDateCreated()
+    {
+        return this.dateCreated;
+    }
+
+    @Override
+    public Instant getDateModified()
+    {
+        return this.dateModified;
+    }
+
+    @Override
+    public Instant getDateDeleted()
+    {
+        return this.dateDeleted;
+    }
+
+    @Override
+    public Boolean getUnread()
+    {
+        return this.unread;
+    }
+
+    @Override
+    public Boolean getImportant()
+    {
+        return this.important;
+    }
+
+    @Override
+    public Boolean getSuspicious()
+    {
+        return this.suspicious;
+    }
+
+    @Override
+    public Boolean getMalicious()
+    {
+        return this.malicious;
+    }
+
+    @Override
+    public Instant getDateDeletedOnline()
+    {
+        return this.dateDeletedOnline;
     }
 }

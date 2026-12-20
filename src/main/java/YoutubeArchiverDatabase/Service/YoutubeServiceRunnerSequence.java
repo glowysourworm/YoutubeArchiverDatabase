@@ -117,7 +117,7 @@ public class YoutubeServiceRunnerSequence
         // -> Live Chat
         if ((event.payload.is_live ||
             event.payload.was_live) &&
-            this.serviceRunner.getIncludeLiveChat())
+            this.serviceRunner.includeLiveChat)
         {
             // Update Run Type (video ID already set)
             this.request.setRunType(YoutubeDownloaderRunType.VideoLiveChat);
@@ -125,8 +125,8 @@ public class YoutubeServiceRunnerSequence
         }
 
         // -> Audio Download
-        else if (this.serviceRunner.getIncludeMediaFile() &&
-                this.serviceRunner.getAudioOnly())
+        else if (this.serviceRunner.includeMediaFile &&
+                this.serviceRunner.audioOnly)
         {
             // Update Run Type: Audio (only) Media
             this.request.setRunType(YoutubeDownloaderRunType.VideoAudioDownload);
@@ -134,7 +134,7 @@ public class YoutubeServiceRunnerSequence
         }
 
         // -> Video Download
-        else if (this.serviceRunner.getIncludeMediaFile())
+        else if (this.serviceRunner.includeMediaFile)
         {
             // Update Run Type: Audio (only) Media
             this.request.setRunType(YoutubeDownloaderRunType.VideoDownload);
@@ -196,8 +196,8 @@ public class YoutubeServiceRunnerSequence
         }
 
         // -> Audio Download
-        if (this.serviceRunner.getIncludeMediaFile() &&
-            this.serviceRunner.getAudioOnly())
+        if (this.serviceRunner.includeMediaFile &&
+            this.serviceRunner.audioOnly)
         {
             // Update Run Type: Audio (only) Media
             this.request.setRunType(YoutubeDownloaderRunType.VideoAudioDownload);
@@ -205,7 +205,7 @@ public class YoutubeServiceRunnerSequence
         }
 
         // -> Video Download
-        else if (this.serviceRunner.getIncludeMediaFile())
+        else if (this.serviceRunner.includeMediaFile)
         {
             // Update Run Type: Audio (only) Media
             this.request.setRunType(YoutubeDownloaderRunType.VideoDownload);

@@ -35,12 +35,12 @@ public class ServiceRunnerModel
             throw new IllegalStateException("Service run is already complete! Please initialize new run.");
 
         var deltaSeconds = Duration.between(this.activeStartTime, Instant.now()).getSeconds();
-        var attemptCount = this.activeRunner.getAttemptCount() + 1;
-        var currentAverage = this.activeRunner.getAverageTimeSeconds();
+        var attemptCount = this.activeRunner.attemptCount + 1;
+        var currentAverage = this.activeRunner.averageTimeSeconds;
 
         // Update Running Average
-        this.activeRunner.setAverageTimeSeconds(MathHelpers.CalculateRunningAverage(currentAverage, deltaSeconds, attemptCount));
-        this.activeRunner.setAttemptCount(attemptCount);
+        this.activeRunner.averageTimeSeconds = MathHelpers.CalculateRunningAverage(currentAverage, deltaSeconds, attemptCount);
+        this.activeRunner.attemptCount = attemptCount;
 
         return deltaSeconds;
     }

@@ -30,29 +30,33 @@ public final class StringUtility
 
     public static String[] Split(String theString, char character)
     {
-        return SplitImpl(theString, String.valueOf(character), EnumSet.of(StringSplitOptions.None));
+        return SplitImpl(theString, String.valueOf(character), null, EnumSet.of(StringSplitOptions.None));
     }
     public static String[] Split(String theString, char character, StringSplitOptions options)
     {
-        return SplitImpl(theString, String.valueOf(character), EnumSet.of(options));
+        return SplitImpl(theString, String.valueOf(character),null,  EnumSet.of(options));
     }
     public static String[] Split(String theString, char character, EnumSet<StringSplitOptions> options)
     {
-        return SplitImpl(theString, String.valueOf(character), options);
+        return SplitImpl(theString, String.valueOf(character),null,  options);
     }
     public static String[] Split(String theString, String separator)
     {
-        return SplitImpl(theString, separator,  EnumSet.of(StringSplitOptions.None));
+        return SplitImpl(theString, separator, null,  EnumSet.of(StringSplitOptions.None));
     }
     public static String[] Split(String theString, String separator, StringSplitOptions options)
     {
-        return SplitImpl(theString, separator, EnumSet.of(options));
+        return SplitImpl(theString, separator,null,  EnumSet.of(options));
     }
     public static String[] Split(String theString, String separator, EnumSet<StringSplitOptions> options)
     {
-        return SplitImpl(theString, separator, options);
+        return SplitImpl(theString, separator, null, options);
     }
-    private static String[] SplitImpl(String theString, String separator, EnumSet<StringSplitOptions> options)
+    public static String[] Split(String theString, String separator, String regexConditional, EnumSet<StringSplitOptions> options)
+    {
+        return SplitImpl(theString, separator, regexConditional, options);
+    }
+    private static String[] SplitImpl(String theString, String separator, String regexConditional, EnumSet<StringSplitOptions> options)
     {
         if (theString == null)
             throw new NullPointerException("StringUtility.Split, input string was null");
@@ -74,6 +78,14 @@ public final class StringUtility
 
         for (int index = result.size() - 1; index >= 0; index--)
         {
+            // Conditional:  User Provided Condition
+            if (regexConditional != null &&
+               !result.get(index).matches(regexConditional))
+            {
+                result.remove(index);
+                continue;
+            }
+
             // Options:  TrimEnds
             if (options.contains(StringSplitOptions.TrimEnds))
                 result.set(index, result.get(index).trim());

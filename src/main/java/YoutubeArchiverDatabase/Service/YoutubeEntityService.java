@@ -276,7 +276,7 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
             {
                 // Match by name
                 var found = serviceRunnerTypes.stream()
-                                              .filter(type -> type.getName().equals(enumValue.getName()))
+                                              .filter(type -> type.name.equals(enumValue.getName()))
                                               .findFirst();
 
                 // Add
@@ -285,7 +285,7 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
                     var entity = YoutubeEntityMapper.CreateNew(enumValue);
                     if (!connection.AddUpdate(entity))
                     {
-                        this.initializationMessage = "Error adding entity " + entity.getName() + " to database";
+                        this.initializationMessage = "Error adding entity " + entity.name + " to database";
                         return;
                     }
 
@@ -485,7 +485,7 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
                         ApplicationLog.Database().Error("Insert failed for YoutubeComment:  " + comment.id).Publish();
                     }
 
-                    else if (youtubeComment.getParentId() == null &&
+                    else if (youtubeComment.parentId == null &&
                              comment.parent != null &&
                             !comment.parent.isBlank() &&
                             !comment.parent.equals(YOUTUBE_DOWNLOADER_ROOT_ID))
@@ -498,7 +498,7 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
                         // Update
                         else
                         {
-                            youtubeComment.setParentId(youtubeCommentParent.GetId());
+                            youtubeComment.parentId = youtubeCommentParent.GetId();
                             connection.AddUpdateComment(youtubeComment);
                         }
                     }
@@ -540,14 +540,14 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
             {
                 var youtubeChat = new YoutubeChat();
 
-                youtubeChat.setOnlineEntityId(UUID.randomUUID().toString());
-                youtubeChat.setMessage(chat.messageText);
-                youtubeChat.setPostedTimestamp(chat.messageTimestamp);
-                youtubeChat.setUserChannelId(chat.authorChannelId);
-                youtubeChat.setUserImageUrl(chat.authorImageUrl);
-                youtubeChat.setUserSimpleName(chat.authorSimpleName);
-                youtubeChat.setVideoId(youtubeVideo.GetId());
-                youtubeChat.setVideoTimestamp(chat.videoTimestamp);
+                youtubeChat.onlineEntityId = UUID.randomUUID().toString();
+                youtubeChat.message = chat.messageText;
+                youtubeChat.postedTimestamp = chat.messageTimestamp;
+                youtubeChat.userChannelId =  chat.authorChannelId;
+                youtubeChat.userImageUrl = chat.authorImageUrl;
+                youtubeChat.userSimpleName = chat.authorSimpleName;
+                youtubeChat.videoId = youtubeVideo.onlineEntityId;
+                youtubeChat.videoTimestamp = chat.videoTimestamp;
 
                 if (entityValidator.Validate(youtubeChat))
                     youtubeLiveChats.add(youtubeChat);
@@ -573,9 +573,9 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
             var youtubeVideo = connection.GetEntity(YoutubeVideo.class, videoId);
             var youtubeVideoExt = connection.GetEntity(YoutubeVideoExtension.class, videoId);
 
-            youtubeVideoExt.setMediaFileName(mediaFile.toFile().toString());
-            youtubeVideoExt.setIsDownloaded(true);
-            youtubeVideoExt.setIsAudioOnlyDownload(audioOnly);
+            youtubeVideoExt.mediaFileName = mediaFile.toFile().toString();
+            youtubeVideoExt.isDownloaded = true;
+            youtubeVideoExt.isAudioOnlyDownload = audioOnly;
 
             connection.AddUpdate(youtubeVideoExt);                  // Hash Value (update)
             connection.AddUpdateOnlineEntity(youtubeVideo);         // Updates Modified Date (based on hash value)

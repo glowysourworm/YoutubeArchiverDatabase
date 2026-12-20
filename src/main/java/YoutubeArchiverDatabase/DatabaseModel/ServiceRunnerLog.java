@@ -1,39 +1,16 @@
 package YoutubeArchiverDatabase.DatabaseModel;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import org.hibernate.annotations.ColumnDefault;
 
 import java.time.Instant;
 import java.util.UUID;
 
 @Entity
+@Access(AccessType.FIELD)
 @Table(name = "servicerunnerlog", schema = "youtubearchiver")
 public class ServiceRunnerLog extends YoutubeArchiverEntityBase
 {
-    @Id
-    @Column(name = "id", nullable = false, length = 100)
-    private String id;
-
-    @Column(name = "serviceRunnerId", nullable = false)
-    private String serviceRunnerId;
-
-    @Column(name = "serviceRunTime", nullable = false)
-    private Instant serviceRunTime;
-
-    @ColumnDefault("b'0'")
-    @Column(name = "result", nullable = false)
-    private Boolean result;
-
-    @ColumnDefault("'0'")
-    @Column(name = "resultMessage", nullable = false, length = 1000)
-    private String resultMessage;
-
-    @Column(name = "serviceCompletedTime", nullable = false)
-    private Instant serviceCompletedTime;
-
     public ServiceRunnerLog()
     {
         this.id = UUID.randomUUID().toString();
@@ -44,58 +21,32 @@ public class ServiceRunnerLog extends YoutubeArchiverEntityBase
         this.serviceCompletedTime = null;
     }
 
-    public String getId()
-    {
-        return id;
-    }
-    public void setId(String id)
-    {
-        this.id = id;
-    }
+    @Id
+    @Column(name = "id", nullable = false, length = 100)
+    @DataColumn(required = true, calculateHash = true)
+    public String id;
 
-    public String getServiceRunnerId()
-    {
-        return serviceRunnerId;
-    }
-    public void setServiceRunnerId(String serviceRunnerId)
-    {
-        this.serviceRunnerId = serviceRunnerId;
-    }
+    @Column(name = "serviceRunnerId", nullable = false)
+    @DataColumn(required = true, calculateHash = true)
+    public String serviceRunnerId;
 
-    public Instant getServiceRunTime()
-    {
-        return serviceRunTime;
-    }
-    public void setServiceRunTime(Instant serviceRunTime)
-    {
-        this.serviceRunTime = serviceRunTime;
-    }
+    @Column(name = "serviceRunTime", nullable = false)
+    @DataColumn(required = true, calculateHash = true)
+    public Instant serviceRunTime;
 
-    public Boolean getResult()
-    {
-        return result;
-    }
-    public void setResult(Boolean result)
-    {
-        this.result = result;
-    }
+    @ColumnDefault("b'0'")
+    @Column(name = "result", nullable = false)
+    @DataColumn(required = true, calculateHash = true)
+    public Boolean result;
 
-    public String getResultMessage()
-    {
-        return resultMessage;
-    }
-    public void setResultMessage(String resultMessage)
-    {
-        this.resultMessage = resultMessage;
-    }
-    public Instant getServiceCompletedTime()
-    {
-        return serviceCompletedTime;
-    }
-    public void setServiceCompletedTime(Instant serviceCompletedTime)
-    {
-        this.serviceCompletedTime = serviceCompletedTime;
-    }
+    @ColumnDefault("'0'")
+    @Column(name = "resultMessage", nullable = false, length = 1000)
+    @DataColumn(required = true, calculateHash = true)
+    public String resultMessage;
+
+    @Column(name = "serviceCompletedTime", nullable = false)
+    @DataColumn(required = true, calculateHash = true)
+    public Instant serviceCompletedTime;
 
     /// This will return the primary key (the use of the base class overlapped with integer primary keys). This
     /// could be changed in the future when the database gets refactored.

@@ -4,6 +4,7 @@ import YoutubeArchiverDatabase.DatabaseModel.*;
 import YoutubeArchiverDatabase.Service.ServiceModel.ServiceRunnerTypes;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.VideoMetadata.Comment;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.VideoMetadata.YoutubeVideoMetadata;
+import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
 import YoutubeArchiverDatabase.Utility.ApplicationLog;
 
 import java.time.LocalTime;
@@ -46,24 +47,24 @@ public class YoutubeEntityMapper
     /// Maps every property from source -> destination except for the hash value (which varies per entity)
     public static void Map(TrackedEntity source, TrackedEntity destination)
     {
-        destination.setId(source.getId());
-        destination.setApiCreated(source.getApiCreated());
-        destination.setDateCreated(source.getDateCreated());
-        destination.setDateDeleted(source.getDateDeleted());
-        destination.setDateModified(source.getDateModified());
+        destination.id = source.id;
+        destination.apiCreated = source.apiCreated;
+        destination.dateCreated = source.dateCreated;
+        destination.dateDeleted = source.dateDeleted;
+        destination.dateModified = source.dateModified;
 
         // NOTE:  Hash Value is mapped here!
-        destination.setHashValue(source.getHashValue());
+        destination.hashValue = source.hashValue;
     }
 
     /// Maps every property from source -> destination except for the hash value (which varies per entity)
     public static void Map(OnlineEntity source, OnlineEntity destination)
     {
-        destination.setImportant(source.getImportant());
-        destination.setMalicious(source.getMalicious());
-        destination.setSuspicious(source.getSuspicious());
-        destination.setUnread(source.getUnread());
-        destination.setDateDeletedOnline(source.getDateDeletedOnline());
+        destination.important = source.important;
+        destination.malicious = source.malicious;
+        destination.suspicious = source.suspicious;
+        destination.unread = source.unread;
+        destination.dateDeletedOnline = source.dateDeletedOnline;
     }
 
     /// Creates a new entity based on the entity passed here
@@ -71,18 +72,9 @@ public class YoutubeEntityMapper
     /// @return A new (valid) entity through the entire table hierarchy
     public static YoutubeChannel Map(YoutubeChannel entity)
     {
-        var result = new YoutubeChannel();
+        var mapper = ApplicationHelpers.CreateMapper(false);
 
-        result.setOnlineEntityId(entity.getOnlineEntityId());
-        result.setTitle(entity.getTitle());
-        result.setDescription(entity.getDescription());
-        result.setThumbnailURL(entity.getThumbnailURL());
-        result.setBannerURL(entity.getBannerURL());
-        result.setVerified(entity.getVerified());
-        result.setSubscribed(entity.getSubscribed());
-        result.setFollowerCount(entity.getFollowerCount());
-
-        return result;
+        return mapper.convertValue(entity, YoutubeChannel.class);
     }
 
     /// Creates a new entity based on the entity passed here
@@ -90,14 +82,9 @@ public class YoutubeEntityMapper
     /// @return A new (valid) entity through the entire table hierarchy
     public static YoutubeVideo Map(YoutubeVideo entity)
     {
-        var result = new YoutubeVideo();
+        var mapper = ApplicationHelpers.CreateMapper(false);
 
-        result.setOnlineEntityId(entity.getOnlineEntityId());
-        result.setChannelId(entity.getChannelId());
-        result.setTitle(entity.getTitle());
-        result.setImageURL(entity.getImageURL());
-
-        return result;
+        return mapper.convertValue(entity, YoutubeVideo.class);
     }
 
     /// Creates a new entity based on the entity passed here
@@ -105,31 +92,9 @@ public class YoutubeEntityMapper
     /// @return A new (valid) entity through the entire table hierarchy
     public static YoutubeVideoExtension Map(YoutubeVideoExtension entity)
     {
-        var result = new YoutubeVideoExtension();
+        var mapper = ApplicationHelpers.CreateMapper(false);
 
-        result.setVideoId(entity.getVideoId());
-        result.setDuration(entity.getDuration());
-        result.setViewCount(entity.getViewCount());
-        result.setLikeCount(entity.getLikeCount());
-        result.setCommentCount(entity.getCommentCount());
-        result.setIsLive(entity.getIsLive());
-        result.setWasLive(entity.getWasLive());
-        result.setIsDownloaded(entity.getIsDownloaded());
-        result.setIsAudioOnlyDownload(entity.getIsAudioOnlyDownload());
-        result.setFormatExtension(entity.getFormatExtension());
-        result.setFullTitle(entity.getFullTitle());
-        result.setDescriptionFileName(entity.getDescriptionFileName());
-        result.setMediaFileName(entity.getMediaFileName());
-        result.setCategories(entity.getCategories());
-        result.setTags(entity.getTags());
-        result.setFormatId(entity.getFormatId());
-        result.setFormatExtension(entity.getFormatExtension());
-        result.setFormatName(entity.getFormatName());
-        result.setFormatsFileName(entity.getFormatsFileName());
-        result.setSubtitlesFileName(entity.getSubtitlesFileName());
-        result.setLiveStatus(entity.getLiveStatus());
-
-        return result;
+        return mapper.convertValue(entity, YoutubeVideoExtension.class);
     }
 
     /// Creates a new entity based on the entity passed here
@@ -137,14 +102,9 @@ public class YoutubeEntityMapper
     /// @return A new (valid) entity through the entire table hierarchy
     public static YoutubeUser Map(YoutubeUser entity)
     {
-        var result = new YoutubeUser();
+        var mapper = ApplicationHelpers.CreateMapper(false);
 
-        result.setOnlineEntityId(entity.getOnlineEntityId());
-        result.setName(entity.getName());
-        result.setUserIconURL(entity.getUserIconURL());
-        result.setVerified(entity.getVerified());
-
-        return result;
+        return mapper.convertValue(entity, YoutubeUser.class);
     }
 
     /// Creates a new entity based on the entity passed here
@@ -152,16 +112,9 @@ public class YoutubeEntityMapper
     /// @return A new (valid) entity through the entire table hierarchy
     public static YoutubeComment Map(YoutubeComment entity)
     {
-        var result = new YoutubeComment();
+        var mapper = ApplicationHelpers.CreateMapper(false);
 
-        result.setOnlineEntityId(entity.getOnlineEntityId());
-        result.setParentId(entity.getParentId());
-        result.setUserId(entity.getUserId());
-        result.setChannelId(entity.getChannelId());
-        result.setVideoId(entity.getVideoId());
-        result.setText(entity.getText());
-
-        return result;
+        return mapper.convertValue(entity, YoutubeComment.class);
     }
 
     /// Creates a new entity based on the entity passed here
@@ -169,18 +122,9 @@ public class YoutubeEntityMapper
     /// @return A new (valid) entity through the entire table hierarchy
     public static YoutubeChat Map(YoutubeChat entity)
     {
-        var result = new YoutubeChat();
+        var mapper = ApplicationHelpers.CreateMapper(false);
 
-        result.setOnlineEntityId(entity.getOnlineEntityId());
-        result.setVideoId(entity.getVideoId());
-        result.setUserChannelId(entity.getUserChannelId());
-        result.setUserSimpleName(entity.getUserSimpleName());
-        result.setUserImageUrl(entity.getUserImageUrl());
-        result.setPostedTimestamp(entity.getPostedTimestamp());
-        result.setVideoTimestamp(entity.getVideoTimestamp());
-        result.setMessage(entity.getMessage());
-
-        return result;
+        return mapper.convertValue(entity, YoutubeChat.class);
     }
 
     public static YoutubeArchiverEntityBase Map(YoutubeArchiverEntityBase entity)
@@ -220,16 +164,17 @@ public class YoutubeEntityMapper
         var result = new YoutubeChannel();
 
         // Nullable
-        result.setTitle(null);
-        result.setDescription(null);
-        result.setFollowerCount(null);
-        result.setThumbnailURL(null);
-        result.setBannerURL(null);
-        result.setSubscribed(null);
-        result.setVerified(null);
+        result.title = null;
+        result.description = null;
+        result.followerCount = null;
+        result.thumbnailURL = null;
+        result.bannerURL = null;
+        result.subscribed = null;
+        result.verified = null;
+        result.owned = null;
 
         // Required
-        result.setOnlineEntityId(channelId);
+        result.onlineEntityId = channelId;
 
         return result;
     }
@@ -260,16 +205,16 @@ public class YoutubeEntityMapper
         var result = new YoutubeChannel();
 
         // Nullable
-        result.setTitle(title);
-        result.setThumbnailURL(thumbnailURL);
-        result.setBannerURL(bannerURL);
-        result.setDescription(description);
-        result.setFollowerCount(followerCount);
-        result.setVerified(verified);
-        result.setSubscribed(subscribed);
+        result.title = title;
+        result.description = description;
+        result.thumbnailURL = thumbnailURL;
+        result.bannerURL = bannerURL;
+        result.subscribed = subscribed;
+        result.verified = verified;
+        result.followerCount = followerCount;
 
         // Required (PK)
-        result.setOnlineEntityId(channelId);
+        result.onlineEntityId = channelId;
 
         return result;
     }
@@ -280,30 +225,12 @@ public class YoutubeEntityMapper
     /// @return A local entity for storage
     public static ServiceRunner CreateNew(ServiceRunner serviceRunner, String targetId) throws IllegalArgumentException
     {
-        // Sets Base Entity Defaults (valid) (will require PK using SetId)
-        var result = new ServiceRunner();
+        var mapper = ApplicationHelpers.CreateMapper(false);
 
-        // Required PK (constructor), all FK's
-        result.setTargetId(targetId);
-        result.setServiceRunnerTypeId(serviceRunner.getServiceRunnerTypeId());
+        var result = mapper.convertValue(serviceRunner, ServiceRunner.class);
 
-        // Non-Nullable
-        result.setAttemptCount(serviceRunner.getAttemptCount());
-        result.setAttemptFrequencySeconds(serviceRunner.getAttemptFrequencySeconds());
-        result.setAttemptMaxRetries(serviceRunner.getAttemptMaxRetries());
-        result.setAttemptRetryCount(serviceRunner.getAttemptRetryCount());
-        result.setAudioOnly(serviceRunner.getAudioOnly());
-        result.setAverageTimeSeconds(serviceRunner.getAverageTimeSeconds());
-        result.setEmbedSubtitles(serviceRunner.getEmbedSubtitles());
-        result.setIncludeComments(serviceRunner.getIncludeComments());
-        result.setIncludeDescription(serviceRunner.getIncludeDescription());
-        result.setIncludeFormats(serviceRunner.getIncludeFormats());
-        result.setIncludeLiveChat(serviceRunner.getIncludeLiveChat());
-        result.setIncludeMediaFile(serviceRunner.getIncludeMediaFile());
-        result.setIncludeSubtitles(serviceRunner.getIncludeSubtitles());
-        result.setSubtitleFormat(serviceRunner.getSubtitleFormat());
-        result.setSubtitleLanguage(serviceRunner.getSubtitleLanguage());
-        result.setVideoFormatId(serviceRunner.getVideoFormatId());
+        // Target Id
+        result.targetId = targetId;
 
         return result;
     }
@@ -317,9 +244,9 @@ public class YoutubeEntityMapper
     {
         var result = new ServiceRunnerType();
 
-        result.setId(UUID.randomUUID().toString());
-        result.setDescription(type.getDescription());
-        result.setName(type.getName());
+        result.id = UUID.randomUUID().toString();
+        result.description = type.getDescription();
+        result.name = type.getName();
 
         return result;
     }
@@ -333,12 +260,12 @@ public class YoutubeEntityMapper
         var result = new YoutubeChannel();
 
         // Nullable (other nullable fields are left out)
-        result.setFollowerCount(metadata.channel_follower_count);
-        result.setTitle(metadata.channel);
-        result.setVerified(metadata.channel_is_verified);
+        result.followerCount = metadata.channel_follower_count;
+        result.title = metadata.channel;
+        result.verified = metadata.channel_is_verified;
 
         // Sets Base Entity Ids (required)
-        result.setOnlineEntityId(metadata.channel_id);
+        result.onlineEntityId = metadata.channel_id;
 
         return result;
     }
@@ -356,12 +283,12 @@ public class YoutubeEntityMapper
         var result = new YoutubeVideo();
 
         // Nullable
-        result.setImageURL(metadata.thumbnail);
-        result.setTitle(metadata.title);
+        result.imageURL = metadata.thumbnail;
+        result.title = metadata.title;
 
         // Sets Base Entity Ids (required)
-        result.setOnlineEntityId(metadata.id);
-        result.setChannelId(metadata.channel_id);
+        result.onlineEntityId = metadata.id;
+        result.channelId = metadata.channel_id;
 
         return result;
     }
@@ -390,26 +317,26 @@ public class YoutubeEntityMapper
             var result = new  YoutubeVideoExtension();
 
             // Sets Base Entity Ids (required)
-            result.setVideoId(video.GetId());
+            result.videoId = video.onlineEntityId;
 
-            result.setCategories(String.join(", ", metadata.categories));
-            result.setCommentCount(metadata.comment_count);
-            result.setDescriptionFileName(descriptionFileName);
-            result.setDuration(LocalTime.ofSecondOfDay(metadata.duration));  // Duration was in seconds
-            result.setFormatExtension(metadata.ext);
-            result.setFormatId(metadata.format_id);
-            result.setFormatName(metadata.format);
-            result.setFormatsFileName(formatsFileName);
-            result.setFullTitle(metadata.fulltitle);
-            result.setIsAudioOnlyDownload(downloadAudioOnly);
-            result.setIsDownloaded(downloadIncluded);
-            result.setIsLive(metadata.is_live);
-            result.setLikeCount(metadata.like_count);
-            result.setLiveStatus(metadata.live_status);
-            result.setMediaFileName(mediaFileName);
-            result.setTags(String.join(", ", metadata.tags));
-            result.setViewCount(metadata.view_count);
-            result.setWasLive(metadata.was_live);
+            result.categories = String.join(", ", metadata.categories);
+            result.commentCount = metadata.comment_count;
+            result.descriptionFileName = descriptionFileName;
+            result.duration = LocalTime.ofSecondOfDay(metadata.duration);  // Duration was in seconds
+            result.formatExtension = metadata.ext;
+            result.formatId = metadata.format_id;
+            result.formatName = metadata.format;
+            result.formatsFileName = formatsFileName;
+            result.fullTitle = metadata.fulltitle;
+            result.isAudioOnlyDownload = downloadAudioOnly;
+            result.isDownloaded = downloadIncluded;
+            result.isLive = metadata.is_live;
+            result.likeCount = metadata.like_count;
+            result.liveStatus = metadata.live_status;
+            result.mediaFileName = mediaFileName;
+            result.tags = String.join(", ", metadata.tags);
+            result.viewCount = metadata.view_count;
+            result.wasLive = metadata.was_live;
 
             return result;
         }
@@ -438,13 +365,13 @@ public class YoutubeEntityMapper
         var result = new YoutubeComment();
 
         // Sets Base Entity Ids (required)
-        result.setOnlineEntityId(comment.id);
-        result.setParentId(parentId);
-        result.setChannelId(channelId);
-        result.setVideoId(videoId);
-        result.setUserId(userId);
+        result.onlineEntityId = comment.id;
+        result.parentId = parentId;
+        result.channelId = channelId;
+        result.videoId = videoId;
+        result.userId = userId;
 
-        result.setText(comment.text);
+        result.text = comment.text;
 
         return result;
     }
@@ -458,10 +385,10 @@ public class YoutubeEntityMapper
         var result = new  YoutubeUser();
 
         // Sets Base Entity Ids (required)
-        result.setOnlineEntityId(comment.author_id);
-        result.setName(comment.author);
-        result.setUserIconURL(comment.author_thumbnail);
-        result.setVerified(comment.author_is_verified);
+        result.onlineEntityId = comment.author_id;
+        result.name = comment.author;
+        result.userIconURL = comment.author_thumbnail;
+        result.verified = comment.author_is_verified;
 
         return result;
     }

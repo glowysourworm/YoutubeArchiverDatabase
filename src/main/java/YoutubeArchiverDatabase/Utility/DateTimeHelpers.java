@@ -2,30 +2,32 @@ package YoutubeArchiverDatabase.Utility;
 
 import com.google.api.client.util.DateTime;
 
+import java.sql.Timestamp;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalTime;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Locale;
 
 public class DateTimeHelpers
 {
-    public static String EuropeanStandardFormat = "yyyy-MM-dd HH:mm:ss";
+    public static String IsoStandardDateTimeFormat = "yyyy-MM-dd HH:mm:ss";
+    public static String IsoStandardTimeFormat = "HH:mm:ss";
 
     /// Formats date object using standard format string; and returns empty string on default.
     /// @param instant (ACCEPTS NULLS) Instant object
-    /// @param formatString Format string
     /// @return Formatted text (or empty string on default)
-    public static String FormatDate(Instant instant, String formatString, ZoneOffset offset)
+    public static String FormatDate(Instant instant)
     {
         if (instant == null)
             return "";
 
         try
         {
-            var formatter = DateTimeFormatter.ofPattern(formatString)
-                                             .withZone(offset);
+            var formatter = DateTimeFormatter.ofPattern(IsoStandardDateTimeFormat)
+                                             .withZone(ZoneOffset.UTC);
 
             return formatter.format(instant);
         }
@@ -37,19 +39,39 @@ public class DateTimeHelpers
 
     /// Formats date object using standard format string; and returns empty string on default.
     /// @param localTime (ACCEPTS NULLS) Instant object
-    /// @param formatString Format string
     /// @return Formatted text (or empty string on default)
-    public static String FormatLocalTime(LocalTime localTime, String formatString, ZoneOffset offset)
+    public static String FormatLocalTime(LocalTime localTime)
     {
         if (localTime == null)
             return "";
 
         try
         {
-            var formatter = DateTimeFormatter.ofPattern(formatString)
-                                             .withZone(offset);
+            var formatter = DateTimeFormatter.ofPattern(IsoStandardTimeFormat)
+                                             .withZone(ZoneOffset.UTC);
 
             return formatter.format(localTime);
+        }
+        catch (Exception ex)
+        {
+            return "";
+        }
+    }
+
+    /// Formats date object using standard format string; and returns empty string on default.
+    /// @param timestamp (ACCEPTS NULLS) Instant object
+    /// @return Formatted text (or empty string on default)
+    public static String FormatTimestamp(Instant timestamp)
+    {
+        if (timestamp == null)
+            return "";
+
+        try
+        {
+            var formatter = DateTimeFormatter.ofPattern(IsoStandardTimeFormat)
+                                             .withZone(ZoneOffset.UTC);
+
+            return Timestamp.from(timestamp).toLocalDateTime().format(formatter);
         }
         catch (Exception ex)
         {
@@ -89,6 +111,34 @@ public class DateTimeHelpers
         var utcValue = dateTime.getValue();
 
         return Instant.ofEpochMilli(utcValue);
+    }
+
+    public static LocalTime ParseTime(String text)
+    {
+        if (text == null || text.isBlank())
+            throw new IllegalArgumentException("Missing or invalid time string");
+
+        try
+        {
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern(IsoStandardTimeFormat, Locale.getDefault());
+            return LocalTime.parse(text, formatter);
+        }
+        catch (Exception e)
+        {
+            return null;
+        }
+    }
+
+    public static Instant Parse(String text)
+    {
+        try
+        {
+            return Instant.parse(text);
+        }
+        catch (Exception e)
+        {
+            return null;
+        }
     }
 
     /// Returns timestamp for the UNIX string provided

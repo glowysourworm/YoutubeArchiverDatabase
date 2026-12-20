@@ -171,7 +171,7 @@ public class YoutubeGoogleService implements IYoutubeArchiverInitializer
             {
                 var comment = new YoutubeComment();
 
-                comment.setOnlineEntityId(commentData.getId());
+                comment.onlineEntityId = commentData.getId();
 
                 result.add(comment);
             }
