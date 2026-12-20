@@ -19,9 +19,12 @@ public class SimpleLogger implements ILogger<LogMessage>
         this.logOutputType = outputType;
     }
 
-    public List<LogMessage> GetMessages()
+    public List<LogMessage> GetMessages(LogLevel level)
     {
-        return this.logMessages;
+        return this.logMessages
+                   .stream()
+                   .filter(message -> message.Level.getValue() >= level.getValue())
+                   .toList();
     }
 
     public LogMessage Trace(String message)
