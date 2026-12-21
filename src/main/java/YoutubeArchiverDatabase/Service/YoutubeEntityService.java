@@ -29,6 +29,21 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
     {
     }
 
+    public <T extends YoutubeArchiverEntityBase> T GetEntity(Class<T> entityType, String id)
+    {
+        CheckInitialization();
+
+        // Database
+        try(var connection = new YoutubeArchiverDatabaseConnection(this.configuration))
+        {
+            return connection.GetEntity(entityType, id);
+        }
+        catch (Exception e)
+        {
+            ApplicationLog.System().Error("Error reading entity data from database:  " + e.getMessage(), e);
+            return null;
+        }
+    }
     public <T extends YoutubeArchiverEntityBase> List<T> GetEntities(Class<T> entityType)
     {
         CheckInitialization();
@@ -43,7 +58,122 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
             return new ArrayList<>();
         }
     }
-    public <T extends YoutubeArchiverEntityBase> EntityPagedResult<T> GetEntities(EntityPagedRequest<T> request)
+    public <T extends YoutubeArchiverViewBase> EntityPagedResult<T> GetEntities(EntityPagedRequest<T> request)
+    {
+        return GetEntitiesImpl(request,null);
+    }
+    public EntityPagedResult<VideoView> GetChannelVideos(EntityPagedRequest<VideoView> request, String channelId)
+    {
+        return GetEntitiesImpl(request, String.format("channelId='%1s'", channelId));
+    }
+    public <T extends YoutubeArchiverEntityBase> int GetEntityCount(Class<T> entityType)
+    {
+        return GetEntityCountWhere(entityType, null);
+    }
+    public <T extends YoutubeArchiverEntityBase> int GetEntityCountWhere(Class<T> entityType, String whereClause)
+    {
+        CheckInitialization();
+
+        // Database
+        try(var connection = new YoutubeArchiverDatabaseConnection(this.configuration))
+        {
+            if (whereClause == null || whereClause.isEmpty())
+                return  connection.GetEntityCount(entityType);
+
+            else
+                return connection.GetEntityCountWhere(entityType, whereClause);
+        }
+        catch (Exception e)
+        {
+            ApplicationLog.System().Error("Error reading entity data from database:  " + e.getMessage(), e).Publish();
+            return 0;
+        }
+    }
+
+    public EntityPagedResult<ChannelView> GetMyChannels(EntityPagedRequest<ChannelView> request)
+    {
+        return GetEntitiesImpl(request, "owned=true");
+    }
+    public EntityPagedResult<ChannelView> GetSubscribedChannels(EntityPagedRequest<ChannelView> request)
+    {
+        return GetEntitiesImpl(request, "subscribed=true");
+    }
+    public EntityPagedResult<VideoView> GetMyVideos(EntityPagedRequest<VideoView> request)
+    {
+        return GetEntitiesImpl(request, "owned=true");
+    }
+    public EntityPagedResult<VideoView> GetSubscribedVideos(EntityPagedRequest<VideoView> request)
+    {
+        return GetEntitiesImpl(request, "subscribed=true");
+    }
+    public EntityPagedResult<UserView> GetMyUsers(EntityPagedRequest<UserView> request)
+    {
+        return GetEntitiesImpl(request, "owned=true");
+    }
+    public ChannelView GetChannelByName(String channelName)
+    {
+        return GetEntityImpl(ChannelView.class, null, String.format("channelName='%1s'", channelName));
+    }
+
+    /// Returns list of comments for video
+    public EntityPagedResult<CommentView> GetVideoComments(EntityPagedRequest<CommentView> request, String videoId)
+    {
+        return GetEntitiesImpl(request, String.format("videoId='%1s'", videoId));
+    }
+
+    /// Returns live chat for video replay (orders chat messages by timestamp)
+    /// @param videoId Id of video
+    /// @return List of live chat messages
+    public List<YoutubeChat> GetVideoLiveChat(String videoId)
+    {
+        CheckInitialization();
+
+        try(var connection = new YoutubeArchiverDatabaseConnection(this.configuration))
+        {
+            return connection.GetLiveChatForVideo(videoId);
+        }
+        catch (Exception e)
+        {
+            ApplicationLog.System().Error("Error reading entity data from database:  " + e.getMessage(), e).Publish();
+            return new ArrayList<>();
+        }
+    }
+
+    /// Returns ServiceRunner for the target (OnlineEntity) provided. Defaults to null.
+    /// @param targetId OnlineEntity id (PK) for the target of the service runner
+    /// @return ServiceRunner instance or null
+    public ServiceRunner GetServiceRunner(String targetId)
+    {
+        if (targetId == null || targetId.isBlank())
+            throw new IllegalArgumentException("ServiceRunner targetId is null or invalid");
+
+        return GetEntityImpl(ServiceRunner.class,null, String.format("targetId='%1s'",targetId));
+    }
+
+    private <T extends YoutubeArchiverEntityBase> T GetEntityImpl(Class<T> entityType, String id, String optionalWhereClause)
+    {
+        CheckInitialization();
+
+        // Database
+        try(var connection = new YoutubeArchiverDatabaseConnection(this.configuration))
+        {
+            if (id == null || !id.isBlank())
+                return connection.GetEntity(entityType, id);
+
+            else if (optionalWhereClause == null || !optionalWhereClause.isBlank())
+                return connection.GetEntityWhere(entityType, optionalWhereClause);
+
+            else
+                throw new IllegalArgumentException("Must provide either the PK id or where clause for entity query");
+        }
+        catch (Exception e)
+        {
+            ApplicationLog.System().Error("Error reading entity data from database:  " + e.getMessage(), e).Publish();
+            return null;
+        }
+    }
+
+    private <T extends YoutubeArchiverEntityBase> EntityPagedResult<T> GetEntitiesImpl(EntityPagedRequest<T> request, String extraWhereTerms)
     {
         CheckInitialization();
 
@@ -65,213 +195,6 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
         {
             ApplicationLog.System().Error("Error reading entity data from database:  " + e.getMessage(), e).Publish();
             return new EntityPagedResult<>(new ArrayList<>(), 0, 0,0, 0, request.pageSize);
-        }
-    }
-
-    public <T extends YoutubeArchiverEntityBase> T GetEntity(Class<T> entityType, String id)
-    {
-        CheckInitialization();
-
-        // Database
-        try(var connection = new YoutubeArchiverDatabaseConnection(this.configuration))
-        {
-            return connection.GetEntity(entityType, id);
-        }
-        catch (Exception e)
-        {
-            ApplicationLog.System().Error("Error reading entity data from database:  " + e.getMessage(), e);
-            return null;
-        }
-    }
-
-
-    public <T extends YoutubeArchiverEntityBase> int GetEntityCount(Class<T> entityType)
-    {
-        CheckInitialization();
-
-        // Database
-        try(var connection = new YoutubeArchiverDatabaseConnection(this.configuration))
-        {
-            return connection.GetEntityCount(entityType);
-        }
-        catch (Exception e)
-        {
-            ApplicationLog.System().Error("Error reading entity data from database:  " + e.getMessage(), e).Publish();
-            return 0;
-        }
-    }
-    public <T extends YoutubeArchiverEntityBase> int GetEntityCountWhere(Class<T> entityType, String whereClause)
-    {
-        CheckInitialization();
-
-        // Database
-        try(var connection = new YoutubeArchiverDatabaseConnection(this.configuration))
-        {
-            return connection.GetEntityCountWhere(entityType, whereClause);
-        }
-        catch (Exception e)
-        {
-            ApplicationLog.System().Error("Error reading entity data from database:  " + e.getMessage(), e).Publish();
-            return 0;
-        }
-    }
-
-    public List<VideoView> GetChannelVideos(String channelId)
-    {
-        CheckInitialization();
-
-        try(var connection = new YoutubeArchiverDatabaseConnection(this.configuration))
-        {
-            return connection.GetVideosForChannel(channelId);
-        }
-        catch (Exception e)
-        {
-            ApplicationLog.System().Error("Error reading entity data from database:  " + e.getMessage(), e).Publish();
-            return new ArrayList<>();
-        }
-    }
-
-    public List<ChannelView> GetMyChannels()
-    {
-        CheckInitialization();
-
-        // Database
-        try(var connection = new YoutubeArchiverDatabaseConnection(this.configuration))
-        {
-            return connection.GetEntitiesWhere(ChannelView.class, "owned=true");
-        }
-        catch (Exception e)
-        {
-            ApplicationLog.System().Error("Error reading entity data from database:  " + e.getMessage(), e).Publish();
-            return new ArrayList<>();
-        }
-    }
-    public List<ChannelView> GetSubscribedChannels()
-    {
-        CheckInitialization();
-
-        // Database
-        try(var connection = new YoutubeArchiverDatabaseConnection(this.configuration))
-        {
-            return connection.GetEntitiesWhere(ChannelView.class, "subscribed=true");
-        }
-        catch (Exception e)
-        {
-            ApplicationLog.System().Error("Error reading entity data from database:  " + e.getMessage(), e).Publish();
-            return new ArrayList<>();
-        }
-    }
-    public List<VideoView> GetMyVideos()
-    {
-        CheckInitialization();
-
-        // Database
-        try(var connection = new YoutubeArchiverDatabaseConnection(this.configuration))
-        {
-            return connection.GetEntitiesWhere(VideoView.class, "owned=true");
-        }
-        catch (Exception e)
-        {
-            ApplicationLog.System().Error("Error reading entity data from database:  " + e.getMessage(), e).Publish();
-            return new ArrayList<>();
-        }
-    }
-    public List<VideoView> GetSubscribedVideos()
-    {
-        CheckInitialization();
-
-        // Database
-        try(var connection = new YoutubeArchiverDatabaseConnection(this.configuration))
-        {
-            return connection.GetEntitiesWhere(VideoView.class, "subscribed=true");
-        }
-        catch (Exception e)
-        {
-            ApplicationLog.System().Error("Error reading entity data from database:  " + e.getMessage(), e).Publish();
-            return new ArrayList<>();
-        }
-    }
-    public List<UserView> GetMyUsers()
-    {
-        CheckInitialization();
-
-        // Database
-        try(var connection = new YoutubeArchiverDatabaseConnection(this.configuration))
-        {
-            // These are users, via comments, joined through the comment's channel, where
-            // the channel itself is owned.
-            return connection.GetEntitiesWhere(UserView.class, "owned=true");
-        }
-        catch (Exception e)
-        {
-            ApplicationLog.System().Error("Error reading entity data from database:  " + e.getMessage(), e).Publish();
-            return new ArrayList<>();
-        }
-    }
-
-    public ChannelView GetChannelByName(String channelName)
-    {
-        CheckInitialization();
-
-        // Database
-        try(var connection = new YoutubeArchiverDatabaseConnection(this.configuration))
-        {
-            // These are users, via comments, joined through the comment's channel, where
-            // the channel itself is owned.
-            return connection.GetEntityWhere(ChannelView.class, "title=" + channelName);
-        }
-        catch (Exception e)
-        {
-            ApplicationLog.System().Error("Error reading entity data from database:  " + e.getMessage(), e).Publish();
-            return null;
-        }
-    }
-
-    public List<CommentView> GetVideoComments(String videoId)
-    {
-        CheckInitialization();
-
-        try(var connection = new YoutubeArchiverDatabaseConnection(this.configuration))
-        {
-            return connection.GetCommentsForVideo(videoId);
-        }
-        catch (Exception e)
-        {
-            ApplicationLog.System().Error("Error reading entity data from database:  " + e.getMessage(), e).Publish();
-            return new ArrayList<>();
-        }
-    }
-
-    public List<YoutubeChat> GetVideoLiveChat(String videoId)
-    {
-        CheckInitialization();
-
-        try(var connection = new YoutubeArchiverDatabaseConnection(this.configuration))
-        {
-            return connection.GetLiveChatForVideo(videoId);
-        }
-        catch (Exception e)
-        {
-            ApplicationLog.System().Error("Error reading entity data from database:  " + e.getMessage(), e).Publish();
-            return new ArrayList<>();
-        }
-    }
-
-    /// Returns ServiceRunner for the target (OnlineEntity) provided. Defaults to null.
-    /// @param targetId OnlineEntity id (PK) for the target of the service runner
-    /// @return ServiceRunner instance or null
-    public ServiceRunner GetServiceRunner(String targetId)
-    {
-        CheckInitialization();
-
-        try(var connection = new YoutubeArchiverDatabaseConnection(this.configuration))
-        {
-            return connection.GetEntityWhere(ServiceRunner.class, String.format("targetId='%1s'",targetId));
-        }
-        catch (Exception e)
-        {
-            ApplicationLog.System().Error("Error reading entity data from database:  " + e.getMessage(), e).Publish();
-            return null;
         }
     }
 

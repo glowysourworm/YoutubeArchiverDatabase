@@ -94,6 +94,11 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
             var searchCountQuery = where != null ? String.format("SELECT COUNT(*) FROM %1s WHERE %2s",  type.getSimpleName(), where) :
                                                    countQuery;
 
+            // SQL Logging
+            ApplicationLog.Database().Trace(query).Publish();
+            ApplicationLog.Database().Trace(countQuery).Publish();
+            ApplicationLog.Database().Trace(searchCountQuery).Publish();
+
             // Table Page Result
             var collection = session.createNativeQuery(query, type).getResultList();
 
@@ -117,7 +122,7 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
             return new EntityPagedResult<>(result.get(),
                                            count.get(),
                                            searchCount.get(),
-                                           (int)(count.get() / (double)pageSize),
+                                           Math.ceilDiv(searchCount.get() ,pageSize),
                                            pageNumber - 1, pageSize);
         }
 
@@ -252,66 +257,6 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
             return result.get();
 
         return 0;
-    }
-    /// Returns list of videos for the provided channel
-    /// @param channelId Id of the channel (in the local database)
-    /// @return List of videos currently retrieved for the channel
-    public List<VideoView> GetVideosForChannel(String channelId)
-    {
-        if (channelId == null ||  channelId.isBlank())
-            throw new IllegalArgumentException("Invalid channel id");
-
-        var result = new AtomicReference<List<VideoView>>();
-
-        if (ExecuteDB(session ->
-        {
-            var query = String.format("SELECT * FROM %1s WHERE channelId='%2s';",
-                                       VideoView.class.getSimpleName(),
-                                       channelId);
-
-            var collection = session.createNativeQuery(query, VideoView.class)
-                                    .getResultList();
-
-            result.set(collection);
-
-            session.clear();
-            session.close();
-
-            return SessionResult.From(collection != null, SessionResultType.Select);
-        }))
-            return result.get();
-
-        return new ArrayList<>();
-    }
-    /// Returns list of comments for the provided video
-    /// @param videoId Id of the channel (in the local database)
-    /// @return List of comments currently retrieved for the video
-    public List<CommentView> GetCommentsForVideo(String videoId)
-    {
-        if (videoId == null ||  videoId.isBlank())
-            throw new IllegalArgumentException("Invalid video Id");
-
-        var result = new AtomicReference<List<CommentView>>();
-
-        if (ExecuteDB(session ->
-        {
-            var query = String.format("SELECT * FROM %1s WHERE videoId='%2s';",
-                                       CommentView.class.getSimpleName(),
-                                       videoId);
-
-            var collection = session.createNativeQuery(query, CommentView.class)
-                                    .getResultList();
-
-            result.set(collection);
-
-            session.clear();
-            session.close();
-
-            return SessionResult.From(collection != null, SessionResultType.Select);
-        }))
-            return result.get();
-
-        return new ArrayList<>();
     }
     /// Returns the live chat (session messages) for this video. Returns an empty list by default.
     /// @param videoId Id of the video entity
@@ -835,7 +780,7 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
     {
         if (Validate(entity))
         {
-            //ApplicationHelpers.Log(LogMessage.Info("Adding %1s entity to database:  %2s", entity.getClass().getName(), entity.GetId()));
+            ApplicationLog.Database().Trace("Adding %1s entity to database:  %2s").FormatWith(entity.getClass().getName(), entity.GetId()).Publish();
             session.persist(entity);
             return true;
         }
@@ -846,7 +791,7 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
     {
         if (Validate(entity))
         {
-            //ApplicationHelpers.Log(LogMessage.Info("Updating %1s entity:  %2s", entity.getClass().getName(), entity.GetId()));
+            ApplicationLog.Database().Trace("Updating %1s entity:  %2s").FormatWith(entity.getClass().getName(), entity.GetId()).Publish();
             session.merge(entity);
             return true;
         }
@@ -936,7 +881,8 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
 
             //properties.setProperty("hibernate.connection.provider_class", "org.hibernate.c3p0.internal.C3P0ConnectionProvider");
             //properties.setProperty("hibernate.hbm2ddl.auto", "update");
-            //properties.setProperty("show_sql", "true");
+            //properties.setProperty("hibernate.show_sql", "true");
+            //properties.setProperty("hibernate.format_sql", "true");
 
             configuration.addProperties(properties);
 

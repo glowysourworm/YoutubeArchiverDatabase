@@ -16,4 +16,9 @@ public class SearchFilterModel
     {
         this.searchTerms = new ArrayList<SearchFilterTerm>();
     }
+
+    public static SearchFilterModel Default()
+    {
+        return new SearchFilterModel();
+    }
 }
