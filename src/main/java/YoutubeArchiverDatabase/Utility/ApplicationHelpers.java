@@ -4,9 +4,11 @@ import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.SerializationFeature;
 
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.stream.Stream;
 
 public class ApplicationHelpers
 {
@@ -110,6 +112,34 @@ public class ApplicationHelpers
         }
 
         return null;
+    }
+
+    public static long GetDirectorySize(Path directory)
+    {
+        if (directory == null || !directory.toFile().isDirectory())
+            throw new IllegalArgumentException("Directory is invalid");
+
+        try (Stream<Path> walk = Files.walk(directory))
+        {
+            return walk.filter(Files::isRegularFile)
+                       .mapToLong(file ->
+                       {
+                           try
+                           {
+                               return Files.size(file);
+                           }
+                           catch (Exception ex)
+                           {
+                               return 0L;
+                           }
+
+                       }).sum();
+        }
+        catch (IOException e)
+        {
+            ApplicationLog.System().Error("Error while reading directory size: " + e.getMessage(), e);
+            return 0L;
+        }
     }
 
     /// Creates a ProcessBuilder instance based on user's command line input. This will be

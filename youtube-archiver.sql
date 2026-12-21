@@ -297,7 +297,6 @@ CREATE TABLE `userview` (
 	`userIconURL` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci',
 	`verified` BIT(1) NOT NULL,
 	`owned` BIT(1) NULL,
-	`subscribed` BIT(1) NULL,
 	`dateDeletedOnline` DATETIME NULL,
 	`unread` BIT(1) NOT NULL,
 	`important` BIT(1) NOT NULL,
@@ -348,6 +347,14 @@ CREATE TABLE `videoview` (
 	`wasLive` BIT(1) NULL,
 	`subscribed` BIT(1) NULL,
 	`owned` BIT(1) NULL
+);
+
+-- Dumping structure for view YoutubeArchiver.youtubearchiverdiskspace
+DROP VIEW IF EXISTS `youtubearchiverdiskspace`;
+-- Creating temporary table to overcome VIEW dependency errors
+CREATE TABLE `youtubearchiverdiskspace` (
+	`Table` VARCHAR(1) NOT NULL COLLATE 'utf8mb3_general_ci',
+	`TotalMB` DOUBLE NULL
 );
 
 -- Dumping structure for table YoutubeArchiver.youtubechannel
@@ -553,7 +560,7 @@ JOIN trackedentity entity ON t.trackedEntityId = entity.id
 
 -- Removing temporary table and create final VIEW structure
 DROP TABLE IF EXISTS `userview`;
-CREATE ALGORITHM=UNDEFINED SQL SECURITY DEFINER VIEW `userview` AS SELECT u.onlineEntityId id, u.`name`, u.userIconURL, u.verified, ch.owned, ch.subscribed,
+CREATE ALGORITHM=UNDEFINED SQL SECURITY DEFINER VIEW `userview` AS SELECT DISTINCT u.onlineEntityId id, u.`name`, u.userIconURL, u.verified, ch.owned,
 	    online.dateDeletedOnline, online.unread, online.important, online.suspicious, online.malicious,
 	    entity.dateCreated, entity.dateModified, entity.dateDeleted, entity.apiCreated, entity.hashValue
 	    
@@ -597,6 +604,15 @@ JOIN youtubechannel c ON video.channelId = c.onlineEntityId
 JOIN youtubevideoextension videoExtension ON video.onlineEntityId = videoExtension.videoId 
 JOIN onlineentity entity ON video.onlineEntityId = entity.trackedEntityId
 JOIN trackedentity tracked ON entity.trackedEntityId = tracked.id 
+;
+
+-- Removing temporary table and create final VIEW structure
+DROP TABLE IF EXISTS `youtubearchiverdiskspace`;
+CREATE ALGORITHM=UNDEFINED SQL SECURITY DEFINER VIEW `youtubearchiverdiskspace` AS SELECT 
+    table_name AS `Table`,
+    CAST(ROUND((data_length + index_length + data_free) / 1024 / 1024, 2) AS DOUBLE) AS `TotalMB`
+FROM information_schema.TABLES
+WHERE table_schema = 'YoutubeArchiver' 
 ;
 
 /*!40103 SET TIME_ZONE=IFNULL(@OLD_TIME_ZONE, 'system') */;

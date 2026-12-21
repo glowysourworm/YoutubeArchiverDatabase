@@ -30,6 +30,7 @@
         <class>YoutubeArchiverDatabase.DatabaseModel.ServiceRunnerLog</class>
         <class>YoutubeArchiverDatabase.DatabaseModel.ServiceRunnerType</class>
         <class>YoutubeArchiverDatabase.DatabaseModel.Language</class>
+        <class>YoutubeArchiverDatabase.DatabaseModel.YoutubeArchiverDiskSpace</class>
         <properties>
             <property name="hibernate.connection.pool_size" value="10" />
             <property name="hibernate.connection.driver_class" value="org.mariadb.jdbc.Driver" />
