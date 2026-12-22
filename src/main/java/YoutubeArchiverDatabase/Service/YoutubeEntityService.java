@@ -89,6 +89,37 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
             return 0;
         }
     }
+    public boolean ExecuteDeleteVideoStoredProcedure(String videoId)
+    {
+        CheckInitialization();
+
+        // Database
+        try(var connection = new YoutubeArchiverDatabaseConnection(this.configuration))
+        {
+            return connection.DeleteVideoStoredProcedure(videoId);
+        }
+        catch (Exception e)
+        {
+            ApplicationLog.System().Error("Error executing database stored procedure:  " + e.getMessage(), e).Publish();
+            return false;
+        }
+    }
+
+    public boolean ExecuteDeleteChannelStoredProcedure(String channelId)
+    {
+        CheckInitialization();
+
+        // Database
+        try(var connection = new YoutubeArchiverDatabaseConnection(this.configuration))
+        {
+            return connection.DeleteChannelStoredProcedure(channelId);
+        }
+        catch (Exception e)
+        {
+            ApplicationLog.System().Error("Error executing database stored procedure:  " + e.getMessage(), e).Publish();
+            return false;
+        }
+    }
 
     public EntityPagedResult<ChannelView> GetMyChannels(EntityPagedRequest<ChannelView> request)
     {

@@ -81,6 +81,65 @@ CREATE TABLE `commentview` (
 	`hashValue` VARCHAR(1) NOT NULL COLLATE 'utf8mb4_uca1400_ai_ci'
 );
 
+-- Dumping structure for procedure YoutubeArchiver.DeleteChannel
+DROP PROCEDURE IF EXISTS `DeleteChannel`;
+DELIMITER //
+CREATE PROCEDURE `DeleteChannel`(
+	IN `ChannelId` VARCHAR(50)
+)
+    COMMENT 'Soft deletes channel entities'
+BEGIN
+
+-- Channel
+UPDATE trackedentity t SET deletedDate = NOW() WHERE t.id = ChannelId;
+
+-- Temp Table (drop)
+DROP TEMPORARY TABLE IF EXISTS channel_videos;
+DROP TEMPORARY TABLE IF EXISTS channel_comments;
+DROP TEMPORARY TABLE IF EXISTS channel_chat;
+
+-- Temp Table
+CREATE TEMPORARY TABLE channel_videos AS SELECT * FROM youtubevideo v WHERE v.channelId = ChannelId;
+CREATE TEMPORARY TABLE channel_comments AS SELECT * FROM youtubecomment c WHERE c.channelId = ChannelId;
+CREATE TEMPORARY TABLE channel_chat AS SELECT c.* FROM youtubechat c JOIN channel_videos v ON c.videoId = v.onlineEntityId;
+
+-- Video Related
+UPDATE trackedEntity t JOIN youtubecomment c ON c.onlineEntityId = t.id JOIN channel_videos v ON v.onlineEntityId = c.videoId SET t.deletedDate = NOW();
+UPDATE trackedEntity t JOIN youtubechat c ON c.onlineEntityId = t.id JOIN channel_videos v ON v.onlineEntityId = c.videoId SET t.deletedDate = NOW();
+UPDATE trackedentity t JOIN localcomment c ON c.trackedEntityId = t.id JOIN channel_videos v ON v.onlineEntityId = c.attachedTrackedEntityId SET t.deletedDate = NOW();
+UPDATE trackedentity t JOIN servicerunner s ON s.trackedEntityId = t.id JOIN channel_videos v ON v.onlineEntityId = s.targetId SET t.deletedDate = NOW();
+
+-- Comment Related (comment history, local comment (live chat), local comment (another comment))
+UPDATE trackedentity t JOIN youtubecommenthistorical h ON h.trackedEntityId = t.id JOIN channel_comments c ON h.commentId = c.onlineEntityId SET t.deletedDate = NOW();
+UPDATE trackedentity t JOIN localcomment c ON c.trackedEntityId = t.id JOIN channel_chat cc ON c.attachedTrackedEntityId = cc.onlineEntityId SET t.deletedDate = NOW();
+UPDATE trackedentity t JOIN localcomment c ON c.trackedEntityId = t.id JOIN channel_comments cc ON c.attachedTrackedEntityId = cc.onlineEntityId SET t.deletedDate = NOW();
+
+-- Clean up before exiting
+DROP TEMPORARY TABLE IF EXISTS channel_videos;
+DROP TEMPORARY TABLE IF EXISTS channel_comments;
+DROP TEMPORARY TABLE IF EXISTS channel_chat;
+
+END//
+DELIMITER ;
+
+-- Dumping structure for procedure YoutubeArchiver.DeleteVideo
+DROP PROCEDURE IF EXISTS `DeleteVideo`;
+DELIMITER //
+CREATE PROCEDURE `DeleteVideo`(
+	IN `VideoId` VARCHAR(50)
+)
+    COMMENT 'Soft deletes entity tree for YoutubeVideo'
+BEGIN
+
+UPDATE trackedentity t SET deletedDate = NOW() WHERE t.id = VideoId;
+UPDATE trackedEntity t JOIN youtubecomment c ON c.onlineEntityId = t.id SET t.deletedDate = NOW() WHERE c.videoId = VideoId;
+UPDATE trackedEntity t JOIN youtubechat c ON c.onlineEntityId = t.id SET t.deletedDate = NOW() WHERE c.videoId = VideoId;
+UPDATE trackedentity t JOIN localcomment c ON c.trackedEntityId = t.id SET t.deletedDate = NOW() WHERE c.attachedTrackedEntityId = VideoId;
+UPDATE trackedentity t JOIN servicerunner s ON s.trackedEntityId = t.id SET t.deletedDate = NOW() WHERE s.targetId = VideoId;
+
+END//
+DELIMITER ;
+
 -- Dumping structure for table YoutubeArchiver.language
 DROP TABLE IF EXISTS `language`;
 CREATE TABLE IF NOT EXISTS `language` (
