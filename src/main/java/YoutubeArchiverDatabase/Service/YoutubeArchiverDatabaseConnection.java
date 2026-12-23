@@ -366,61 +366,38 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
 
     public boolean AddUpdate(YoutubeVideo video, YoutubeVideoExtension videoExtension, YoutubeVideoOffline videoOffline)
     {
-        return ExecuteDB(session ->
-        {
-            var result = AddUpdate(session, video, videoExtension, videoOffline);
-
-            return SessionResult.From(result,  SessionResultType.AddUpdate);
-        });
+        // AddUpdate (YoutubeVideo, YoutubeVideoExtension YoutubeVideoOffline)
+        return AddUpdate(video, (session, v) -> this.AddUpdate(session, video, videoExtension, videoOffline));
     }
 
     public boolean AddUpdate(YoutubeVideo video)
     {
-        return ExecuteDB(session ->
-        {
-            var result = AddUpdate(session, video, null, null);
-
-            return SessionResult.From(result,  SessionResultType.AddUpdate);
-        });
+        // AddUpdate (YoutubeVideo, YoutubeVideoExtension YoutubeVideoOffline)
+        return AddUpdate(video, (session, v) -> this.AddUpdate(session, v, null, null));
     }
+
     public boolean AddUpdate(YoutubeComment comment)
     {
-        return ExecuteDB(session ->
-        {
-            var result = AddUpdate(session, comment, null);
-
-            return SessionResult.From(result,  SessionResultType.AddUpdate);
-        });
+        // AddUpdate (YoutubeComment, YoutubeCommentOffline)
+        return AddUpdate(comment, (session, c) -> this.AddUpdate(session, c, null));
     }
 
     public boolean AddUpdate(YoutubeChat chat)
     {
-        return ExecuteDB(session ->
-        {
-             var result = AddUpdate(session, chat, null);
-
-             return SessionResult.From(result,  SessionResultType.AddUpdate);
-        });
+        // AddUpdate (YoutubeChat, YoutubeChatOffline)
+        return AddUpdate(chat, (session, c) -> this.AddUpdate(session, c, null));
     }
 
     public boolean AddUpdate(YoutubeUser user)
     {
-        return ExecuteDB(session ->
-        {
-            var result = AddUpdate(session, user, null);
-
-            return SessionResult.From(result,  SessionResultType.AddUpdate);
-        });
+        // AddUpdate (YoutubeUser, YoutubeUserOffline)
+        return AddUpdate(user, (session, u) -> this.AddUpdate(session, u, null));
     }
 
     public boolean AddUpdate(YoutubeChannel channel)
     {
-        return ExecuteDB(session ->
-        {
-            var result = AddUpdate(session, channel, null);
-
-            return SessionResult.From(result,  SessionResultType.AddUpdate);
-        });
+        // AddUpdate (YoutubeChannel, YoutubeChannelOffline)
+        return AddUpdate(channel, (session, c) -> this.AddUpdate(session, c, null));
     }
 
     public boolean AddUpdateBulkChats(List<YoutubeChat> chats)
@@ -431,6 +408,31 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
     public boolean AddUpdateBulkComments(List<YoutubeComment> comments)
     {
         return AddUpdateBulk(comments, (session, comment) -> AddUpdate(session, comment, null));
+    }
+
+    private <T extends YoutubeArchiverEntityBase> boolean AddUpdate(T entity, BiFunction<Session, T, Boolean> addUpdater)
+    {
+        return ExecuteDB(session ->
+        {
+            // Session (begin)
+            session.beginTransaction();
+
+            // Must complete this transaction for the entity hierarchy to be
+            // all together.
+            var transactionResult = addUpdater.apply(session, entity);
+
+            // Session (complete) (on failure:  clear the context)
+            if (!transactionResult)
+                session.clear();
+
+            else
+            {
+                session.getTransaction().commit();
+                session.clear();
+            }
+
+            return SessionResult.From(transactionResult,  SessionResultType.AddUpdate);
+        });
     }
 
     /// (BULK INSERT) Sets entity data to the database:  1) Existing entity will be checked for any
@@ -477,18 +479,29 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
                               YoutubeChannel channelData,
                               YoutubeChannelOffline channelOfflineData)
     {
-        // Validation:  Primary entity MUST BE VALID! The other related entities may be null.
-        //
-        if (!Validate(channelData))
-            return false;
+        if (channelData == null)
+            throw new IllegalArgumentException("Must have a valid YoutubeChannel for database insertion.");
 
-        var channel = session.find(channelData.getClass(), channelData.id);
+        // Procedure:
+        //
+        // 1) Check for existing data
+        // 2) If existing data, map new data checking hash values
+        //      -> Hash Value (new):   Create / Store Historical Comment
+        //      -> Hash Value (equal): Complete session (nothing to do)
+        // 3) Else
+        //      -> Fix Improper Storage:  Missing (FK) entities
+        //      -> Repeat #2 (no historical comment)
+        //
+
+        // Lookup Existing Data
+        var channel = session.find(YoutubeChannel.class, channelData.id);
+
+        var channelOffline = channelOfflineData != null ? session.find(YoutubeChannelOffline.class, channelOfflineData.id) :
+                             Search(session, YoutubeChannelOffline.class, item -> item.channelId.equals(channelData.id));
 
         // Add
         if (channel == null)
         {
-            var channelOffline = channelOfflineData != null ? session.find(YoutubeChannelOffline.class, channelOfflineData.id) : null;
-
             if (channelOffline == null)
             {
                 channelOffline = channelOfflineData != null ? YoutubeEntityMapper.Map(channelOfflineData) : new YoutubeChannelOffline();
@@ -496,31 +509,46 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
                 channelOffline.channelId = channelData.id;
             }
 
-            // Youtube Video (map from data)
+            // Youtube Channel (map from data)
             channel = YoutubeEntityMapper.Map(channelData);
 
             // Hash Value:  This carries the relevant information about what values we're tracking
             //              for "what constitutes modification" of the entity
             channel.hashValue = YoutubeEntityHashCalculator.CreateHashValue(channel, channelOffline);
 
-            return Add(session,channel) &&
-                   Add(session,channelOffline);
+            // Validate -> Add
+            return Add(session,channel,channelOffline);
         }
 
-        // Update
+        // Update: Improper Storage
+        else if (channelOffline == null)
+        {
+            ApplicationLog.Database()
+                          .Warning("Database entity/entities missing for YoutubeChannel. Creating default(s):  " + channelData.id)
+                          .Publish();
+
+            // Map Values: Scalars for the YoutubeChannel
+            channel = YoutubeEntityMapper.Map(channelData);
+
+            // Youtube Channel Offline: Map / Create
+            channelOffline = channelOfflineData != null ? YoutubeEntityMapper.Map(channelOfflineData) : new YoutubeChannelOffline(channelData.id);
+
+            // Youtube Channel:  Modified
+            channel.dateModified = Instant.now();
+
+            // Youtube Channel Offline:  Unread
+            channelOffline.unread = true;
+
+            // Hash Value
+            channel.hashValue = YoutubeEntityHashCalculator.CreateHashValue(channel, channelOffline);
+
+            // Validate -> Add -> Update
+            return Add(session, channelOffline) && Update(session, channel);
+        }
+
+        // Update: Proper Storage
         else
         {
-            var channelOffline = channelOfflineData != null ? session.find(YoutubeChannelOffline.class, channelOfflineData.id) :
-                                 Search(session,YoutubeChannelOffline.class, item -> item.channelId.equals(channelData.id));
-
-            if (channelOffline == null)
-            {
-                ApplicationLog.Database()
-                              .Error("Youtube Channel Offline missing for entity:  " + channel.GetId())
-                              .Publish();
-                throw new RuntimeException("Youtube Channel Offline missing for entity: " + channel.GetId());
-            }
-
             var oldHashValue = channel.hashValue;
             var newHashValue = YoutubeEntityHashCalculator.CreateHashValue(channelData, channelOfflineData);
 
@@ -540,9 +568,8 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
                 // Update Hash Value
                 channel.hashValue = YoutubeEntityHashCalculator.CreateHashValue(channel, channelOffline);
 
-                // Update (also validates)
-                return Update(session, channel) &&
-                        Update(session, channelOffline);
+                // Validate -> Update
+                return Update(session, channel, channelOffline);
             }
             else
                 return true;
@@ -553,17 +580,29 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
                               YoutubeChat chatData,
                               YoutubeChatOffline chatOfflineData)
     {
-        // Validate
-        if (!Validate(chatData))
-            return false;
+        if (chatData == null)
+            throw new IllegalArgumentException("Must have a valid YoutubeChat entity for insertion");
 
-        var chat = session.find(chatData.getClass(), chatData.id);
+        // Procedure:
+        //
+        // 1) Check for existing data
+        // 2) If existing data, map new data checking hash values
+        //      -> Hash Value (new):   Create / Store Historical Comment
+        //      -> Hash Value (equal): Complete session (nothing to do)
+        // 3) Else
+        //      -> Fix Improper Storage:  Missing (FK) entities
+        //      -> Repeat #2 (no historical comment)
+        //
+
+        // Lookup Existing Data
+        var chat = session.find(YoutubeChat.class, chatData.id);
+
+        var chatOffline = chatOfflineData != null ? session.find(YoutubeChatOffline.class, chatOfflineData.id) :
+                          Search(session, YoutubeChatOffline.class, item -> item.chatId.equals(chatData.id));
 
         // Add
         if (chat == null)
         {
-            var chatOffline = chatOfflineData != null ? session.find(YoutubeChatOffline.class, chatOfflineData.id) : null;
-
             if (chatOffline == null)
             {
                 chatOffline = chatOfflineData != null ? YoutubeEntityMapper.Map(chatOfflineData) : new YoutubeChatOffline();
@@ -571,31 +610,46 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
                 chatOffline.chatId = chatData.id;
             }
 
-            // Youtube Video (map from data)
+            // Youtube Chat (map from data)
             chat = YoutubeEntityMapper.Map(chatData);
 
             // Hash Value:  This carries the relevant information about what values we're tracking
             //              for "what constitutes modification" of the entity
             chat.hashValue = YoutubeEntityHashCalculator.CreateHashValue(chat, chatOffline);
 
-            return Add(session,chat) &&
-                   Add(session,chatOffline);
+            // Validate -> Add
+            return Add(session,chat,chatOffline);
         }
 
-        // Update
+        // Update: Improper Storage
+        else if (chatOffline == null)
+        {
+            ApplicationLog.Database()
+                          .Warning("Database entity/entities missing for YoutubeChat. Creating default(s):  " + chatData.id)
+                          .Publish();
+
+            // Map Values: Scalars for the YoutubeChat
+            chat = YoutubeEntityMapper.Map(chatData);
+
+            // Youtube Chat Offline: Map / Create
+            chatOffline = chatOfflineData != null ? YoutubeEntityMapper.Map(chatOfflineData) : new YoutubeChatOffline(chatData.id);
+
+            // Youtube Chat:  Modified
+            chat.dateModified = Instant.now();
+
+            // Youtube Chat Offline:  Unread
+            chatOffline.unread = true;
+
+            // Hash Value
+            chat.hashValue = YoutubeEntityHashCalculator.CreateHashValue(chat, chatOffline);
+
+            // Validate -> Add -> Update
+            return Add(session, chatOffline) && Update(session, chat);
+        }
+
+        // Update: Proper Storage
         else
         {
-            var chatOffline = chatOfflineData != null ? session.find(YoutubeChatOffline.class, chatOfflineData.id) :
-                              Search(session,YoutubeChatOffline.class, item -> item.chatId.equals(chatData.id));
-
-            if (chatOffline == null)
-            {
-                ApplicationLog.Database()
-                              .Error("Youtube Chat Offline missing for entity:  " + chat.GetId())
-                              .Publish();
-                throw new RuntimeException("Youtube Chat Offline missing for entity: " + chat.GetId());
-            }
-
             var oldHashValue = chat.hashValue;
             var newHashValue = YoutubeEntityHashCalculator.CreateHashValue(chatData, chatOfflineData);
 
@@ -615,9 +669,8 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
                 // Update Hash Value
                 chat.hashValue = YoutubeEntityHashCalculator.CreateHashValue(chat, chatOffline);
 
-                // Update (also validates)
-                return Update(session, chat) &&
-                        Update(session, chatOffline);
+                // Validate -> Update
+                return Update(session, chat, chatOffline);
             }
             else
                 return true;
@@ -628,52 +681,77 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
                               YoutubeUser userData,
                               YoutubeUserOffline userOfflineData)
     {
-        // Validate
-        if (!Validate(userData))
-            return false;
+        if (userData == null)
+            throw new IllegalArgumentException("Invalid YoutubeUser data - must have a valid entity for insertion");
 
-        var user = session.find(userData.getClass(), userData.id);
+        // Procedure:
+        //
+        // 1) Check for existing data
+        // 2) If existing data, map new data checking hash values
+        //      -> Hash Value (new):   Create / Store Historical Comment
+        //      -> Hash Value (equal): Complete session (nothing to do)
+        // 3) Else
+        //      -> Fix Improper Storage:  Missing (FK) entities
+        //      -> Repeat #2 (no historical comment)
+        //
+
+        // Lookup Existing Data
+        var user = session.find(YoutubeUser.class, userData.id);
+
+        var userOffline = userOfflineData != null ? session.find(YoutubeUserOffline.class, userOfflineData.id) :
+                           Search(session, YoutubeUserOffline.class, item -> item.userId.equals(userData.id));
 
         // Add
         if (user == null)
         {
-            var userOffline = userOfflineData != null ? session.find(YoutubeUserOffline.class, userOfflineData.id) : null;
-
             if (userOffline == null)
             {
                 userOffline = userOfflineData != null ? YoutubeEntityMapper.Map(userOfflineData) : new YoutubeUserOffline();
 
-                // Youtube Video Offline:  Unread
+                // Youtube User Offline:  Unread
                 userOffline.unread = true;
                 userOffline.userId = userData.id;
             }
 
-            // Youtube Video (map from data)
+            // Youtube User (map from data)
             user = YoutubeEntityMapper.Map(userData);
 
             // Hash Value:  This carries the relevant information about what values we're tracking
             //              for "what constitutes modification" of the entity
             user.hashValue = YoutubeEntityHashCalculator.CreateHashValue(user, userOffline);
 
-            // Table Hierarchy: Tracked Entity <- Online Entity <- Entity X
-            return Add(session, user) &&
-                    Add(session, userOffline);
+            // Validate -> Add
+            return Add(session, user, userOffline);
+        }
+        // Update: Improper Storage
+        else if (userOffline == null)
+        {
+            ApplicationLog.Database()
+                          .Warning("Database entity/entities missing for YoutubeUser. Creating default(s):  " + userData.id)
+                          .Publish();
+
+            // Map Values: Scalars for the YoutubeUser
+            user = YoutubeEntityMapper.Map(userData);
+
+            // Youtube User Offline: Map / Create
+            userOffline = userOfflineData != null ? YoutubeEntityMapper.Map(userOfflineData) : new YoutubeUserOffline(userData.id);
+
+            // Youtube User:  Modified
+            user.dateModified = Instant.now();
+
+            // Youtube User Offline:  Unread
+            userOffline.unread = true;
+
+            // Hash Value
+            user.hashValue = YoutubeEntityHashCalculator.CreateHashValue(user, userOffline);
+
+            // Validate -> Add -> Update
+            return Add(session, userOffline) && Update(session, user);
         }
 
-        // Update
+        // Update: Proper Storage
         else
         {
-            var userOffline = userOfflineData != null ? session.find(YoutubeUserOffline.class, userOfflineData.id) :
-                              Search(session, YoutubeUserOffline.class, item -> item.userId.equals(userData.id));
-
-            if (userOffline == null)
-            {
-                ApplicationLog.Database()
-                              .Error("Youtube User Offline missing for entity:  " + user.GetId())
-                              .Publish();
-                throw new RuntimeException("Youtube User Offline missing for entity: " + user.GetId());
-            }
-
             var oldHashValue = user.hashValue;
             var newHashValue = YoutubeEntityHashCalculator.CreateHashValue(userData, userOfflineData);
 
@@ -693,9 +771,8 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
                 // Update Hash Value
                 user.hashValue = YoutubeEntityHashCalculator.CreateHashValue(user, userOffline);
 
-                // Update (also validates)
-                return Update(session, user) &&
-                       Update(session, userOffline);
+                // Validate -> Update
+                return Update(session, user, userOffline);
             }
             else
                 return true;
@@ -707,18 +784,32 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
                              YoutubeVideoExtension videoExtensionData,
                              YoutubeVideoOffline videoOfflineData)
     {
-        // Validate
-        if (!Validate(videoData))
-            return false;
+        if (videoData == null)
+            throw new IllegalArgumentException("Invalid YoutubeVideo data - must have a valid entity for database insertion");
 
-        var video = session.find(videoData.getClass(), videoData.id);
+        // Procedure:
+        //
+        // 1) Check for existing data
+        // 2) If existing data, map new data checking hash values
+        //      -> Hash Value (new):   Create / Store Historical Comment
+        //      -> Hash Value (equal): Complete session (nothing to do)
+        // 3) Else
+        //      -> Fix Improper Storage:  Missing (FK) entities
+        //      -> Repeat #2 (no historical comment)
+        //
+
+        // Lookup Existing Data
+        var video = session.find(YoutubeVideo.class, videoData.id);
+
+        var videoExtension = videoExtensionData != null ? session.find(YoutubeVideoExtension.class, videoExtensionData.videoId) :
+                             Search(session, YoutubeVideoExtension.class, item -> item.videoId.equals(videoData.id));
+
+        var videoOffline = videoOfflineData != null ? session.find(YoutubeVideoOffline.class, videoOfflineData.id) :
+                           Search(session, YoutubeVideoOffline.class, item -> item.videoId.equals(videoData.id));
 
         // Add
         if (video == null)
         {
-            var videoExtension = videoExtensionData != null ? session.find(YoutubeVideoExtension.class, videoExtensionData.videoId) : null;
-            var videoOffline = videoOfflineData != null ? session.find(YoutubeVideoOffline.class, videoOfflineData.id) : null;
-
             if (videoExtension == null)
             {
                 videoExtension = videoExtensionData != null ? YoutubeEntityMapper.Map(videoExtensionData) : new YoutubeVideoExtension();
@@ -741,35 +832,42 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
             //              for "what constitutes modification" of the entity
             video.hashValue = YoutubeEntityHashCalculator.CreateHashValue(video, videoExtension, videoOffline);
 
-            return Add(session, video) &&
-                    Add(session,videoOffline) &&
-                    Add(session, videoExtension);
+            // Validate -> Add
+            return Add(session, video, videoOffline, videoExtension);
         }
 
-        // Update
+        // Update: Improper Storage
+        else if (videoExtension == null || videoOffline == null)
+        {
+            ApplicationLog.Database()
+                          .Warning("Database entity/entities missing for YoutubeVideo. Creating default(s):  " + videoData.id)
+                          .Publish();
+
+            // Map Values: Scalars for the YoutubeVideo
+            video = YoutubeEntityMapper.Map(videoData);
+
+            // Youtube Video Extension: Map / Create
+            videoExtension = videoExtensionData != null ? YoutubeEntityMapper.Map(videoExtensionData) : new YoutubeVideoExtension(videoData.id);
+
+            // Youtube Video Offline: Map / Create
+            videoOffline = videoOfflineData != null ? YoutubeEntityMapper.Map(videoOfflineData) : new YoutubeVideoOffline(videoData.id);
+
+            // Youtube Video:  Modified
+            video.dateModified = Instant.now();
+
+            // Youtube Video Offline:  Unread
+            videoOffline.unread = true;
+
+            // Hash Value
+            video.hashValue = YoutubeEntityHashCalculator.CreateHashValue(video, videoExtension, videoOffline);
+
+            // Validate -> Add -> Update
+            return Add(session, videoExtension, videoOffline) && Update(session, video);
+        }
+
+        // Update: Proper Storage
         else
         {
-            var videoExtension = videoExtensionData != null ? session.find(YoutubeVideoExtension.class, videoExtensionData.videoId) :
-                                 Search(session, YoutubeVideoExtension.class, item -> item.videoId.equals(videoData.id));
-
-            var videoOffline = videoOfflineData != null ? session.find(YoutubeVideoOffline.class, videoOfflineData.id) :
-                               Search(session, YoutubeVideoOffline.class, item -> item.videoId.equals(videoData.id));
-
-            if (videoExtension == null)
-            {
-                ApplicationLog.Database()
-                              .Error("Youtube Video Extension missing for entity:  " + video.GetId())
-                              .Publish();
-                throw new RuntimeException("Youtube Video Extension missing for entity: " + video.GetId());
-            }
-            if (videoOffline == null)
-            {
-                ApplicationLog.Database()
-                              .Error("Youtube Video Offline missing for entity:  " + video.GetId())
-                              .Publish();
-                throw new RuntimeException("Youtube Video Offline missing for entity: " + video.GetId());
-            }
-
             var oldHashValue = video.hashValue;
             var newHashValue = YoutubeEntityHashCalculator.CreateHashValue(videoData, videoExtensionData, videoOfflineData);
 
@@ -790,10 +888,8 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
                 // Update Hash Value
                 video.hashValue = YoutubeEntityHashCalculator.CreateHashValue(video, videoExtension, videoOffline);
 
-                // Update (also validates)
-                return Update(session, video) &&
-                        Update(session, videoExtension) &&
-                        Update(session, videoOffline);
+                // Validate -> Update
+                return Update(session, video, videoExtension, videoOffline);
             }
             else
                 return true;
@@ -804,17 +900,29 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
                               YoutubeComment commentData,
                               YoutubeCommentOffline commentOfflineData)
     {
-        // Validate
-        if (!Validate(commentData) || !Validate(commentOfflineData))
-            return false;
+        if (commentData == null)
+            throw new IllegalArgumentException("Invalid YoutubeComment data - must have a valid entity for database insertion");
 
+        // Procedure:
+        //
+        // 1) Check for existing data
+        // 2) If existing data, map new data checking hash values
+        //      -> Hash Value (new):   Create / Store Historical Comment
+        //      -> Hash Value (equal): Complete session (nothing to do)
+        // 3) Else
+        //      -> Fix Improper Storage:  Missing (FK) entities
+        //      -> Repeat #2 (no historical comment)
+        //
+
+        // Database Check: YoutubeComment, YoutubeCommentOffline
         var comment = session.find(YoutubeComment.class, commentData.id);
+
+        var commentOffline = commentOfflineData != null ? session.find(YoutubeCommentOffline.class, commentOfflineData.id) :
+                             Search(session, YoutubeCommentOffline.class, item -> item.commentId.equals(commentData.id));
 
         // Add
         if (comment == null)
         {
-            var commentOffline = commentOfflineData != null ? session.find(YoutubeCommentOffline.class, commentOfflineData.id) : null;
-
             if (commentOffline == null)
             {
                 commentOffline = commentOfflineData != null ? YoutubeEntityMapper.Map(commentOfflineData) : new YoutubeCommentOffline();
@@ -824,32 +932,47 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
                 commentOffline.commentId = commentData.id;
             }
 
+            comment = YoutubeEntityMapper.Map(commentData);
+
             // Hash Value:  This carries the relevant information about what values we're tracking
             //              for "what constitutes modification" of the entity
-            commentData.hashValue = YoutubeEntityHashCalculator.CreateHashValue(commentData, commentOffline);
+            comment.hashValue = YoutubeEntityHashCalculator.CreateHashValue(comment, commentOffline);
 
-            // Table Hierarchy: Tracked Entity <- Online Entity <- Entity X
-            return Add(session, commentData) &&
-                   Add(session, commentOffline);
+            // Validate -> Add
+            return Add(session, comment, commentOffline);
         }
 
-        // Update
+        // Update:  Improper Storage
+        else if (commentOffline == null)
+        {
+            ApplicationLog.Database()
+                          .Warning("Offline entity missing for comment. Creating default:  " + commentData.GetId())
+                          .Publish();
+
+            // Map Values: Scalars for the YoutubeComment
+            comment = YoutubeEntityMapper.Map(commentData);
+
+            // Youtube Comment Offline: Map / Create
+            commentOffline = commentOfflineData != null ? YoutubeEntityMapper.Map(commentOfflineData) : new YoutubeCommentOffline(commentData.id);
+
+            // Youtube Comment:  Modified
+            comment.dateModified = Instant.now();
+
+            // Youtube Comment Offline:  Unread
+            commentOffline.unread = true;
+
+            // Hash Value
+            comment.hashValue = YoutubeEntityHashCalculator.CreateHashValue(comment, commentOffline);
+
+            // Validate -> Add -> Update
+            return Add(session, commentOffline) && Update(session, comment);
+        }
+
+        // Update:  Proper Storage
         else
         {
-            var commentOffline = commentOfflineData != null ? session.find(YoutubeCommentOffline.class, commentOfflineData.id) :
-                                 Search(session, YoutubeCommentOffline.class, item -> item.commentId.equals(commentData.id));
-
-            if (commentOffline == null)
-            {
-                ApplicationLog.Database()
-                              .Error("Offline entity missing for comment:  " + commentData.GetId())
-                              .Publish();
-                throw new RuntimeException("Offline entity missing for comment: " + commentData.GetId());
-            }
-
-            // Tracked Entity:  Compare hash values
             var oldHashValue = comment.hashValue;
-            var newHashValue = YoutubeEntityHashCalculator.CreateHashValue(commentData, commentOfflineData);
+            var newHashValue = YoutubeEntityHashCalculator.CreateHashValue(commentData, commentOffline);
 
             // -> Create Comment History
             if (!oldHashValue.equals(newHashValue))
@@ -863,11 +986,8 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
                 // -> Map properties from current comment
                 historicalComment.text = comment.text;
 
-                // Persist Comment History
-                var result = Add(session, historicalComment);
-
-                if (!result)
-                    return false;
+                // Add:  YoutubeCommentHistorical
+                var addResult = Add(session, historicalComment);
 
                 // Map Values: Scalars for the YoutubeComment
                 comment = YoutubeEntityMapper.Map(commentData);
@@ -882,9 +1002,8 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
                 // Hash Value
                 comment.hashValue = YoutubeEntityHashCalculator.CreateHashValue(commentData, commentOffline);
 
-                // Update (also Validates)
-                return Update(session, comment) &&
-                       Update(session, commentOffline);
+                // Validate -> Update (also, the historical comment last)
+                return addResult && Update(session, comment, commentOffline);
             }
             else
                 return true;
@@ -893,55 +1012,78 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
 
     private <T extends YoutubeArchiverEntityBase> T Search(Session session, Class<T> type, Predicate<T> predicate)
     {
-        return session.getManagedEntities(type)
-                      .stream()
-                      .filter(predicate)
-                      .findFirst()
-                      .orElse(null);
+        // Hibernate does not automatically load entities
+        // when they're needed. We're going to have to do it
+        // manually...No need to create non-native query, it
+        // will just take more time to manage memory! (likely)
+        //
+        var entities = session.createNativeQuery(String.format("SELECT * FROM %1s", type.getSimpleName()), type).getResultList();
+
+        return entities.stream()
+                       .filter(predicate)
+                       .findFirst()
+                       .orElse(null);
+
+        // *** THIS CODE FAILS!
+//        return session.getManagedEntities(type)
+//                      .stream()
+//                      .filter(predicate)
+//                      .findFirst()
+//                      .orElse(null);
     }
 
-    private boolean Add(Session session, YoutubeArchiverEntityBase entity)
+    private boolean Add(Session session, YoutubeArchiverEntityBase...entities)
     {
-        if (Validate(entity))
+        if (Validate(entities))
         {
-            ApplicationLog.Database()
-                          .Trace("Adding %1s entity to database:  %2s")
-                          .FormatWith(entity.getClass()
-                                            .getName(), entity.GetId())
-                          .Publish();
-            session.persist(entity);
+            for (YoutubeArchiverEntityBase entity : entities)
+            {
+                ApplicationLog.Database()
+                              .Trace("Adding %1s entity to database:  %2s")
+                              .FormatWith(entity.getClass()
+                                                .getName(), entity.GetId())
+                              .Publish();
+                session.persist(entity);
+            }
+
             return true;
         }
 
         return false;
     }
 
-    private boolean Update(Session session, YoutubeArchiverEntityBase entity)
+    private boolean Update(Session session, YoutubeArchiverEntityBase...entities)
     {
-        if (Validate(entity))
+        if (Validate(entities))
         {
-            ApplicationLog.Database()
-                          .Trace("Updating %1s entity:  %2s")
-                          .FormatWith(entity.getClass()
-                                            .getName(), entity.GetId())
-                          .Publish();
-            session.merge(entity);
+            for (YoutubeArchiverEntityBase entity : entities)
+            {
+                ApplicationLog.Database()
+                              .Trace("Updating %1s entity:  %2s")
+                              .FormatWith(entity.getClass()
+                                                .getName(), entity.GetId())
+                              .Publish();
+                session.merge(entity);
+            }
             return true;
         }
 
         return false;
     }
 
-    private boolean Validate(YoutubeArchiverEntityBase entity)
+    private boolean Validate(YoutubeArchiverEntityBase...entities)
     {
         var validator = new YoutubeEntityValidator();
 
-        if (!validator.Validate(entity))
+        for (YoutubeArchiverEntityBase entity : entities)
         {
-            ApplicationLog.Database()
-                          .Error("Entity validation error:  " + validator.GetLastValidationMessage())
-                          .Publish();
-            return false;
+            if (!validator.Validate(entity))
+            {
+                ApplicationLog.Database()
+                              .Error("Entity validation error:  " + validator.GetLastValidationMessage())
+                              .Publish();
+                return false;
+            }
         }
 
         return true;
@@ -1018,9 +1160,7 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
             // Format:  Host, Port, Database
             var jdbcUrlFormat = "jdbc:mariadb://%1s:%2d/%3s";
 
-            configuration.setJdbcUrl(
-                    String.format(jdbcUrlFormat, this.configuration.databaseHost, this.configuration.databasePort,
-                                  "YoutubeArchiver"));
+            configuration.setJdbcUrl(String.format(jdbcUrlFormat, this.configuration.databaseHost, this.configuration.databasePort, "YoutubeArchiver"));
             configuration.setCredentials(this.configuration.databaseUser, this.configuration.databasePassword);
 
             // See persistence.xml

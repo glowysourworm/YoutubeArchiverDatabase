@@ -27,20 +27,10 @@ public class YoutubeEntityMapper
         if (channelId == null || channelId.isEmpty())
             throw new IllegalArgumentException("channelId cannot be null or empty");
 
-        // Sets Base Entity Defaults (valid) (will require PK using SetId)
+        // Sets Base Entity Defaults (valid) (will require PK)
         var result = new YoutubeChannel();
 
-        // Nullable
-        result.title = null;
-        result.description = null;
-        result.followerCount = null;
-        result.thumbnailURL = null;
-        result.bannerURL = null;
-        result.subscribed = null;
-        result.verified = null;
-        result.owned = null;
-
-        // Required
+        // Required (PK)
         result.id = channelId;
 
         return result;
@@ -63,6 +53,7 @@ public class YoutubeEntityMapper
                                            String bannerURL,
                                            Boolean subscribed,
                                            Boolean verified,
+                                           Boolean owned,
                                            int followerCount)
     {
         if (channelId == null || channelId.isEmpty())
@@ -78,6 +69,7 @@ public class YoutubeEntityMapper
         result.bannerURL = bannerURL;
         result.subscribed = subscribed;
         result.verified = verified;
+        result.owned = owned;
         result.followerCount = followerCount;
 
         // Required (PK)
@@ -107,7 +99,7 @@ public class YoutubeEntityMapper
     /// @return A local entity for storage
     public static YoutubeChannel Map(YoutubeVideoMetadata metadata) throws IllegalArgumentException
     {
-        // Sets Base Entity Defaults (valid) (will require PK using SetId)
+        // Sets Base Entity Defaults (valid) (will require PK)
         var result = new YoutubeChannel();
 
         // Nullable (other nullable fields are left out)

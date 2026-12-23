@@ -44,6 +44,10 @@ public class SessionResult
                 this.transactionsUpdateCount++;
                 this.changesCommitted |= result;
                 break;
+            case AddUpdate:
+                this.transactionsUpdateCount++;
+                this.changesCommitted |= result;
+                break;
             case Delete:
                 this.transactionsDeleteCount++;
                 this.changesCommitted |= result;

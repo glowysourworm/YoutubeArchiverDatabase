@@ -17,7 +17,16 @@ public class ChannelView extends YoutubeArchiverViewBase
     {
 
     }
-    public ChannelView(String id, String title, String description, String thumbnailURL, String bannerURL, Boolean subscribed, Boolean verified, DateTime dateCreated, int followerCount)
+    public ChannelView(String id,
+                       String title,
+                       String description,
+                       String thumbnailURL,
+                       String bannerURL,
+                       Boolean subscribed,
+                       Boolean verified,
+                       Boolean owned,
+                       DateTime dateCreated,
+                       int followerCount)
     {
         this.id = id;
         this.title = title;
@@ -26,6 +35,7 @@ public class ChannelView extends YoutubeArchiverViewBase
         this.bannerURL = bannerURL;
         this.subscribed = subscribed;
         this.verified = verified;
+        this.owned = owned;
         this.dateCreated = DateTimeHelpers.ToInstant(dateCreated);
         this.followerCount = followerCount;
     }

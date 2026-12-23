@@ -13,12 +13,20 @@ public class YoutubeChannelOffline extends YoutubeArchiverEntityBase
     {
         this.id = UUID.randomUUID().toString();
         this.channelId = null;
+        this.unread = false;
+        this.important = false;
+        this.suspicious = false;
+        this.malicious = false;
     }
 
     public YoutubeChannelOffline(String channelId)
     {
         this.id = UUID.randomUUID().toString();
         this.channelId = channelId;
+        this.unread = false;
+        this.important = false;
+        this.suspicious = false;
+        this.malicious = false;
     }
 
     @Id

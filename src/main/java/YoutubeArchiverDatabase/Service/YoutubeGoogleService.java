@@ -33,6 +33,7 @@ public class YoutubeGoogleService implements IYoutubeArchiverInitializer
     // This is part of the Jetty auth cache. The "user" is just a key for the
     // token store.
     private final static String CREDENTIALS_USER = "Youtube-Archiver-User";
+    private final static String APPLICATION_NAME = "Youtube Archiver";
 
     private YoutubeArchiverConfiguration configuration;
     private YouTube service;
@@ -133,7 +134,7 @@ public class YoutubeGoogleService implements IYoutubeArchiverInitializer
         var channelPublishedDate = subscription.getSnippet().getPublishedAt();
         var channelSubscriberCount = 0;
 
-        return new  ChannelView(channelId, channelTitle, channelDescription, channelThumbnailURL, null, true, null, channelPublishedDate, channelSubscriberCount);
+        return new  ChannelView(channelId, channelTitle, channelDescription, channelThumbnailURL,"", false, false, true, channelPublishedDate, channelSubscriberCount);
     }
 
     private ChannelView MapChannel(Channel channel)
@@ -150,7 +151,7 @@ public class YoutubeGoogleService implements IYoutubeArchiverInitializer
         if (channelSubscriberCount != null)
             followerCount = channelSubscriberCount.intValue();
 
-        return new  ChannelView(channelId, channelTitle, channelDescription, channelThumbnailURL, channelBannerURL, null, null,  channelPublishedDate, followerCount);
+        return new  ChannelView(channelId, channelTitle, channelDescription, channelThumbnailURL, channelBannerURL, false, false, true,  channelPublishedDate, followerCount);
     }
 
     public List<YoutubeComment> GetCommentThreads(String videoId)
@@ -254,7 +255,9 @@ public class YoutubeGoogleService implements IYoutubeArchiverInitializer
             var credentials = new AuthorizationCodeInstalledApp(authFlow, new LocalServerReceiver()).authorize(CREDENTIALS_USER);
 
             // Finally, this seemed the obvious solution.
-            this.service = new YouTube.Builder(transport, GsonFactory.getDefaultInstance(), credentials).build();
+            this.service = new YouTube.Builder(transport, GsonFactory.getDefaultInstance(), credentials)
+                                      .setApplicationName(APPLICATION_NAME)
+                                      .build();
             this.initialized = true;
         }
         catch (Error e)
@@ -268,10 +271,10 @@ public class YoutubeGoogleService implements IYoutubeArchiverInitializer
         catch (Exception e)
         {
             ApplicationLog.System().Error("Error initializing Google Youtube API:  " + e.getMessage(), e).Publish();
-            ApplicationLog.System().Info("Google API:  1) Make sure you have registered a Google API account following the instructions in the help menu");
-            ApplicationLog.System().Info("Google API:  2) Make sure your Youtube API key has been copied from your online account");
-            ApplicationLog.System().Info("Google API:  3) Make sure your Client Secrets file has been copied into the install folder");
-            ApplicationLog.System().Info("Google API:  4) Make sure you've updated the Youtube Archiver configuration to reflect these changes");
+            ApplicationLog.System().Info("Google API:  1) Make sure you have registered a Google API account following the instructions in the help menu").Publish();
+            ApplicationLog.System().Info("Google API:  2) Make sure your Youtube API key has been copied from your online account").Publish();
+            ApplicationLog.System().Info("Google API:  3) Make sure your Client Secrets file has been copied into the install folder").Publish();
+            ApplicationLog.System().Info("Google API:  4) Make sure you've updated the Youtube Archiver configuration to reflect these changes").Publish();
 
             this.service = null;
             this.initialized = false;

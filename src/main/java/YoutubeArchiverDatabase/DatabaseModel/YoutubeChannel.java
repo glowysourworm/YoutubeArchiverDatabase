@@ -3,19 +3,32 @@ package YoutubeArchiverDatabase.DatabaseModel;
 import jakarta.persistence.*;
 
 import java.time.Instant;
+import java.util.UUID;
 
 @Entity
 @Access(AccessType.FIELD)
 @Table(name = "youtubechannel", schema = "youtubearchiver")
 public class YoutubeChannel extends YoutubeArchiverEntityBase
 {
+    public YoutubeChannel()
+    {
+        this.id = UUID.randomUUID().toString();
+        this.verified = false;
+        this.title = "(Unknown)";
+        this.followerCount = 0;
+        this.subscribed = false;
+        this.owned = false;
+        this.dateCreated = Instant.now();
+        this.dateModified = Instant.now();
+    }
+
     @Id
     @Column(name = "id", nullable = false, length = 100)
     @DataColumn(required = true,  calculateHash = true)
     public String id;
 
     @Column(name = "description", length = 10000)
-    @DataColumn(required = true,  calculateHash = true)
+    @DataColumn(required = false,  calculateHash = true)
     public String description;
 
     @Column(name = "followerCount")
@@ -31,11 +44,11 @@ public class YoutubeChannel extends YoutubeArchiverEntityBase
     public String title;
 
     @Column(name = "thumbnailURL", length = 3000)
-    @DataColumn(required = true,  calculateHash = true)
+    @DataColumn(required = false,  calculateHash = true)
     public String thumbnailURL;
 
     @Column(name = "bannerURL", length = 3000)
-    @DataColumn(required = true,  calculateHash = true)
+    @DataColumn(required = false,  calculateHash = true)
     public String bannerURL;
 
     @Column(name = "owned")

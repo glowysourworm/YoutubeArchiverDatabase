@@ -13,30 +13,30 @@ public final class YoutubeEntityHashCalculator
 {
     public static String CreateHashValue(YoutubeChannel channel,  YoutubeChannelOffline offline)
     {
-        return CreateHashValue(channel, offline);
+        return CreateHashValueImpl(channel, offline);
     }
 
     public static String CreateHashValue(YoutubeChat chat,  YoutubeChatOffline offline)
     {
-        return CreateHashValue(chat, offline);
+        return CreateHashValueImpl(chat, offline);
     }
 
     public static String CreateHashValue(YoutubeUser user,  YoutubeUserOffline offline)
     {
-        return CreateHashValue(user, offline);
+        return CreateHashValueImpl(user, offline);
     }
 
     public static String CreateHashValue(YoutubeVideo video,  YoutubeVideoExtension extension,  YoutubeVideoOffline offline)
     {
-        return CreateHashValue(video, extension, offline);
+        return CreateHashValueImpl(video, extension, offline);
     }
 
     public static String CreateHashValue(YoutubeComment comment, YoutubeCommentOffline commentOffline)
     {
-        return CreateHashValue(comment, commentOffline);
+        return CreateHashValueImpl(comment, commentOffline);
     }
 
-    private static String CreateHashValue(YoutubeArchiverEntityBase...entities)
+    private static String CreateHashValueImpl(YoutubeArchiverEntityBase...entities)
     {
         Integer result = 0;
 
