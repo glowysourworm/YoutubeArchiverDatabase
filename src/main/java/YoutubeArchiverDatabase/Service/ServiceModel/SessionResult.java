@@ -1,4 +1,4 @@
-package YoutubeArchiverDatabase.Service;
+package YoutubeArchiverDatabase.Service.ServiceModel;
 
 public class SessionResult
 {

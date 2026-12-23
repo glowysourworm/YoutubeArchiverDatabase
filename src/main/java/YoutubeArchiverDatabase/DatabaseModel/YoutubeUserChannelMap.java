@@ -20,17 +20,12 @@ public class YoutubeUserChannelMap extends YoutubeArchiverEntityBase
     @DataColumn(required = true,  calculateHash = false)
     public String channelId;
 
-    /// This will return the primary key (the use of the base class overlapped with integer primary keys). This
-    /// could be changed in the future when the database gets refactored.
-    ///
-    /// @return Primary key (String)
     @Override
     public String GetId()
     {
         return this.id;
     }
 
-    /// This will be a display name for any derived entity
     @Override
     public String GetName()
     {

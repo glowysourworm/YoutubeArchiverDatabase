@@ -11,7 +11,11 @@ public class YoutubeVideoExtension extends YoutubeArchiverEntityBase
 {
     public YoutubeVideoExtension()
     {
-
+        this.videoId = null;
+    }
+    public YoutubeVideoExtension(String videoId)
+    {
+        this.videoId = videoId;
     }
 
     @Id
@@ -95,17 +99,12 @@ public class YoutubeVideoExtension extends YoutubeArchiverEntityBase
     @DataColumn(required = false,  calculateHash = true)
     public String subtitlesFileName;
 
-    /// This will return the primary key (the use of the base class overlapped with integer primary keys). This
-    /// could be changed in the future when the database gets refactored.
-    ///
-    /// @return Primary key (String)
     @Override
     public String GetId()
     {
         return this.videoId;
     }
 
-    /// This will be a display name for any derived entity
     @Override
     public String GetName()
     {

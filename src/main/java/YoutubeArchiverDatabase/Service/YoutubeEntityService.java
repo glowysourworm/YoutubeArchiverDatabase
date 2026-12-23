@@ -5,7 +5,6 @@ import YoutubeArchiverDatabase.DatabaseModel.*;
 import YoutubeArchiverDatabase.IYoutubeArchiverInitializer;
 import YoutubeArchiverDatabase.Service.ServiceModel.EntityPagedRequest;
 import YoutubeArchiverDatabase.Service.ServiceModel.EntityPagedResult;
-import YoutubeArchiverDatabase.Service.ServiceModel.ServiceRunnerTypes;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.LiveChat.YoutubeLiveChat;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.VideoMetadata.YoutubeVideoMetadata;
 import YoutubeArchiverDatabase.Utility.ApplicationLog;
@@ -21,9 +20,6 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
     private final String YOUTUBE_DOWNLOADER_ROOT_ID = "root";
 
     private YoutubeArchiverConfiguration configuration;
-
-    private boolean initializationResult;
-    private String initializationMessage;
 
     public YoutubeEntityService()
     {
@@ -173,12 +169,12 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
     /// Returns ServiceRunner for the target (OnlineEntity) provided. Defaults to null.
     /// @param targetId OnlineEntity id (PK) for the target of the service runner
     /// @return ServiceRunner instance or null
-    public ServiceRunner GetServiceRunner(String targetId)
+    public ServiceRunnerVideo GetServiceRunner(String targetId)
     {
         if (targetId == null || targetId.isBlank())
             throw new IllegalArgumentException("ServiceRunner targetId is null or invalid");
 
-        return GetEntityImpl(ServiceRunner.class,null, String.format("targetId='%1s'",targetId));
+        return GetEntityImpl(ServiceRunnerVideo.class,null, String.format("targetId='%1s'",targetId));
     }
 
     private <T extends YoutubeArchiverEntityBase> T GetEntityImpl(Class<T> entityType, String id, String optionalWhereClause)
@@ -241,53 +237,8 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
         //             we have a proper configuration. Store the results here
         //             in case other components try to access the database.
         //
-        // 1) Enum Tables
+        // 1) Enum Tables (none)
         //
-
-        try(var connection = new YoutubeArchiverDatabaseConnection(this.configuration))
-        {
-            var serviceRunnerTypes = connection.GetEntities(ServiceRunnerType.class);
-
-            this.initializationMessage = "Loading and verifying ServiceRunnerType enum entities";
-            this.initializationResult = false;
-
-            // Match (local <-> database)
-            for (var enumValue : ServiceRunnerTypes.values())
-            {
-                // Match by name
-                var found = serviceRunnerTypes.stream()
-                                              .filter(type -> type.name.equals(enumValue.getName()))
-                                              .findFirst();
-
-                // Add
-                if (found.isEmpty())
-                {
-                    var entity = YoutubeEntityMapper.CreateNew(enumValue);
-                    if (!connection.AddUpdate(entity))
-                    {
-                        this.initializationMessage = "Error adding entity " + entity.name + " to database";
-                        return;
-                    }
-
-                }
-
-                // Verify
-                else
-                {
-                    ApplicationLog.Database()
-                                  .Info("Verified (or created) entity %1s")
-                                  .FormatWith(enumValue.getName())
-                                  .Publish();
-                }
-            }
-
-            this.initializationResult = true;
-        }
-        catch (Exception e)
-        {
-            ApplicationLog.System().Error("Error updating database entity:  " + e.getMessage(), e).Publish();
-            this.initializationResult = false;
-        }
     }
 
     private void CheckInitialization()
@@ -301,15 +252,7 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
     /// @return true / false indicating initialization
     public boolean IsInitialized()
     {
-        return this.configuration != null && this.initializationResult;
-    }
-
-    /// Gets error / success message left from initialization. This would be the last step or error that
-    /// occurred. You can also view the log; but this may be displayed to the user to file a bug report.
-    /// @return Initialization message (last)
-    public String GetInitializationMessage()
-    {
-        return this.initializationMessage;
+        return this.configuration != null;
     }
 
     public <T extends YoutubeArchiverEntityBase> boolean AddUpdateEntity(T entity)
@@ -318,22 +261,28 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
 
         try(var connection = new YoutubeArchiverDatabaseConnection(this.configuration))
         {
-            // Table Hierarchy:  (Any Entity) <- TrackedEntity <- OnlineEntity <- YoutubeComment
+            // YoutubeChannel
+            if (entity.getClass().equals(YoutubeChannel.class))
+                return connection.AddUpdate((YoutubeChannel) entity);
 
-            // YoutubeComment:  Requires historical comment creation
-            if (entity.getClass().equals(YoutubeComment.class))
-                return connection.AddUpdateComment((YoutubeComment) entity);
+            // YoutubeChat
+            else if (entity.getClass().equals(YoutubeChat.class))
+                return connection.AddUpdate((YoutubeChat) entity);
 
-            // OnlineEntity
-            else if (YoutubeEntityMapper.IsOnlineEntity(entity.getClass()))
-                return connection.AddUpdateOnlineEntity(entity);
+            // YoutubeComment
+            else if (entity.getClass().equals(YoutubeComment.class))
+                return connection.AddUpdate((YoutubeComment) entity);
 
-            // TrackedEntity
-            else if (YoutubeEntityMapper.IsTrackedEntity(entity.getClass()))
-                return connection.AddUpdateTrackedEntity(entity);
+            // YoutubeUser
+            else if (entity.getClass().equals(YoutubeUser.class))
+                return connection.AddUpdate((YoutubeUser) entity);
 
-            // Any Entity (does not share TrackedEntity, or OnlineEntity tables)
-            return connection.AddUpdate(entity);
+            // YoutubeVideo
+            else if (entity.getClass().equals(YoutubeVideo.class))
+                return connection.AddUpdate((YoutubeVideo)entity);
+
+            else
+                throw new IllegalArgumentException("Unhandled database entity type: " + entity.getClass());
         }
         catch (Exception e)
         {
@@ -364,28 +313,17 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
             if (youtubeChannel == null)
             {
                 youtubeChannel = YoutubeEntityMapper.Map(metadata);
-                connection.AddUpdateOnlineEntity(youtubeChannel);
+                connection.AddUpdate(youtubeChannel);
             }
 
-            // YoutubeVideo (hashed) <- YoutubeVideoExtension (non-hashed)
-
-            // YoutubeVideo: Add / Update
+            // YoutubeVideo, YoutubeVideoExtension, YoutubeVideoOffline: Add / Update
             if (youtubeVideo == null)
             {
                 youtubeVideo = YoutubeEntityMapper.Map(youtubeChannel, metadata);
-                connection.AddUpdateOnlineEntity(youtubeVideo);
-            }
-
-            // YoutubeVideoExtension: Add / Update
-            if (youtubeVideoExt == null)
-            {
                 youtubeVideoExt = YoutubeEntityMapper.Map(youtubeVideo, metadata, "", "", "", false, false);
+                var youtubeOffline = new YoutubeVideoOffline(metadata.id);
 
-                // Already logged
-                if (youtubeVideoExt == null)
-                    return false;
-
-                connection.AddUpdate(youtubeVideoExt);
+                connection.AddUpdate(youtubeVideo, youtubeVideoExt, youtubeOffline);
             }
 
             // Comments:  TODO: Check this on the downloader side - create empty list
@@ -413,7 +351,8 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
 
                 // -> Add / Update:  YoutubeUser
                 if (entityValidator.Validate(youtubeUser))
-                    connection.AddUpdateOnlineEntity(youtubeUser);
+                    connection.AddUpdate(youtubeUser);
+
                 else
                 {
                     ApplicationLog.Database().Error("Invalid YoutubeUser (from comment):  " + entityValidator.GetLastValidationMessage()).Publish();
@@ -453,7 +392,7 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
 
             // YoutubeComment(s):  Bulk Insert (successful) -> link parent comments for the thread)
             //
-            if (connection.AddUpdateCommentBulk(youtubeComments))
+            if (connection.AddUpdateBulkComments(youtubeComments))
             {
                 // YoutubeComment:  Parent Comments
                 for (var comment : metadata.comments)
@@ -479,7 +418,7 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
                         else
                         {
                             youtubeComment.parentId = youtubeCommentParent.GetId();
-                            connection.AddUpdateComment(youtubeComment);
+                            connection.AddUpdate(youtubeComment);
                         }
                     }
                 }
@@ -520,13 +459,13 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
             {
                 var youtubeChat = new YoutubeChat();
 
-                youtubeChat.onlineEntityId = UUID.randomUUID().toString();
+                youtubeChat.id = UUID.randomUUID().toString();
                 youtubeChat.message = chat.messageText;
                 youtubeChat.postedTimestamp = chat.messageTimestamp;
                 youtubeChat.userChannelId =  chat.authorChannelId;
                 youtubeChat.userImageUrl = chat.authorImageUrl;
                 youtubeChat.userSimpleName = chat.authorSimpleName;
-                youtubeChat.videoId = youtubeVideo.onlineEntityId;
+                youtubeChat.videoId = youtubeVideo.id;
                 youtubeChat.videoTimestamp = chat.videoTimestamp;
 
                 if (entityValidator.Validate(youtubeChat))
@@ -537,7 +476,7 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
 
             ApplicationLog.Database().Info("Adding %1d YoutubeChat entities to the local database").FormatWith(youtubeLiveChats.size()).Publish();
 
-            return connection.AddUpdateOnlineEntityBulk(youtubeLiveChats);
+            return connection.AddUpdateBulkChats(youtubeLiveChats);
         }
         catch (Exception e)
         {
@@ -552,15 +491,13 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
         {
             var youtubeVideo = connection.GetEntity(YoutubeVideo.class, videoId);
             var youtubeVideoExt = connection.GetEntity(YoutubeVideoExtension.class, videoId);
+            var youtubeOffline = connection.GetEntity(YoutubeVideoOffline.class, videoId);
 
             youtubeVideoExt.mediaFileName = mediaFile.toFile().toString();
             youtubeVideoExt.isDownloaded = true;
             youtubeVideoExt.isAudioOnlyDownload = audioOnly;
 
-            connection.AddUpdate(youtubeVideoExt);                  // Hash Value (update)
-            connection.AddUpdateOnlineEntity(youtubeVideo);         // Updates Modified Date (based on hash value)
-
-            return true;
+            return connection.AddUpdate(youtubeVideo, youtubeVideoExt, youtubeOffline);        // Handles Hash Value
         }
         catch (Exception e)
         {

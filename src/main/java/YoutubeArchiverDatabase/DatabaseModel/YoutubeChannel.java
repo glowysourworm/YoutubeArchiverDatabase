@@ -2,15 +2,17 @@ package YoutubeArchiverDatabase.DatabaseModel;
 
 import jakarta.persistence.*;
 
+import java.time.Instant;
+
 @Entity
 @Access(AccessType.FIELD)
 @Table(name = "youtubechannel", schema = "youtubearchiver")
 public class YoutubeChannel extends YoutubeArchiverEntityBase
 {
     @Id
-    @Column(name = "onlineEntityId", nullable = false, length = 100)
+    @Column(name = "id", nullable = false, length = 100)
     @DataColumn(required = true,  calculateHash = true)
-    public String onlineEntityId;
+    public String id;
 
     @Column(name = "description", length = 10000)
     @DataColumn(required = true,  calculateHash = true)
@@ -36,25 +38,40 @@ public class YoutubeChannel extends YoutubeArchiverEntityBase
     @DataColumn(required = true,  calculateHash = true)
     public String bannerURL;
 
-    @Column(name = "subscribed")
-    @DataColumn(required = true,  calculateHash = true)
-    public Boolean subscribed;
-
     @Column(name = "owned")
     @DataColumn(required = true,  calculateHash = true)
     public Boolean owned;
 
-    /// This will return the primary key (the use of the base class overlapped with integer primary keys). This
-    /// could be changed in the future when the database gets refactored.
-    ///
-    /// @return Primary key (String)
+    @Column(name = "subscribed")
+    @DataColumn(required = true,  calculateHash = true)
+    public Boolean subscribed;
+
+    @Column(name = "hashValue", nullable = false, length = 50)
+    @DataColumn(required = true, calculateHash = false)
+    public String hashValue;
+
+    @Column(name = "dateDeleted")
+    @DataColumn(required = false, calculateHash = true)
+    public Instant dateDeleted;
+
+    @Column(name = "dateModified", nullable = false)
+    @DataColumn(required = true, calculateHash = false)
+    public Instant dateModified;
+
+    @Column(name = "dateCreated", nullable = false)
+    @DataColumn(required = true, calculateHash = false)
+    public Instant dateCreated;
+
+    @Column(name = "dateDeletedOnline")
+    @DataColumn(required = false, calculateHash = true)
+    public Instant dateDeletedOnline;
+
     @Override
     public String GetId()
     {
-        return this.onlineEntityId;
+        return this.id;
     }
 
-    /// This will be a display name for any derived entity
     @Override
     public String GetName()
     {

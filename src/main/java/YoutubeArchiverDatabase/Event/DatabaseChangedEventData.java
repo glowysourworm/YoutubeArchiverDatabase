@@ -1,6 +1,6 @@
 package YoutubeArchiverDatabase.Event;
 
-import YoutubeArchiverDatabase.Service.SessionResult;
+import YoutubeArchiverDatabase.Service.ServiceModel.SessionResult;
 
 public class DatabaseChangedEventData
 {

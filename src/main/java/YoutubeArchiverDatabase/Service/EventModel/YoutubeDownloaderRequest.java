@@ -1,6 +1,6 @@
 package YoutubeArchiverDatabase.Service.EventModel;
 
-import YoutubeArchiverDatabase.DatabaseModel.ServiceRunner;
+import YoutubeArchiverDatabase.DatabaseModel.ServiceRunnerVideo;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.YoutubeDownloaderBrowserType;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.YoutubeDownloaderRunType;
 
@@ -43,7 +43,7 @@ public class YoutubeDownloaderRequest
     {
         return new YoutubeDownloaderRequest(runType, browserType, null, null, channelName, false, false, false);
     }
-    public static YoutubeDownloaderRequest FromServiceRunner(ServiceRunner runner, YoutubeDownloaderRunType runType, YoutubeDownloaderBrowserType browserType)
+    public static YoutubeDownloaderRequest FromServiceRunner(ServiceRunnerVideo runner, YoutubeDownloaderRunType runType, YoutubeDownloaderBrowserType browserType)
     {
         switch (runType)
         {
@@ -54,9 +54,9 @@ public class YoutubeDownloaderRequest
             case YoutubeDownloaderRunType.VideoSubtitleList:
             case YoutubeDownloaderRunType.VideoDownload:
             case YoutubeDownloaderRunType.VideoAudioDownload:
-                return new YoutubeDownloaderRequest(runType, browserType, runner.targetId, null, null, runner.includeComments, runner.includeDescription, runner.includeSubtitles);
+                return new YoutubeDownloaderRequest(runType, browserType, runner.videoId, null, null, runner.includeComments, runner.includeDescription, runner.includeSubtitles);
             case YoutubeDownloaderRunType.ChannelVideoList:
-                return new YoutubeDownloaderRequest(runType, browserType, null, runner.targetId, null, runner.includeComments, runner.includeDescription, runner.includeSubtitles);
+                return new YoutubeDownloaderRequest(runType, browserType, null, runner.videoId, null, runner.includeComments, runner.includeDescription, runner.includeSubtitles);
             default:
                 throw new  IllegalArgumentException("Unknown runType: " + runType);
         }

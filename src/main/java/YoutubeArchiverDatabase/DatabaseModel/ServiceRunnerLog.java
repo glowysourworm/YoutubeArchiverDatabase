@@ -14,7 +14,7 @@ public class ServiceRunnerLog extends YoutubeArchiverEntityBase
     public ServiceRunnerLog()
     {
         this.id = UUID.randomUUID().toString();
-        this.serviceRunnerId = null;
+        this.serviceRunnerVideoId = null;
         this.serviceRunTime = null;
         this.result = false;
         this.resultMessage = null;
@@ -26,9 +26,9 @@ public class ServiceRunnerLog extends YoutubeArchiverEntityBase
     @DataColumn(required = true, calculateHash = true)
     public String id;
 
-    @Column(name = "serviceRunnerId", nullable = false)
+    @Column(name = "serviceRunnerVideoId", nullable = false)
     @DataColumn(required = true, calculateHash = true)
-    public String serviceRunnerId;
+    public String serviceRunnerVideoId;
 
     @Column(name = "serviceRunTime", nullable = false)
     @DataColumn(required = true, calculateHash = true)
@@ -48,16 +48,12 @@ public class ServiceRunnerLog extends YoutubeArchiverEntityBase
     @DataColumn(required = true, calculateHash = true)
     public Instant serviceCompletedTime;
 
-    /// This will return the primary key (the use of the base class overlapped with integer primary keys). This
-    /// could be changed in the future when the database gets refactored.
-    ///
-    /// @return Primary key (String)
     @Override
     public String GetId()
     {
         return this.id;
     }
-    /// This will be a display name for any derived entity
+
     @Override
     public String GetName()
     {

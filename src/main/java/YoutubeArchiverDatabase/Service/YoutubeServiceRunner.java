@@ -79,15 +79,12 @@ public class YoutubeServiceRunner implements IYoutubeServiceRunner
         this.channelListeners.remove(listener);
     }
     @Override
-    public void RunAsync_Video(ServiceRunner model, String videoId) throws IllegalArgumentException
+    public void RunAsync_Video(ServiceRunnerVideo model, String videoId) throws IllegalArgumentException
     {
         if (this.activeSequence != null)
             throw new IllegalStateException("Active run in progress. Please wait until it is complete");
 
         this.videoModel = CreateRunner(model,YoutubeDownloaderRunType.VideoMetadata, YoutubeDownloaderBrowserType.Firefox);
-
-        if (this.videoModel == null)
-            throw new IllegalArgumentException("ServiceRunnerType not found:  " +  model.serviceRunnerTypeId);
 
         var request = YoutubeDownloaderRequest.FromServiceRunner(model, YoutubeDownloaderRunType.VideoMetadata, YoutubeDownloaderBrowserType.Firefox);
 
@@ -98,7 +95,7 @@ public class YoutubeServiceRunner implements IYoutubeServiceRunner
     }
 
     @Override
-    public void RunAsync_Channel(ServiceRunner model, String channelId)
+    public void RunAsync_Channel(ServiceRunnerVideo model, String channelId)
     {
         // Channel Service Runner:
         //
@@ -107,9 +104,6 @@ public class YoutubeServiceRunner implements IYoutubeServiceRunner
         // 2) Executes Video Service Runner(s)
 
         this.channelModel = CreateRunner(model, YoutubeDownloaderRunType.ChannelVideoList, YoutubeDownloaderBrowserType.Firefox);
-
-        if (this.channelModel == null)
-            throw new IllegalArgumentException("ServiceRunnerType not found:  " +  model.serviceRunnerTypeId);
 
         var request = YoutubeDownloaderRequest.FromServiceRunner(model, YoutubeDownloaderRunType.ChannelVideoList, YoutubeDownloaderBrowserType.Firefox);
 
@@ -201,9 +195,6 @@ public class YoutubeServiceRunner implements IYoutubeServiceRunner
 
                 // Create Run Model
                 var nextModel = CreateRunner(serviceRunner, YoutubeDownloaderRunType.VideoMetadata, YoutubeDownloaderBrowserType.Firefox);
-
-                if (this.channelVideoModel == null)
-                    throw new IllegalArgumentException("ServiceRunnerType not found:  " +  serviceRunner.serviceRunnerTypeId);
 
                 // Queue Video Model(s)
                 this.channelVideoModelQueue.add(nextModel);
@@ -316,13 +307,8 @@ public class YoutubeServiceRunner implements IYoutubeServiceRunner
         }
     }
 
-    private ServiceRunnerModel CreateRunner(ServiceRunner model, YoutubeDownloaderRunType runType, YoutubeDownloaderBrowserType browserType)
+    private ServiceRunnerModel CreateRunner(ServiceRunnerVideo model, YoutubeDownloaderRunType runType, YoutubeDownloaderBrowserType browserType)
     {
-        var serviceRunnerType = this.youtubeEntityService.GetEntity(ServiceRunnerType.class, model.serviceRunnerTypeId);
-
-        if (serviceRunnerType == null)
-            return null;
-
         // Create Request
         var request = YoutubeDownloaderRequest.FromServiceRunner(model, runType, browserType);
 
@@ -337,7 +323,7 @@ public class YoutubeServiceRunner implements IYoutubeServiceRunner
         }
     }
 
-    private void Notify(ServiceRunner serviceRunner, ServiceRunnerLog serviceRunnerLog, boolean runResult, VideoView payload)
+    private void Notify(ServiceRunnerVideo serviceRunner, ServiceRunnerLog serviceRunnerLog, boolean runResult, VideoView payload)
     {
         var result = new ServiceRunnerResult<VideoView>(serviceRunner, serviceRunnerLog, runResult, payload);
 
@@ -347,7 +333,7 @@ public class YoutubeServiceRunner implements IYoutubeServiceRunner
             listener.accept(result);
         }
     }
-    private void Notify(ServiceRunner serviceRunner, ServiceRunnerLog serviceRunnerLog, boolean runResult, ChannelView payload)
+    private void Notify(ServiceRunnerVideo serviceRunner, ServiceRunnerLog serviceRunnerLog, boolean runResult, ChannelView payload)
     {
         var result = new ServiceRunnerResult<ChannelView>(serviceRunner, serviceRunnerLog, runResult, payload);
 
@@ -381,7 +367,7 @@ public class YoutubeServiceRunner implements IYoutubeServiceRunner
         var serviceRunnerLog = new ServiceRunnerLog();
 
         // Service Runner Log:  Add!
-        serviceRunnerLog.serviceRunnerId = activeRunner.GetRunner().trackedEntityId;
+        serviceRunnerLog.serviceRunnerVideoId = activeRunner.GetRunner().id;
 
         serviceRunnerLog.result = result;
         serviceRunnerLog.resultMessage = resultMessage;

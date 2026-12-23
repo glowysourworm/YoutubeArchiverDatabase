@@ -42,19 +42,15 @@ public class Language extends YoutubeArchiverEntityBase
     @DataColumn(required = false,  calculateHash = false)
     public String iso6392b;
 
-    /// This will return the primary key (the use of the base class overlapped with integer primary keys). This
-    /// could be changed in the future when the database gets refactored.
-    ///
-    /// @return Primary key (String)
     @Override
     public String GetId()
     {
         return this.name;
     }
-    /// This will be a display name for any derived entity
+
     @Override
     public String GetName()
     {
-        return String.format("%1s - [%2s (%3s)]", this.name, this.family, this.iso6391);
+        return String.format("%1s - [%2s (%3s)]", this.family, this.name, this.iso6391);
     }
 }

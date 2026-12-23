@@ -1,154 +1,21 @@
 package YoutubeArchiverDatabase.Service;
 
 import YoutubeArchiverDatabase.DatabaseModel.*;
-import YoutubeArchiverDatabase.Service.ServiceModel.ServiceRunnerTypes;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.VideoMetadata.Comment;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.VideoMetadata.YoutubeVideoMetadata;
 import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
 import YoutubeArchiverDatabase.Utility.ApplicationLog;
 
 import java.time.LocalTime;
-import java.util.UUID;
 
 /// Maps types to <-> from YoutubeArchiverDatabase entities
 public class YoutubeEntityMapper
 {
-    /// Returns true if the entity shares a table hierarchy with TrackedEntity. (This will include any
-    /// tables that share a hierarchy with OnlineEntity).
-    /// @param type Type of entity
-    /// @return True if the entity shares a table hierarchy with TrackedEntity
-    /// @param <T> Type of entity
-    public static <T extends YoutubeArchiverEntityBase> boolean IsTrackedEntity(Class<T> type)
-    {
-        return type.equals(LocalComment.class) ||
-               type.equals(ServiceRunner.class) ||
-               type.equals(UserGroup.class) ||
-               type.equals(YoutubeCommentHistorical.class);
-    }
-
-    /// Returns true if the entity shares a table hierarchy with OnlineEntity - which will include all
-    /// TrackedEntity instances.
-    /// @param type Type of entity
-    /// @return True if the entity shares a table hierarchy with OnlineEntity
-    /// @param <T> Type of entity
-    public static <T extends YoutubeArchiverEntityBase> boolean IsOnlineEntity(Class<T> type)
-    {
-        // NOTE:  The YoutubeVideo is an OnlineEntity; but the YoutubeVideoExtension does not itself carry
-        //        any tracking information. That is left to the hash value calculation of the YoutubeVideo.
-
-        return type.equals(YoutubeChannel.class) ||
-               type.equals(YoutubeChat.class) ||
-               type.equals(YoutubeComment.class) ||
-               type.equals(YoutubeUser.class) ||
-               type.equals(YoutubeVideo.class);
-    }
-
-
-    /// Maps every property from source -> destination except for the hash value (which varies per entity)
-    public static void Map(TrackedEntity source, TrackedEntity destination)
-    {
-        destination.id = source.id;
-        destination.apiCreated = source.apiCreated;
-        destination.dateCreated = source.dateCreated;
-        destination.dateDeleted = source.dateDeleted;
-        destination.dateModified = source.dateModified;
-
-        // NOTE:  Hash Value is mapped here!
-        destination.hashValue = source.hashValue;
-    }
-
-    /// Maps every property from source -> destination except for the hash value (which varies per entity)
-    public static void Map(OnlineEntity source, OnlineEntity destination)
-    {
-        destination.important = source.important;
-        destination.malicious = source.malicious;
-        destination.suspicious = source.suspicious;
-        destination.unread = source.unread;
-        destination.dateDeletedOnline = source.dateDeletedOnline;
-    }
-
-    /// Creates a new entity based on the entity passed here
-    /// @param entity Entity to map to a new entity
-    /// @return A new (valid) entity through the entire table hierarchy
-    public static YoutubeChannel Map(YoutubeChannel entity)
+    public static <T extends YoutubeArchiverEntityBase> T Map(T entity)
     {
         var mapper = ApplicationHelpers.CreateMapper(false);
 
-        return mapper.convertValue(entity, YoutubeChannel.class);
-    }
-
-    /// Creates a new entity based on the entity passed here
-    /// @param entity Entity to map to a new entity
-    /// @return A new (valid) entity through the entire table hierarchy
-    public static YoutubeVideo Map(YoutubeVideo entity)
-    {
-        var mapper = ApplicationHelpers.CreateMapper(false);
-
-        return mapper.convertValue(entity, YoutubeVideo.class);
-    }
-
-    /// Creates a new entity based on the entity passed here
-    /// @param entity Entity to map to a new entity
-    /// @return A new (valid) entity through the entire table hierarchy
-    public static YoutubeVideoExtension Map(YoutubeVideoExtension entity)
-    {
-        var mapper = ApplicationHelpers.CreateMapper(false);
-
-        return mapper.convertValue(entity, YoutubeVideoExtension.class);
-    }
-
-    /// Creates a new entity based on the entity passed here
-    /// @param entity Entity to map to a new entity
-    /// @return A new (valid) entity through the entire table hierarchy
-    public static YoutubeUser Map(YoutubeUser entity)
-    {
-        var mapper = ApplicationHelpers.CreateMapper(false);
-
-        return mapper.convertValue(entity, YoutubeUser.class);
-    }
-
-    /// Creates a new entity based on the entity passed here
-    /// @param entity Entity to map to a new entity
-    /// @return A new (valid) entity through the entire table hierarchy
-    public static YoutubeComment Map(YoutubeComment entity)
-    {
-        var mapper = ApplicationHelpers.CreateMapper(false);
-
-        return mapper.convertValue(entity, YoutubeComment.class);
-    }
-
-    /// Creates a new entity based on the entity passed here
-    /// @param entity Entity to map to a new entity
-    /// @return A new (valid) entity through the entire table hierarchy
-    public static YoutubeChat Map(YoutubeChat entity)
-    {
-        var mapper = ApplicationHelpers.CreateMapper(false);
-
-        return mapper.convertValue(entity, YoutubeChat.class);
-    }
-
-    public static YoutubeArchiverEntityBase Map(YoutubeArchiverEntityBase entity)
-    {
-        if (entity.getClass() == YoutubeChannel.class)
-            return Map((YoutubeChannel) entity);
-
-        else if (entity.getClass() == YoutubeVideo.class)
-            return Map((YoutubeVideo) entity);
-
-        else if (entity.getClass() == YoutubeVideoExtension.class)
-            return Map((YoutubeVideoExtension) entity);
-
-        else if (entity.getClass() == YoutubeUser.class)
-            return Map((YoutubeUser) entity);
-
-        else if (entity.getClass() == YoutubeComment.class)
-            return Map((YoutubeComment) entity);
-
-        else if (entity.getClass() == YoutubeChat.class)
-            return Map((YoutubeChat) entity);
-
-        else
-            throw new IllegalArgumentException("Unhandled entity class (YoutubeEntityMapper.Map): " + entity.getClass().getName());
+        return (T)mapper.convertValue(entity, entity.getClass());
     }
 
     /// Creates channel based on minimum requirements for putting it into the database
@@ -174,7 +41,7 @@ public class YoutubeEntityMapper
         result.owned = null;
 
         // Required
-        result.onlineEntityId = channelId;
+        result.id = channelId;
 
         return result;
     }
@@ -214,39 +81,23 @@ public class YoutubeEntityMapper
         result.followerCount = followerCount;
 
         // Required (PK)
-        result.onlineEntityId = channelId;
+        result.id = channelId;
 
         return result;
     }
 
     /// Creates a clone of the service runner. This is usually done for the defaults stored in the configuration
     /// @param serviceRunner Any other service runner
-    /// @param targetId ID of the OnlineEntity target (this is primarily here just as a reminder to set it)
+    /// @param videoId ID of the video target (this is primarily here just as a reminder to set it)
     /// @return A local entity for storage
-    public static ServiceRunner CreateNew(ServiceRunner serviceRunner, String targetId) throws IllegalArgumentException
+    public static ServiceRunnerVideo CreateNew(ServiceRunnerVideo serviceRunner, String videoId) throws IllegalArgumentException
     {
         var mapper = ApplicationHelpers.CreateMapper(false);
 
-        var result = mapper.convertValue(serviceRunner, ServiceRunner.class);
+        var result = mapper.convertValue(serviceRunner, ServiceRunnerVideo.class);
 
         // Target Id
-        result.targetId = targetId;
-
-        return result;
-    }
-
-    /// NOTE:  CREATES A NEW ID FOR THE ENUM TYPE!!! Creates ServiceRunnerType based on minimum requirements
-    /// for putting it into the database. This is also an entity that requires validation on startup - mirroring
-    /// an enum in the application.
-    /// @param type ServiceRunnerTypes enum instance
-    /// @return A local entity for storage
-    public static ServiceRunnerType CreateNew(ServiceRunnerTypes type) throws IllegalArgumentException
-    {
-        var result = new ServiceRunnerType();
-
-        result.id = UUID.randomUUID().toString();
-        result.description = type.getDescription();
-        result.name = type.getName();
+        result.videoId = videoId;
 
         return result;
     }
@@ -265,7 +116,7 @@ public class YoutubeEntityMapper
         result.verified = metadata.channel_is_verified;
 
         // Sets Base Entity Ids (required)
-        result.onlineEntityId = metadata.channel_id;
+        result.id = metadata.channel_id;
 
         return result;
     }
@@ -287,7 +138,7 @@ public class YoutubeEntityMapper
         result.title = metadata.title;
 
         // Sets Base Entity Ids (required)
-        result.onlineEntityId = metadata.id;
+        result.id = metadata.id;
         result.channelId = metadata.channel_id;
 
         return result;
@@ -317,7 +168,7 @@ public class YoutubeEntityMapper
             var result = new  YoutubeVideoExtension();
 
             // Sets Base Entity Ids (required)
-            result.videoId = video.onlineEntityId;
+            result.videoId = video.id;
 
             result.categories = String.join(", ", metadata.categories);
             result.commentCount = metadata.comment_count;
@@ -365,7 +216,7 @@ public class YoutubeEntityMapper
         var result = new YoutubeComment();
 
         // Sets Base Entity Ids (required)
-        result.onlineEntityId = comment.id;
+        result.id = comment.id;
         result.parentId = parentId;
         result.channelId = channelId;
         result.videoId = videoId;
@@ -385,7 +236,7 @@ public class YoutubeEntityMapper
         var result = new  YoutubeUser();
 
         // Sets Base Entity Ids (required)
-        result.onlineEntityId = comment.author_id;
+        result.id = comment.author_id;
         result.name = comment.author;
         result.userIconURL = comment.author_thumbnail;
         result.verified = comment.author_is_verified;

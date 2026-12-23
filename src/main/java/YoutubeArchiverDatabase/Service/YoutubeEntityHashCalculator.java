@@ -1,8 +1,6 @@
 package YoutubeArchiverDatabase.Service;
 
-import YoutubeArchiverDatabase.DatabaseModel.DataColumn;
-import YoutubeArchiverDatabase.DatabaseModel.YoutubeArchiverEntityBase;
-import YoutubeArchiverDatabase.DatabaseModel.YoutubeArchiverViewBase;
+import YoutubeArchiverDatabase.DatabaseModel.*;
 import YoutubeArchiverDatabase.Utility.ApplicationLog;
 
 import java.util.Objects;
@@ -13,15 +11,47 @@ import java.util.Objects;
 /// getting and setting the "hashValue" (which relates to the etag).
 public final class YoutubeEntityHashCalculator
 {
-    public static String CreateHashValue(YoutubeArchiverEntityBase entity)
+    public static String CreateHashValue(YoutubeChannel channel,  YoutubeChannelOffline offline)
     {
-        if (entity.getClass().isAssignableFrom(YoutubeArchiverViewBase.class))
-            throw new IllegalArgumentException("Trying to create hash value for a view entity - which is readonly");
-        else
-            return CreateHashImpl(entity);
+        return CreateHashValue(channel, offline);
     }
 
-    private static String CreateHashImpl(YoutubeArchiverEntityBase entity)
+    public static String CreateHashValue(YoutubeChat chat,  YoutubeChatOffline offline)
+    {
+        return CreateHashValue(chat, offline);
+    }
+
+    public static String CreateHashValue(YoutubeUser user,  YoutubeUserOffline offline)
+    {
+        return CreateHashValue(user, offline);
+    }
+
+    public static String CreateHashValue(YoutubeVideo video,  YoutubeVideoExtension extension,  YoutubeVideoOffline offline)
+    {
+        return CreateHashValue(video, extension, offline);
+    }
+
+    public static String CreateHashValue(YoutubeComment comment, YoutubeCommentOffline commentOffline)
+    {
+        return CreateHashValue(comment, commentOffline);
+    }
+
+    private static String CreateHashValue(YoutubeArchiverEntityBase...entities)
+    {
+        Integer result = 0;
+
+        for (var entity : entities)
+        {
+            var nextHash = CreateHashImpl(entity);
+
+            if (nextHash != null)
+                result = Objects.hash(result, nextHash);
+        }
+
+        return result.toString();
+    }
+
+    private static Integer CreateHashImpl(YoutubeArchiverEntityBase entity)
     {
         try
         {
@@ -41,7 +71,7 @@ public final class YoutubeEntityHashCalculator
                 }
             }
 
-            return hashValue.toString();
+            return hashValue;
         }
         catch (Exception e)
         {

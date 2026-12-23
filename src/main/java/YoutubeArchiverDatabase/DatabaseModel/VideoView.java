@@ -45,10 +45,6 @@ public class VideoView extends YoutubeArchiverViewBase
     @DataColumn(displayName = "Date Deleted")
     public Instant dateDeleted;
 
-    @Column(name = "apiCreated", nullable = false)
-    @DataColumn(displayName = "Google API")
-    public Boolean apiCreated;
-
     @Column(name = "hashValue", nullable = false, length = 1000)
     @DataColumn(displayName = "Hash Value")
     public String hashValue;
@@ -141,35 +137,32 @@ public class VideoView extends YoutubeArchiverViewBase
     @DataColumn(displayName = "Tags")
     public String tags;
 
-    @Column(name = "subscribed")
-    @DataColumn(displayName = "Subscribed", rowStyle = "subscribed")
-    public Boolean subscribed;
-
     @Column(name = "owned")
     @DataColumn(displayName = "Owned", rowStyle = "owned")
     public Boolean owned;
 
-    /// This will return the primary key (the use of the base class overlapped with integer primary keys). This
-    /// could be changed in the future when the database gets refactored.
-    ///
-    /// @return Primary key (String)
+    @Column(name = "subscribed", nullable = false)
+    @DataColumn(displayName = "Subscribed")
+    public Boolean subscribed;
+
+    @Column(name = "dateDeletedOnline")
+    @DataColumn(displayName = "Date Deleted Online")
+    public Instant dateDeletedOnline;
+
+    @Column(name = "note", length = 1000)
+    @DataColumn(displayName = "Note")
+    public String note;
+
     @Override
     public String GetId()
     {
         return this.id;
     }
 
-    /// This will be a display name for any derived entity
     @Override
     public String GetName()
     {
         return this.title;
-    }
-
-    @Override
-    public Boolean getApiCreated()
-    {
-        return this.apiCreated;
     }
 
     @Override
@@ -217,6 +210,6 @@ public class VideoView extends YoutubeArchiverViewBase
     @Override
     public Instant getDateDeletedOnline()
     {
-        return null;
+        return this.dateDeletedOnline;
     }
 }

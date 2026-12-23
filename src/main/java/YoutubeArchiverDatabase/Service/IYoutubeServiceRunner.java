@@ -1,7 +1,7 @@
 package YoutubeArchiverDatabase.Service;
 
 import YoutubeArchiverDatabase.DatabaseModel.ChannelView;
-import YoutubeArchiverDatabase.DatabaseModel.ServiceRunner;
+import YoutubeArchiverDatabase.DatabaseModel.ServiceRunnerVideo;
 import YoutubeArchiverDatabase.DatabaseModel.VideoView;
 import YoutubeArchiverDatabase.Service.ServiceModel.ServiceRunnerResult;
 
@@ -15,6 +15,6 @@ public interface IYoutubeServiceRunner
     void RemoveListener_Video(Consumer<ServiceRunnerResult<VideoView>> listener);
     void RemoveListener_Channel(Consumer<ServiceRunnerResult<ChannelView>> listener);
 
-    void RunAsync_Channel(ServiceRunner model, String channelId);
-    void RunAsync_Video(ServiceRunner model, String videoId);
+    void RunAsync_Channel(ServiceRunnerVideo model, String channelId);
+    void RunAsync_Video(ServiceRunnerVideo model, String videoId);
 }

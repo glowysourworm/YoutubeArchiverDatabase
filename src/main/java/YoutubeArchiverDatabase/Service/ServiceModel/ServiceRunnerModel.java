@@ -1,6 +1,6 @@
 package YoutubeArchiverDatabase.Service.ServiceModel;
 
-import YoutubeArchiverDatabase.DatabaseModel.ServiceRunner;
+import YoutubeArchiverDatabase.DatabaseModel.ServiceRunnerVideo;
 import YoutubeArchiverDatabase.Service.EventModel.YoutubeDownloaderRequest;
 import YoutubeArchiverDatabase.Utility.MathHelpers;
 
@@ -12,11 +12,11 @@ import java.time.Instant;
 public class ServiceRunnerModel
 {
     // Service Runner(s):  each pertains to a listener; but there may be multiple runners per listener
-    private final ServiceRunner activeRunner;
+    private final ServiceRunnerVideo activeRunner;
     private final YoutubeDownloaderRequest activeRequest;
     private final Instant activeStartTime;
 
-    public ServiceRunnerModel(ServiceRunner activeRunner, YoutubeDownloaderRequest activeRequest, Instant activeStartTime)
+    public ServiceRunnerModel(ServiceRunnerVideo activeRunner, YoutubeDownloaderRequest activeRequest, Instant activeStartTime)
     {
         this.activeRunner = activeRunner;
         this.activeStartTime = activeStartTime;
@@ -50,7 +50,7 @@ public class ServiceRunnerModel
         return this.activeRequest;
     }
 
-    public ServiceRunner GetRunner()
+    public ServiceRunnerVideo GetRunner()
     {
         return this.activeRunner;
     }

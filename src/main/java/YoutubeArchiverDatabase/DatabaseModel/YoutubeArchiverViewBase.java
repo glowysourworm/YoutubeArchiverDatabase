@@ -4,14 +4,13 @@ import java.time.Instant;
 
 public abstract class YoutubeArchiverViewBase extends YoutubeArchiverEntityBase
 {
-    // Tracked Entity
+    // Tracking
 
-    public abstract Boolean getApiCreated();
     public abstract Instant getDateCreated();
     public abstract Instant getDateModified();
     public abstract Instant getDateDeleted();
 
-    // Online Entity
+    // Offline
 
     public abstract Boolean getUnread();
     public abstract Boolean getImportant();

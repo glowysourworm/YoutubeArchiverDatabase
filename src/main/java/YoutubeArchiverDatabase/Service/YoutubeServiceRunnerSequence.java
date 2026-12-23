@@ -1,7 +1,7 @@
 package YoutubeArchiverDatabase.Service;
 
 import YoutubeArchiverDatabase.DatabaseModel.ChannelView;
-import YoutubeArchiverDatabase.DatabaseModel.ServiceRunner;
+import YoutubeArchiverDatabase.DatabaseModel.ServiceRunnerVideo;
 import YoutubeArchiverDatabase.DatabaseModel.VideoView;
 import YoutubeArchiverDatabase.Service.EventModel.*;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.YoutubeDownloaderRunType;
@@ -14,7 +14,7 @@ public class YoutubeServiceRunnerSequence
 {
     private final YoutubeDownloaderService youtubeDownloaderService;
     private final YoutubeEntityService youtubeEntityService;
-    private final ServiceRunner serviceRunner;
+    private final ServiceRunnerVideo serviceRunner;
 
     private final List<Consumer<YoutubeServiceRunnerSequence>> listeners;
 
@@ -27,7 +27,7 @@ public class YoutubeServiceRunnerSequence
 
     public YoutubeServiceRunnerSequence(YoutubeDownloaderService youtubeDownloaderService,
                                         YoutubeEntityService youtubeEntityService,
-                                        ServiceRunner serviceRunner,
+                                        ServiceRunnerVideo serviceRunner,
                                         YoutubeDownloaderRequest request)
     {
         this.youtubeDownloaderService = youtubeDownloaderService;

@@ -16,10 +16,6 @@ public class SearchFilter extends YoutubeArchiverEntityBase
     @DataColumn(required = true, calculateHash = true)
     public String name;
 
-    @Column(name = "filterTypeName", length = 50)
-    @DataColumn(required = false, calculateHash = true)
-    public String filterTypeName;
-
     @Lob
     @Column(name = "filterJson", nullable = false)
     @DataColumn(required = true, calculateHash = true)

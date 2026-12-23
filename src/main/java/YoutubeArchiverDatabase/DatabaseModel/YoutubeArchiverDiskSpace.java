@@ -31,12 +31,6 @@ public class YoutubeArchiverDiskSpace extends YoutubeArchiverViewBase
     }
 
     @Override
-    public Boolean getApiCreated()
-    {
-        return null;
-    }
-
-    @Override
     public Instant getDateCreated()
     {
         return null;

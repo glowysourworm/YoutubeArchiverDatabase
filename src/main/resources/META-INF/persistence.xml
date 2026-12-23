@@ -31,6 +31,20 @@
         <class>YoutubeArchiverDatabase.DatabaseModel.ServiceRunnerType</class>
         <class>YoutubeArchiverDatabase.DatabaseModel.Language</class>
         <class>YoutubeArchiverDatabase.DatabaseModel.YoutubeArchiverDiskSpace</class>
+        <class>YoutubeArchiverDatabase.DatabaseModel.ChannelGroupMap</class>
+        <class>YoutubeArchiverDatabase.DatabaseModel.ChatGroupMap</class>
+        <class>YoutubeArchiverDatabase.DatabaseModel.CommentGroupMap</class>
+        <class>YoutubeArchiverDatabase.DatabaseModel.EntityGroup</class>
+        <class>YoutubeArchiverDatabase.DatabaseModel.EntityGroupType</class>
+        <class>YoutubeArchiverDatabase.DatabaseModel.ServiceRunnerVideo</class>
+        <class>YoutubeArchiverDatabase.DatabaseModel.UserGroupMap</class>
+        <class>YoutubeArchiverDatabase.DatabaseModel.VideoGroupMap</class>
+        <class>YoutubeArchiverDatabase.DatabaseModel.YoutubeChannelOffline</class>
+        <class>YoutubeArchiverDatabase.DatabaseModel.YoutubeChatOffline</class>
+        <class>YoutubeArchiverDatabase.DatabaseModel.YoutubeCommentOffline</class>
+        <class>YoutubeArchiverDatabase.DatabaseModel.YoutubeUserOffline</class>
+        <class>YoutubeArchiverDatabase.DatabaseModel.YoutubeVideoOffline</class>
+        <class>YoutubeArchiverDatabase.DatabaseModel.GroupView</class>
         <properties>
             <property name="hibernate.connection.pool_size" value="10" />
             <property name="hibernate.connection.driver_class" value="org.mariadb.jdbc.Driver" />

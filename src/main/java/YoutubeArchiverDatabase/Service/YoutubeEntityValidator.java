@@ -32,36 +32,55 @@ public class YoutubeEntityValidator
     {
         try
         {
+            var valid = true;
+
             // Entity Fields
             for (var field : entity.getClass().getDeclaredFields())
             {
+                if (!valid)
+                    break;
+
                 // @DataColumn
                 var annotation = field.getAnnotation(DataColumn.class);
 
                 // Required
                 if (annotation != null && annotation.required())
                 {
-                    if (field.getType() == Boolean.class)
-                        ValidateBoolean(entity, field.getName(), field.getBoolean(entity));
+                    // NULLS:  Each "get" method on the field has issues with boxing. So, it's
+                    //         first validated as "not null". Most field issues are related to
+                    //         boxing:  Boolean, Integer, Double, Long, ...
+                    //
+
+                    // Required:  Field cannot be null
+                    if (field.get(entity) == null)
+                    {
+                        this.validationMessage = String.format("%1s %2s value is null", entity.getClass().getSimpleName(), field.getName());
+                        return false;
+                    }
+
+                    // Type Checking:  Continue with the branch statement to make sure we cover all
+                    //                 of our entity fields. Most issues are just null references.
+                    else if (field.getType() == Boolean.class)
+                        valid &= true;
 
                     else if (field.getType() == Integer.class)
-                        ValidateInteger(entity, field.getName(), field.getInt(entity));
+                        valid &= true;
 
                     else if (field.getType() == Double.class)
-                        ValidateDouble(entity, field.getName(), field.getDouble(entity));
+                        valid &= true;
 
                     else if (field.getType() == Instant.class)
-                        ValidateInstant(entity, field.getName(), (Instant)field.get(entity));
+                        valid &= ValidateInstant(entity, field.getName(), (Instant)field.get(entity));
 
                     else if (field.getType() == String.class)
-                        ValidateString(entity, field.getName(), (String)field.get(entity));
+                        valid &= ValidateString(entity, field.getName(), (String)field.get(entity));
 
                     else
                         throw new Exception("Unhandled entity field type:  " + field.getType().getSimpleName());
                 }
             }
 
-            return true;
+            return valid;
         }
         catch (Exception e)
         {
@@ -73,33 +92,6 @@ public class YoutubeEntityValidator
         }
     }
 
-    private boolean ValidateBoolean(Object entity, String property, Boolean value)
-    {
-        if (value == null)
-        {
-            this.validationMessage = String.format("%1s %2s (Boolean) value is null", entity.getClass().getSimpleName(), property);
-            return false;
-        }
-        return true;
-    }
-    private boolean ValidateInteger(Object entity, String property, Integer value)
-    {
-        if (value == null)
-        {
-            this.validationMessage = String.format("%1s %2s (Integer) value is null", entity.getClass().getSimpleName(), property);
-            return false;
-        }
-        return true;
-    }
-    private boolean ValidateDouble(Object entity, String property, Double value)
-    {
-        if (value == null)
-        {
-            this.validationMessage = String.format("%1s %2s (Double) value is null", entity.getClass().getSimpleName(), property);
-            return false;
-        }
-        return true;
-    }
     private boolean ValidateInstant(Object entity, String property, Instant value)
     {
         if (value == null)
