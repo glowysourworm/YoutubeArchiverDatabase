@@ -2,7 +2,7 @@
 -- Host:                         127.0.0.1
 -- Server version:               12.0.2-MariaDB - mariadb.org binary distribution
 -- Server OS:                    Win64
--- HeidiSQL Version:             12.11.0.7065
+-- HeidiSQL Version:             12.23.0.7453
 -- --------------------------------------------------------
 
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
@@ -113,19 +113,24 @@ CREATE TABLE IF NOT EXISTS `searchfilter` (
 
 -- Data exporting was unselected.
 
--- Dumping structure for table YoutubeArchiver.servicerunnerlog
-DROP TABLE IF EXISTS `servicerunnerlog`;
-CREATE TABLE IF NOT EXISTS `servicerunnerlog` (
+-- Dumping structure for table YoutubeArchiver.servicerunnerchannel
+DROP TABLE IF EXISTS `servicerunnerchannel`;
+CREATE TABLE IF NOT EXISTS `servicerunnerchannel` (
   `id` varchar(100) NOT NULL,
-  `serviceRunnerVideoId` varchar(100) NOT NULL,
-  `serviceRunTime` timestamp NOT NULL,
-  `serviceCompletedTime` timestamp NOT NULL,
-  `result` bit(1) NOT NULL DEFAULT b'0',
-  `resultMessage` varchar(1000) NOT NULL DEFAULT '0',
+  `channelId` varchar(100) NOT NULL DEFAULT '',
+  `attemptFrequencySeconds` int(11) NOT NULL,
+  `averageTimeSeconds` double NOT NULL,
+  `attemptCount` int(11) NOT NULL,
+  `attemptRetryCount` int(11) NOT NULL,
+  `attemptMaxRetries` int(11) NOT NULL,
+  `includeVideoRunners` bit(1) NOT NULL,
+  `lastRunDate` datetime DEFAULT NULL,
+  `lastResult` bit(1) DEFAULT b'0',
+  `lastResultMessage` varchar(1000) DEFAULT '0',
   PRIMARY KEY (`id`),
-  KEY `ServiceRunnerLog_ServiceRunnerVideo_FK` (`serviceRunnerVideoId`),
-  CONSTRAINT `ServiceRunnerLog_ServiceRunnerVideo_FK` FOREIGN KEY (`serviceRunnerVideoId`) REFERENCES `servicerunnervideo` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci COMMENT='Clearable log of service runner attempts with details. This would be pruned regularly by the user; or a scheduled regular configuration.';
+  KEY `ServiceRunnerChannel_Channel_FK` (`channelId`),
+  CONSTRAINT `ServiceRunnerChannel_Channel_FK` FOREIGN KEY (`channelId`) REFERENCES `youtubechannel` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci COMMENT='Table for running a service for channels';
 
 -- Data exporting was unselected.
 
@@ -147,13 +152,16 @@ CREATE TABLE IF NOT EXISTS `servicerunnervideo` (
   `includeMediaFile` bit(1) NOT NULL,
   `audioOnly` bit(1) NOT NULL,
   `embedSubtitles` bit(1) NOT NULL,
-  `videoFormatId` varchar(20) NOT NULL DEFAULT '',
-  `subtitleLanguage` varchar(20) NOT NULL,
-  `subtitleFormat` varchar(20) NOT NULL,
+  `videoFormatId` varchar(20) DEFAULT '',
+  `subtitleLanguage` varchar(20) DEFAULT NULL,
+  `subtitleFormat` varchar(20) DEFAULT NULL,
+  `lastRunDate` datetime DEFAULT NULL,
+  `lastResult` bit(1) DEFAULT b'0',
+  `lastResultMessage` varchar(1000) DEFAULT '0',
   PRIMARY KEY (`id`),
   KEY `ServiceRunnerVideo_Video_FK` (`videoId`),
   CONSTRAINT `ServiceRunnerVideo_Video_FK` FOREIGN KEY (`videoId`) REFERENCES `youtubevideo` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci COMMENT='Table for running a service for (some) online entities (videos, video related entities via yt-dlp, and channels). Some of these are mutually exclusive!';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci COMMENT='Table for running a service for videos using yt-dlp in the Youtube Archiver';
 
 -- Data exporting was unselected.
 
@@ -191,6 +199,7 @@ CREATE TABLE IF NOT EXISTS `videogroupmap` (
 DROP TABLE IF EXISTS `youtubechannel`;
 CREATE TABLE IF NOT EXISTS `youtubechannel` (
   `id` varchar(100) NOT NULL,
+  `name` varchar(100) NOT NULL,
   `title` varchar(500) NOT NULL,
   `thumbnailURL` varchar(3000) DEFAULT NULL,
   `bannerURL` varchar(3000) DEFAULT NULL,
@@ -448,6 +457,7 @@ DROP VIEW IF EXISTS `channelview`;
 -- Creating temporary table to overcome VIEW dependency errors
 CREATE TABLE `channelview` (
 	`id` VARCHAR(1) NOT NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`name` VARCHAR(1) NOT NULL COLLATE 'utf8mb4_uca1400_ai_ci',
 	`title` VARCHAR(1) NOT NULL COLLATE 'utf8mb4_uca1400_ai_ci',
 	`thumbnailURL` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci',
 	`bannerURL` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci',

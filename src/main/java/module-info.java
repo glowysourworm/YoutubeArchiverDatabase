@@ -21,6 +21,8 @@ module YoutubeArchiverDatabase {
     requires org.jspecify;
     requires gax;
     requires jdk.xml.dom;
+    requires com.google.common;
+    requires opencensus.api;
 
     // Jakarta / Hibernate Issue:  It's trying to reflect the private fields rather that use the properties. So,
     //                             instead of making them public, we'll follow the suggested route of "opening the

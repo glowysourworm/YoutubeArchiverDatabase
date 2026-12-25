@@ -3,11 +3,42 @@ package YoutubeArchiverDatabase.DatabaseModel;
 import jakarta.persistence.*;
 import org.hibernate.annotations.ColumnDefault;
 
+import java.time.Duration;
+import java.time.Instant;
+import java.util.UUID;
+
 @Entity
 @Access(AccessType.FIELD)
 @Table(name = "servicerunnervideo", schema = "youtubearchiver")
 public class ServiceRunnerVideo extends YoutubeArchiverEntityBase
 {
+    public ServiceRunnerVideo()
+    {
+        this.id = UUID.randomUUID().toString();
+        this.videoId = null;                                // Required (FK)
+        this.attemptFrequencySeconds = (int) Duration.ofDays(1).toSeconds();
+        this.averageTimeSeconds = 0.0;
+        this.attemptCount = 0;
+        this.attemptRetryCount = 0;
+        this.attemptMaxRetries = 0;
+        this.includeComments = true;
+        this.includeMediaFile = false;
+        this.includeSubtitles = false;
+        this.includeLiveChat = true;
+        this.includeDescription = true;
+        this.includeFormats = true;
+        this.audioOnly = false;
+        this.embedSubtitles = false;
+
+        // Nullable
+        this.videoFormatId = null;
+        this.subtitleFormat = null;
+        this.subtitleLanguage = null;
+        this.lastRunDate = null;
+        this.lastResultMessage = null;
+        this.lastRunDate = null;
+    }
+
     @Id
     @Column(name = "id", nullable = false, length = 100)
     @DataColumn(required = true, calculateHash = true)
@@ -70,17 +101,31 @@ public class ServiceRunnerVideo extends YoutubeArchiverEntityBase
     public Boolean embedSubtitles;
 
     @ColumnDefault("''")
-    @Column(name = "videoFormatId", nullable = false, length = 20)
-    @DataColumn(required = true, calculateHash = true)
+    @Column(name = "videoFormatId", length = 20)
+    @DataColumn(required = false, calculateHash = true)
     public String videoFormatId;
 
-    @Column(name = "subtitleLanguage", nullable = false, length = 20)
-    @DataColumn(required = true, calculateHash = true)
+    @Column(name = "subtitleLanguage", length = 20)
+    @DataColumn(required = false, calculateHash = true)
     public String subtitleLanguage;
 
-    @Column(name = "subtitleFormat", nullable = false, length = 20)
-    @DataColumn(required = true, calculateHash = true)
+    @Column(name = "subtitleFormat", length = 20)
+    @DataColumn(required = false, calculateHash = true)
     public String subtitleFormat;
+
+    @Column(name = "lastRunDate")
+    @DataColumn(required = false, calculateHash = true)
+    public Instant lastRunDate;
+
+    @ColumnDefault("b'0'")
+    @Column(name = "lastResult")
+    @DataColumn(required = false, calculateHash = true)
+    public Boolean lastResult;
+
+    @ColumnDefault("'0'")
+    @Column(name = "lastResultMessage", length = 1000)
+    @DataColumn(required = false, calculateHash = true)
+    public String lastResultMessage;
 
     @Override
     public String GetId()

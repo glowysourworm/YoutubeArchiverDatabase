@@ -41,6 +41,21 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
             return null;
         }
     }
+    public <T extends YoutubeArchiverEntityBase> T GetEntityWhere(Class<T> entityType, SearchFilterModel query)
+    {
+        CheckInitialization();
+
+        // Database
+        try(var connection = new YoutubeArchiverDatabaseConnection(this.configuration))
+        {
+            return connection.GetEntityWhere(entityType, query);
+        }
+        catch (Exception e)
+        {
+            ApplicationLog.System().Error("Error reading entity data from database:  " + e.getMessage(), e).Publish();
+            return null;
+        }
+    }
     public <T extends YoutubeArchiverEntityBase> List<T> GetEntities(Class<T> entityType)
     {
         CheckInitialization();
@@ -57,11 +72,7 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
     }
     public <T extends YoutubeArchiverViewBase> EntityPagedResult<T> GetEntities(EntityPagedRequest<T> request)
     {
-        return GetEntitiesImpl(request,SearchFilterModel.Default());
-    }
-    public EntityPagedResult<VideoView> GetChannelVideos(EntityPagedRequest<VideoView> request, String channelId)
-    {
-        return GetEntitiesImpl(request, SearchFilterModel.FromEquals("channelId", channelId));
+        return GetEntitiesImpl(request, request.searchModel);
     }
     public <T extends YoutubeArchiverEntityBase> Long GetEntityCount(Class<T> entityType)
     {
@@ -114,10 +125,6 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
             return false;
         }
     }
-    public ChannelView GetChannelByName(String channelName)
-    {
-        return GetEntityImpl(ChannelView.class, null, String.format("channelName='%1s'", channelName));
-    }
 
     /// Returns list of comments for video
     public EntityPagedResult<CommentView> GetVideoComments(EntityPagedRequest<CommentView> request, String videoId)
@@ -143,37 +150,83 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
         }
     }
 
-    /// Returns ServiceRunner for the target (OnlineEntity) provided. Defaults to null.
-    /// @param targetId OnlineEntity id (PK) for the target of the service runner
-    /// @return ServiceRunner instance or null
-    public ServiceRunnerVideo GetServiceRunner(String targetId)
-    {
-        if (targetId == null || targetId.isBlank())
-            throw new IllegalArgumentException("ServiceRunner targetId is null or invalid");
-
-        return GetEntityImpl(ServiceRunnerVideo.class,null, String.format("targetId='%1s'",targetId));
-    }
-
-    private <T extends YoutubeArchiverEntityBase> T GetEntityImpl(Class<T> entityType, String id, String optionalWhereClause)
+    public <T extends YoutubeArchiverEntityBase> boolean AddUpdateEntitiesBulk(Class<T> entityType, List<T> entities)
     {
         CheckInitialization();
 
-        // Database
         try(var connection = new YoutubeArchiverDatabaseConnection(this.configuration))
         {
-            if (id == null || !id.isBlank())
-                return connection.GetEntity(entityType, id);
+            // YoutubeChannel
+            if (entityType.equals(YoutubeChannel.class))
+                return connection.AddUpdateBulkChannels((List<YoutubeChannel>) entities);
 
-            else if (optionalWhereClause == null || !optionalWhereClause.isBlank())
-                return connection.GetEntityWhere(entityType, optionalWhereClause);
+            // YoutubeChannel (via ChannelView)
+            if (entityType.equals(ChannelView.class))
+                return connection.AddUpdateBulkChannelsFromViews((List<ChannelView>) entities);
+
+            // YoutubeChat
+            else if (entityType.equals(YoutubeChat.class))
+                return connection.AddUpdateBulkChats((List<YoutubeChat>)entities);
+
+            // YoutubeComment
+            else if (entityType.equals(YoutubeComment.class))
+                return connection.AddUpdateBulkComments((List<YoutubeComment>)entities);
+
+            // YoutubeUser
+            else if (entityType.equals(YoutubeUser.class))
+                return connection.AddUpdateBulkUsers((List<YoutubeUser>)entities);
+
+            // YoutubeVideo
+            else if (entityType.equals(YoutubeVideo.class))
+                return connection.AddUpdateBulkVideos((List<YoutubeVideo>) entities);
+
+            // YoutubeVideo (via VideoView)
+            else if (entityType.equals(VideoView.class))
+                return connection.AddUpdateBulkVideosFromViews((List<VideoView>) entities);
 
             else
-                throw new IllegalArgumentException("Must provide either the PK id or where clause for entity query");
+                throw new IllegalArgumentException("Unhandled database entity type: " + entityType.getSimpleName());
         }
         catch (Exception e)
         {
-            ApplicationLog.System().Error("Error reading entity data from database:  " + e.getMessage(), e).Publish();
-            return null;
+            ApplicationLog.System().Error("Error updating database entity:  " + e.getMessage(), e).Publish();
+            return false;
+        }
+    }
+
+    public <T extends YoutubeArchiverEntityBase> boolean AddUpdateEntity(T entity)
+    {
+        CheckInitialization();
+
+        try(var connection = new YoutubeArchiverDatabaseConnection(this.configuration))
+        {
+            // YoutubeChannel
+            if (entity.getClass().equals(YoutubeChannel.class))
+                return connection.AddUpdate((YoutubeChannel) entity);
+
+            // YoutubeChat
+            else if (entity.getClass().equals(YoutubeChat.class))
+                return connection.AddUpdate((YoutubeChat) entity);
+
+            // YoutubeComment
+            else if (entity.getClass().equals(YoutubeComment.class))
+                return connection.AddUpdate((YoutubeComment) entity);
+
+            // YoutubeUser
+            else if (entity.getClass().equals(YoutubeUser.class))
+                return connection.AddUpdate((YoutubeUser) entity);
+
+            // YoutubeVideo
+            else if (entity.getClass().equals(YoutubeVideo.class))
+                return connection.AddUpdate((YoutubeVideo)entity);
+
+            else
+                throw new IllegalArgumentException("Unhandled database entity type: " + entity.getClass());
+        }
+        catch (Exception e)
+        {
+            ApplicationLog.System().Error("Error updating database entity:  " + e.getMessage(), e).Publish();
+            return false;
         }
     }
 
@@ -220,42 +273,6 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
     public boolean IsInitialized()
     {
         return this.configuration != null;
-    }
-
-    public <T extends YoutubeArchiverEntityBase> boolean AddUpdateEntity(T entity)
-    {
-        CheckInitialization();
-
-        try(var connection = new YoutubeArchiverDatabaseConnection(this.configuration))
-        {
-            // YoutubeChannel
-            if (entity.getClass().equals(YoutubeChannel.class))
-                return connection.AddUpdate((YoutubeChannel) entity);
-
-            // YoutubeChat
-            else if (entity.getClass().equals(YoutubeChat.class))
-                return connection.AddUpdate((YoutubeChat) entity);
-
-            // YoutubeComment
-            else if (entity.getClass().equals(YoutubeComment.class))
-                return connection.AddUpdate((YoutubeComment) entity);
-
-            // YoutubeUser
-            else if (entity.getClass().equals(YoutubeUser.class))
-                return connection.AddUpdate((YoutubeUser) entity);
-
-            // YoutubeVideo
-            else if (entity.getClass().equals(YoutubeVideo.class))
-                return connection.AddUpdate((YoutubeVideo)entity);
-
-            else
-                throw new IllegalArgumentException("Unhandled database entity type: " + entity.getClass());
-        }
-        catch (Exception e)
-        {
-            ApplicationLog.System().Error("Error updating database entity:  " + e.getMessage(), e).Publish();
-            return false;
-        }
     }
 
     /// Applies yt-dlp metadata result to the proper database entities

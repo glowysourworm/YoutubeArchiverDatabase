@@ -13,6 +13,7 @@ public class YoutubeChannel extends YoutubeArchiverEntityBase
     public YoutubeChannel()
     {
         this.id = UUID.randomUUID().toString();
+        this.name = "(Unknown)";
         this.verified = false;
         this.title = "(Unknown)";
         this.followerCount = 0;
@@ -26,6 +27,10 @@ public class YoutubeChannel extends YoutubeArchiverEntityBase
     @Column(name = "id", nullable = false, length = 100)
     @DataColumn(required = true,  calculateHash = true)
     public String id;
+
+    @Column(name = "name", nullable = false, length = 100)
+    @DataColumn(required = true,  calculateHash = true)
+    public String name;
 
     @Column(name = "description", length = 10000)
     @DataColumn(required = false,  calculateHash = true)

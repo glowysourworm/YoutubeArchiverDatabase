@@ -216,35 +216,29 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
         return null;
     }
 
-    /// Returns entity with primary key specified by a String
-    ///
-    /// @param type        Type of entity
-    /// @param whereClause String where clase (omitting the WHERE)
-    /// @param <T>         Type of entity
+    /// Returns the first entity described by the JPA Criteria query defined by the <code>SearchFilterModel</code>
+    /// @param type Type of entity
+    /// @param search Search filter defined by user code
     /// @return Loaded entity
-    public <T extends YoutubeArchiverEntityBase> T GetEntityWhere(Class<T> type, String whereClause)
+    public <T extends YoutubeArchiverEntityBase> T GetEntityWhere(Class<T> type, SearchFilterModel search)
     {
         var result = new AtomicReference<T>();
 
         if (ExecuteDB(session ->
-                      {
-                          var sql = String.format("SELECT * FROM %1s WHERE %2s", type.getSimpleName(), whereClause);
-                          var query = session.createNativeQuery(sql);
+        {
+            // JPA Criteria Query
+            var criteriaQuery = YoutubeArchiverQueryBuilder.SelectFromWhere(session, type, search);
 
-                          T entity = null;
+            // Get First Result
+            var entity = session.createQuery(criteriaQuery).getResultList().getFirst();
 
-                          if (query.getFetchSize() != null && query.getFetchSize() > 0)
-                          {
-                              entity = (T) query.getResultList()
-                                                .get(0);
-                              result.set(entity);
-                          }
+            result.set(entity);
 
-                          session.clear();
-                          session.close();
+            session.clear();
+            session.close();
 
-                          return SessionResult.From(entity != null, SessionResultType.Select);
-                      }))
+            return SessionResult.From(entity != null, SessionResultType.Select);
+        }))
             return result.get();
 
         return null;
@@ -433,6 +427,114 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
     public boolean AddUpdateBulkComments(List<YoutubeComment> comments)
     {
         return AddUpdateBulk(comments, (session, comment) -> AddUpdate(session, comment, null));
+    }
+
+    public boolean AddUpdateBulkVideos(List<YoutubeVideo> videos)
+    {
+        return AddUpdateBulk(videos, (session, video) -> AddUpdate(session, video, null, null));
+    }
+
+    public boolean AddUpdateBulkChannels(List<YoutubeChannel> channels)
+    {
+        return AddUpdateBulk(channels, (session, channel) -> AddUpdate(session, channel, null));
+    }
+
+    public boolean AddUpdateBulkUsers(List<YoutubeUser> users)
+    {
+        return AddUpdateBulk(users, (session, user) -> AddUpdate(session, user, null));
+    }
+
+    public boolean AddUpdateBulkChannelsFromViews(List<ChannelView> channels)
+    {
+        return AddUpdateBulk(channels, (session, channelView) ->
+        {
+            // First, look up the channel from the view
+            var channel = session.find(YoutubeChannel.class,channelView.id);
+            var channelOffline = new YoutubeChannelOffline();
+
+            if (channel == null)
+                channel = new  YoutubeChannel();
+
+            channel.id =  channelView.id;
+            channel.name = channelView.name;
+            channel.title = channelView.title;
+            channel.description = channelView.description;
+            channel.owned = channelView.owned;
+            channel.subscribed = channelView.subscribed;
+            channel.verified = channelView.verified;
+            channel.followerCount = channelView.followerCount;
+            channel.dateModified = channelView.dateModified;
+            channel.dateCreated = channelView.dateCreated;
+            channel.dateDeleted = channelView.dateDeleted;
+            channel.dateDeletedOnline = channelView.dateDeletedOnline;
+
+            channelOffline.channelId = channelView.id;
+            channelOffline.note = channelView.note;
+            channelOffline.unread = channelView.unread;
+            channelOffline.important = channelView.important;
+            channelOffline.suspicious = channelView.suspicious;
+            channelOffline.malicious = channelView.malicious;
+
+            channel.hashValue = YoutubeEntityHashCalculator.CreateHashValue(channel, channelOffline);
+
+            return AddUpdate(session, channel, channelOffline);
+        });
+    }
+
+    public boolean AddUpdateBulkVideosFromViews(List<VideoView> videos)
+    {
+        return AddUpdateBulk(videos, (session, videoView) ->
+        {
+            // First, look up the video from the view
+            var video = session.find(YoutubeVideo.class, videoView.id);
+            var videoOffline = new YoutubeVideoOffline();
+            var videoExtension = new YoutubeVideoExtension();
+
+            if (video == null)
+                video = new YoutubeVideo();
+
+            video.id =  videoView.id;
+            video.title = videoView.title;
+            video.owned = videoView.owned;
+            video.imageURL = videoView.imageURL;
+            video.subscribed = videoView.subscribed;
+            video.dateModified = videoView.dateModified;
+            video.dateCreated = videoView.dateCreated;
+            video.dateDeleted = videoView.dateDeleted;
+            video.dateDeletedOnline = videoView.dateDeletedOnline;
+
+            videoOffline.videoId = videoView.id;
+            videoOffline.note = videoView.note;
+            videoOffline.unread = videoView.unread;
+            videoOffline.important = videoView.important;
+            videoOffline.suspicious = videoView.suspicious;
+            videoOffline.malicious = videoView.malicious;
+
+            videoExtension.videoId = videoView.id;
+            videoExtension.categories = videoView.categories;
+            videoExtension.commentCount = videoView.commentCount;
+            videoExtension.descriptionFileName = videoView.descriptionFileName;
+            videoExtension.duration = videoView.duration;
+            videoExtension.formatExtension = videoView.formatExtension;
+            videoExtension.formatId = videoView.formatId;
+            videoExtension.formatName = videoView.formatName;
+            videoExtension.formatsFileName = videoView.formatsFileName;
+            videoExtension.fullTitle = videoView.fullTitle;
+            videoExtension.isAudioOnlyDownload = videoView.isAudioOnlyDownload;
+            videoExtension.isDownloaded = videoView.isDownloaded;
+            videoExtension.isLive = videoView.isLive;
+            videoExtension.likeCount = videoView.likeCount;
+            videoExtension.liveStatus = videoView.liveStatus;
+            videoExtension.mediaFileName = videoView.mediaFileName;
+            videoExtension.subtitlesFileName = videoView.subtitlesFileName;
+            videoExtension.tags = videoView.tags;
+            videoExtension.viewCount = videoView.viewCount;
+            videoExtension.wasLive = videoView.wasLive;
+
+            video.hashValue = YoutubeEntityHashCalculator.CreateHashValue(video, videoExtension, videoOffline);
+
+            return AddUpdate(session, video, videoExtension, videoOffline);
+        });
     }
 
     private <T extends YoutubeArchiverEntityBase> boolean AddUpdate(T entity, BiFunction<Session, T, Boolean> addUpdater)
@@ -1210,7 +1312,7 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
             configuration.addAnnotatedClass(Language.class);
             configuration.addAnnotatedClass(LiveChatView.class);
             configuration.addAnnotatedClass(SearchFilter.class);
-            configuration.addAnnotatedClass(ServiceRunnerLog.class);
+            configuration.addAnnotatedClass(ServiceRunnerChannel.class);
             configuration.addAnnotatedClass(ServiceRunnerVideo.class);
             configuration.addAnnotatedClass(UserGroupMap.class);
             configuration.addAnnotatedClass(UserView.class);

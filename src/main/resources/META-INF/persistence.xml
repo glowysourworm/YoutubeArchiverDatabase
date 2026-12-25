@@ -45,6 +45,7 @@
         <class>YoutubeArchiverDatabase.DatabaseModel.YoutubeUserOffline</class>
         <class>YoutubeArchiverDatabase.DatabaseModel.YoutubeVideoOffline</class>
         <class>YoutubeArchiverDatabase.DatabaseModel.GroupView</class>
+        <class>YoutubeArchiverDatabase.DatabaseModel.ServiceRunnerChannel</class>
         <properties>
             <property name="hibernate.connection.pool_size" value="10" />
             <property name="hibernate.connection.driver_class" value="org.mariadb.jdbc.Driver" />

@@ -9,7 +9,7 @@ DELETE FROM entitygrouptype;
 DELETE FROM language;
 
 DELETE FROM searchfilter;
-DELETE FROM servicerunnerlog;
+DELETE FROM servicerunnerchannel;
 DELETE FROM servicerunnervideo;
 
 DELETE FROM youtubeuserchannelmap;

@@ -15,10 +15,27 @@ public class ChannelView extends YoutubeArchiverViewBase
 {
     public ChannelView()
     {
-
+        this.unread = false;
+        this.important = false;
+        this.suspicious = false;
+        this.malicious = false;
+        this.dateModified = Instant.now();
+        this.dateCreated = Instant.now();
+        this.dateDeleted = null;
+        this.dateDeletedOnline = null;
+        this.description = "";
+        this.followerCount = 0;
+        this.verified = false;
+        this.title = "";
+        this.thumbnailURL = null;
+        this.bannerURL = null;
+        this.subscribed = false;
+        this.owned = false;
+        this.note = null;
     }
     public ChannelView(String id,
                        String title,
+                       String name,
                        String description,
                        String thumbnailURL,
                        String bannerURL,
@@ -29,6 +46,7 @@ public class ChannelView extends YoutubeArchiverViewBase
                        int followerCount)
     {
         this.id = id;
+        this.name = name;
         this.title = title;
         this.description = description;
         this.thumbnailURL = thumbnailURL;
@@ -37,13 +55,29 @@ public class ChannelView extends YoutubeArchiverViewBase
         this.verified = verified;
         this.owned = owned;
         this.dateCreated = DateTimeHelpers.ToInstant(dateCreated);
+        this.dateModified = DateTimeHelpers.ToInstant(dateCreated);
         this.followerCount = followerCount;
+
+        this.unread = false;
+        this.important = false;
+        this.suspicious = false;
+        this.malicious = false;
+        this.dateDeleted = null;
+        this.dateDeletedOnline = null;
+        this.description = null;
+        this.thumbnailURL = null;
+        this.bannerURL = null;
+        this.note = null;
     }
 
     @Id
     @Column(name = "id", nullable = false, length = 100)
     @DataColumn(displayName = "Id")
     public String id;
+
+    @Column(name = "name", nullable = false, length = 100)
+    @DataColumn(displayName = "Name")
+    public String name;
 
     @Column(name = "unread", nullable = false)
     @DataColumn(displayName = "Unread", rowStyle = "unread")

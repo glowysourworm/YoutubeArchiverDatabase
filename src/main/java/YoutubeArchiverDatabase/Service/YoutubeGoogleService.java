@@ -128,18 +128,20 @@ public class YoutubeGoogleService implements IYoutubeArchiverInitializer
     private ChannelView MapChannel(Subscription subscription)
     {
         var channelId = subscription.getSnippet().getResourceId().getChannelId();
+        var channelName = "(Unknown)";
         var channelTitle = subscription.getSnippet().getTitle();
         var channelDescription = subscription.getSnippet().getDescription();
         var channelThumbnailURL = subscription.getSnippet().getThumbnails().getDefault().getUrl();
         var channelPublishedDate = subscription.getSnippet().getPublishedAt();
         var channelSubscriberCount = 0;
 
-        return new  ChannelView(channelId, channelTitle, channelDescription, channelThumbnailURL,"", false, false, true, channelPublishedDate, channelSubscriberCount);
+        return new  ChannelView(channelId, channelTitle, channelName, channelDescription, channelThumbnailURL,"", false, false, true, channelPublishedDate, channelSubscriberCount);
     }
 
     private ChannelView MapChannel(Channel channel)
     {
         var channelId = channel.getId();
+        var channelName = channel.getSnippet().getCustomUrl();
         var channelTitle = channel.getBrandingSettings().getChannel().getTitle();
         var channelDescription = channel.getBrandingSettings().getChannel().getDescription();
         var channelThumbnailURL = channel.getSnippet().getThumbnails().getDefault().getUrl();
@@ -151,7 +153,7 @@ public class YoutubeGoogleService implements IYoutubeArchiverInitializer
         if (channelSubscriberCount != null)
             followerCount = channelSubscriberCount.intValue();
 
-        return new  ChannelView(channelId, channelTitle, channelDescription, channelThumbnailURL, channelBannerURL, false, false, true,  channelPublishedDate, followerCount);
+        return new  ChannelView(channelId, channelTitle, channelName, channelDescription, channelThumbnailURL, channelBannerURL, false, false, true,  channelPublishedDate, followerCount);
     }
 
     public List<YoutubeComment> GetCommentThreads(String videoId)

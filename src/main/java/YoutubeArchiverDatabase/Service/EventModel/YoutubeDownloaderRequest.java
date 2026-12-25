@@ -1,5 +1,6 @@
 package YoutubeArchiverDatabase.Service.EventModel;
 
+import YoutubeArchiverDatabase.DatabaseModel.ServiceRunnerChannel;
 import YoutubeArchiverDatabase.DatabaseModel.ServiceRunnerVideo;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.YoutubeDownloaderBrowserType;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.YoutubeDownloaderRunType;
@@ -56,9 +57,25 @@ public class YoutubeDownloaderRequest
             case YoutubeDownloaderRunType.VideoAudioDownload:
                 return new YoutubeDownloaderRequest(runType, browserType, runner.videoId, null, null, runner.includeComments, runner.includeDescription, runner.includeSubtitles);
             case YoutubeDownloaderRunType.ChannelVideoList:
-                return new YoutubeDownloaderRequest(runType, browserType, null, runner.videoId, null, runner.includeComments, runner.includeDescription, runner.includeSubtitles);
             default:
-                throw new  IllegalArgumentException("Unknown runType: " + runType);
+                throw new  IllegalArgumentException("Unknown or invalid runType (double check video / channel): " + runType);
+        }
+    }
+    public static YoutubeDownloaderRequest FromServiceRunner(ServiceRunnerChannel runner, YoutubeDownloaderRunType runType, YoutubeDownloaderBrowserType browserType)
+    {
+        switch (runType)
+        {
+            case YoutubeDownloaderRunType.ChannelVideoList:
+                return new YoutubeDownloaderRequest(runType, browserType, null, runner.channelId, null, false, false, false);
+            case YoutubeDownloaderRunType.VideoMetadata:
+            case YoutubeDownloaderRunType.VideoComments:
+            case YoutubeDownloaderRunType.VideoLiveChat:
+            case YoutubeDownloaderRunType.VideoDescription:
+            case YoutubeDownloaderRunType.VideoSubtitleList:
+            case YoutubeDownloaderRunType.VideoDownload:
+            case YoutubeDownloaderRunType.VideoAudioDownload:
+            default:
+                throw new  IllegalArgumentException("Unknown runType or invalid runType (double check video / channel): " + runType);
         }
     }
 

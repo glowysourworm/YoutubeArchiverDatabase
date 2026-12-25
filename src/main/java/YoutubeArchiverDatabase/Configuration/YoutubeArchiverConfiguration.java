@@ -1,5 +1,6 @@
 package YoutubeArchiverDatabase.Configuration;
 
+import YoutubeArchiverDatabase.DatabaseModel.ServiceRunnerChannel;
 import YoutubeArchiverDatabase.DatabaseModel.ServiceRunnerVideo;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -25,7 +26,7 @@ public class YoutubeArchiverConfiguration
 
      */
 
-    public ServiceRunnerVideo defaultChannelRunner;
+    public ServiceRunnerChannel defaultChannelRunner;
     public ServiceRunnerVideo defaultVideoRunner;
 
     @JsonCreator
@@ -38,7 +39,7 @@ public class YoutubeArchiverConfiguration
         this.youtubeDataDirectory = "youtube-data";
         this.youtubeApiKey = "<YOUR GOOGLE API KEY>";
 
-        this.defaultChannelRunner = new ServiceRunnerVideo();
+        this.defaultChannelRunner = new ServiceRunnerChannel();
         this.defaultVideoRunner = new ServiceRunnerVideo();
     }
 

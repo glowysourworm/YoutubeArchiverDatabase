@@ -5,7 +5,6 @@ import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloade
 import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
 import YoutubeArchiverDatabase.Utility.ApplicationLog;
 import YoutubeArchiverDatabase.Utility.IServiceInitializer;
-import YoutubeArchiverDatabase.Utility.IServiceNotifier;
 import tools.jackson.core.type.TypeReference;
 
 import java.io.FileReader;
@@ -17,10 +16,9 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
-import java.util.function.Consumer;
 
 /// ShellRunner for the yt-dlp application [...](https://github.com/yt-dlp/yt-dlp)
-public abstract class YoutubeDownloaderRunner<T, TInit> extends ShellRunner implements IServiceNotifier<T>, IServiceInitializer<TInit>
+public abstract class YoutubeDownloaderRunner<T, TInit> extends ShellRunner implements IServiceInitializer<TInit>
 {
     /*
      *   yt-dlp:  Youtube Audio / Video Downloader
@@ -106,10 +104,6 @@ public abstract class YoutubeDownloaderRunner<T, TInit> extends ShellRunner impl
     // Result of the complete execution of the shell program(s)
     private T result;
 
-    // Listeners for notifications post-run
-    private List<Consumer<T>> listeners;
-
-
     /// Initializes the YoutubeCommentRunner with a working temp directory and shell
     /// for the current platform:  (see ApplicationHelpers for any platform-specific methods)
     ///
@@ -120,7 +114,14 @@ public abstract class YoutubeDownloaderRunner<T, TInit> extends ShellRunner impl
         this.configuration = configuration;
         this.runType = runType;
         this.result = null;
-        this.listeners = new ArrayList<>();
+    }
+
+    /// Returns the result payload for the task. The return value of Execute() will indicate if
+    /// this result is considered valid.
+    /// @return The result payload for the task runner
+    public T GetResult()
+    {
+        return this.result;
     }
 
     /// Initializes service
@@ -140,30 +141,6 @@ public abstract class YoutubeDownloaderRunner<T, TInit> extends ShellRunner impl
     /// @return True if the service is initialized
     @Override
     public abstract boolean IsInitialized();
-
-    /// Adds listener Consumer to the notifications for the service
-    ///
-    /// @param listener User code to run on notify
-    @Override
-    public void AddListener(Consumer<T> listener)
-    {
-        this.listeners.add(listener);
-    }
-
-    /// Removes listener from the service
-    /// @param listener Listener delegate for notifications
-    @Override
-    public void RemoveListener(Consumer<T> listener)
-    {
-        this.listeners.remove(listener);
-    }
-
-    /// Calls all listeners (in the order they were added)
-    @Override
-    public void Notify()
-    {
-        this.listeners.forEach(listener -> listener.accept(result));
-    }
 
     /// Exposed function to allow derived classes to parse and return the result after
     /// run has complete.
@@ -229,19 +206,6 @@ public abstract class YoutubeDownloaderRunner<T, TInit> extends ShellRunner impl
         if (!super.Run(argumentString))
         {
             ApplicationLog.YoutubeDownloader().Error("Error running yt-dlp:  process halted").Publish();
-        }
-
-        // Run Notifiers
-        try
-        {
-            ApplicationLog.YoutubeDownloader().Info("Notifying yt-dlp service listeners").Publish();
-
-            // -> IServiceNotifier
-            Notify();
-        }
-        catch (Exception e)
-        {
-            ApplicationLog.YoutubeDownloader().Error("Error running service listener", e).Publish();
         }
 
         // Reset (cleanup)

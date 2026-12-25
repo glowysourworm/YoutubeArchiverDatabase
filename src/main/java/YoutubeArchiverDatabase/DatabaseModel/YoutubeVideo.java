@@ -34,11 +34,11 @@ public class YoutubeVideo extends YoutubeArchiverEntityBase
 
     @Column(name = "owned", nullable = false)
     @DataColumn(required = false,  calculateHash = true)
-    private Boolean owned;
+    public Boolean owned;
 
     @Column(name = "subscribed", nullable = false)
     @DataColumn(required = false,  calculateHash = true)
-    private Boolean subscribed;
+    public Boolean subscribed;
 
     @Column(name = "hashValue", nullable = false, length = 50)
     @DataColumn(required = true, calculateHash = false)

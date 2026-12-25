@@ -124,13 +124,9 @@ public class SearchFilterInputDeserializer
     private SearchFilterModel BuildDefault(String input, Class<? extends YoutubeArchiverViewBase> targetType) throws Exception
     {
         var result = SearchFilterModel.Default();
-        var searchTerm = BuildDefaultSearchTerm(input, targetType);
 
         // Entity Type
         result.entityType = targetType;
-
-        // Default Term
-        result.searchTerms.add(searchTerm);
 
         return result;
     }
