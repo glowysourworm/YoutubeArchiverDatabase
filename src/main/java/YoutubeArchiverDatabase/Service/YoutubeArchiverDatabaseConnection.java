@@ -5,6 +5,7 @@ import YoutubeArchiverDatabase.DatabaseModel.*;
 import YoutubeArchiverDatabase.Event.DatabaseChangedEvent;
 import YoutubeArchiverDatabase.Event.DatabaseChangedEventData;
 import YoutubeArchiverDatabase.Event.EventAggregator;
+import YoutubeArchiverDatabase.Model.SearchFilterModel;
 import YoutubeArchiverDatabase.Service.ServiceModel.EntityPagedResult;
 import YoutubeArchiverDatabase.Service.ServiceModel.SessionResult;
 import YoutubeArchiverDatabase.Service.ServiceModel.SessionResultType;
@@ -19,6 +20,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Properties;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BiFunction;
 import java.util.function.Function;
@@ -87,58 +89,59 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
         return GetEntitiesPaged(type, null, pageNumber, pageSize);
     }
 
-    public <T extends YoutubeArchiverEntityBase> EntityPagedResult<T> GetEntitiesPaged(Class<T> type, String where,
-                                                                                       int pageNumber, int pageSize)
+    public <T extends YoutubeArchiverEntityBase> EntityPagedResult<T> GetEntitiesPaged(Class<T> type, SearchFilterModel query, int pageNumber, int pageSize)
     {
         if (pageNumber < 1 || pageSize <= 0)
             throw new IllegalArgumentException("Illegal page number or page size");
 
         var result = new AtomicReference<List<T>>();
-        var count = new AtomicInteger();
-        var searchCount = new AtomicInteger();
+        var count = new AtomicLong();
+        var searchCount = new AtomicLong();
 
         if (ExecuteDB(session ->
         {
               session.beginTransaction();
 
-              var limit = pageSize;
-              var offset = (pageNumber - 1) * pageSize;
-              var query = where != null ? String.format("SELECT * FROM %1s WHERE %2s LIMIT %3d OFFSET %4d",
-                                                        type.getSimpleName(), where, limit, offset) :
-                          String.format("SELECT * FROM %1s LIMIT %2d OFFSET %3d", type.getSimpleName(),
-                                        limit, offset);
+              // Build Queries
+              var collectionCQ = YoutubeArchiverQueryBuilder.SelectFromWhere(session, type, query);
+              var countCQ = YoutubeArchiverQueryBuilder.SelectCountFromWhere(session, type, SearchFilterModel.Default());    // No Where
+              var searchCountCQ =  YoutubeArchiverQueryBuilder.SelectCountFromWhere(session, type, query);
 
-              var countQuery = String.format("SELECT COUNT(*) FROM %1s;", type.getSimpleName());
-              var searchCountQuery = where != null ? String.format("SELECT COUNT(*) FROM %1s WHERE %2s",
-                                                                   type.getSimpleName(), where) :
-                                     countQuery;
+              // Limit + Offset (paging)
+              var collectionQuery = session.createQuery(collectionCQ)
+                                           .setFirstResult((pageNumber - 1) * pageSize)
+                                           .setMaxResults(pageSize);
+
+              var countQuery = session.createQuery(countCQ);
+              var searchCountQuery = session.createQuery(searchCountCQ);
+
+              var collectionSQL = collectionQuery.unwrap(org.hibernate.query.Query.class).getQueryString();
+              var countSQL = countQuery.unwrap(org.hibernate.query.Query.class).getQueryString();
+              var searchCountSQL = searchCountQuery.unwrap(org.hibernate.query.Query.class).getQueryString();
 
               // SQL Logging
               ApplicationLog.Database()
-                            .Trace(query)
+                            .Trace(collectionSQL)
                             .Publish();
               ApplicationLog.Database()
-                            .Trace(countQuery)
+                            .Trace(countSQL)
                             .Publish();
               ApplicationLog.Database()
-                            .Trace(searchCountQuery)
+                            .Trace(searchCountSQL)
                             .Publish();
 
               // Table Page Result
-              var collection = session.createNativeQuery(query, type)
-                                      .getResultList();
+              var collection = collectionQuery.getResultList();
 
               // Count Result
-              var countResult = session.createNativeQuery(countQuery)
-                                       .getSingleResult();
+              var countResult = countQuery.getSingleResult();
 
               // Search Count Result
-              var searchCountResult = where != null ? session.createNativeQuery(searchCountQuery)
-                                                             .getSingleResult() : countResult;
+              var searchCountResult = searchCountQuery.getSingleResult();
 
               result.set(collection);
-              count.set(((Number) countResult).intValue());
-              searchCount.set(((Number) searchCountResult).intValue());
+              count.set(countResult == null ? 0L : countResult);
+              searchCount.set(searchCountResult == null ? 0L : searchCountResult);
 
               session.clear();
               session.close();
@@ -149,7 +152,7 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
             return new EntityPagedResult<>(result.get(),
                                            count.get(),
                                            searchCount.get(),
-                                           Math.ceilDiv(searchCount.get(), pageSize),
+                                           Math.ceilDiv((int)searchCount.get(), pageSize),
                                            pageNumber - 1, pageSize);
         }
 
@@ -290,6 +293,28 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
             return result.get();
 
         return 0;
+    }
+
+    public <T extends YoutubeArchiverEntityBase> Long GetEntityCountWhere(Class<T> type, SearchFilterModel fieldQuery)
+    {
+        var result = new AtomicLong(0);
+
+        if (ExecuteDB(session ->
+        {
+            var countQuery = YoutubeArchiverQueryBuilder.SelectCountFromWhere(session, type, fieldQuery);
+            var count = session.createQuery(countQuery)
+                               .getSingleResult();
+
+            result.set(count == null ? 0 : count);
+
+            session.clear();
+            session.close();
+
+            return SessionResult.From(true, SessionResultType.Select);
+        }))
+            return result.get();
+
+        return 0L;
     }
 
     /// Returns the live chat (session messages) for this video. Returns an empty list by default.

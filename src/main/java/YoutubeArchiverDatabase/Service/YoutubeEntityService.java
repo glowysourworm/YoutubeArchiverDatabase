@@ -3,6 +3,7 @@ package YoutubeArchiverDatabase.Service;
 import YoutubeArchiverDatabase.Configuration.YoutubeArchiverConfiguration;
 import YoutubeArchiverDatabase.DatabaseModel.*;
 import YoutubeArchiverDatabase.IYoutubeArchiverInitializer;
+import YoutubeArchiverDatabase.Model.SearchFilterModel;
 import YoutubeArchiverDatabase.Service.ServiceModel.EntityPagedRequest;
 import YoutubeArchiverDatabase.Service.ServiceModel.EntityPagedResult;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.LiveChat.YoutubeLiveChat;
@@ -56,35 +57,32 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
     }
     public <T extends YoutubeArchiverViewBase> EntityPagedResult<T> GetEntities(EntityPagedRequest<T> request)
     {
-        return GetEntitiesImpl(request,null);
+        return GetEntitiesImpl(request,SearchFilterModel.Default());
     }
     public EntityPagedResult<VideoView> GetChannelVideos(EntityPagedRequest<VideoView> request, String channelId)
     {
-        return GetEntitiesImpl(request, String.format("channelId='%1s'", channelId));
+        return GetEntitiesImpl(request, SearchFilterModel.FromEquals("channelId", channelId));
     }
-    public <T extends YoutubeArchiverEntityBase> int GetEntityCount(Class<T> entityType)
+    public <T extends YoutubeArchiverEntityBase> Long GetEntityCount(Class<T> entityType)
     {
-        return GetEntityCountWhere(entityType, null);
+        return GetEntityCountWhere(entityType, SearchFilterModel.Default());
     }
-    public <T extends YoutubeArchiverEntityBase> int GetEntityCountWhere(Class<T> entityType, String whereClause)
+    public <T extends YoutubeArchiverEntityBase> Long GetEntityCountWhere(Class<T> entityType, SearchFilterModel query)
     {
         CheckInitialization();
 
         // Database
         try(var connection = new YoutubeArchiverDatabaseConnection(this.configuration))
         {
-            if (whereClause == null || whereClause.isEmpty())
-                return  connection.GetEntityCount(entityType);
-
-            else
-                return connection.GetEntityCountWhere(entityType, whereClause);
+            return connection.GetEntityCountWhere(entityType, query);
         }
         catch (Exception e)
         {
             ApplicationLog.System().Error("Error reading entity data from database:  " + e.getMessage(), e).Publish();
-            return 0;
+            return 0L;
         }
     }
+
     public boolean ExecuteDeleteVideoStoredProcedure(String videoId)
     {
         CheckInitialization();
@@ -116,27 +114,6 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
             return false;
         }
     }
-
-    public EntityPagedResult<ChannelView> GetMyChannels(EntityPagedRequest<ChannelView> request)
-    {
-        return GetEntitiesImpl(request, "owned=true");
-    }
-    public EntityPagedResult<ChannelView> GetSubscribedChannels(EntityPagedRequest<ChannelView> request)
-    {
-        return GetEntitiesImpl(request, "subscribed=true");
-    }
-    public EntityPagedResult<VideoView> GetMyVideos(EntityPagedRequest<VideoView> request)
-    {
-        return GetEntitiesImpl(request, "owned=true");
-    }
-    public EntityPagedResult<VideoView> GetSubscribedVideos(EntityPagedRequest<VideoView> request)
-    {
-        return GetEntitiesImpl(request, "subscribed=true");
-    }
-    public EntityPagedResult<UserView> GetMyUsers(EntityPagedRequest<UserView> request)
-    {
-        return GetEntitiesImpl(request, "owned=true");
-    }
     public ChannelView GetChannelByName(String channelName)
     {
         return GetEntityImpl(ChannelView.class, null, String.format("channelName='%1s'", channelName));
@@ -145,7 +122,7 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
     /// Returns list of comments for video
     public EntityPagedResult<CommentView> GetVideoComments(EntityPagedRequest<CommentView> request, String videoId)
     {
-        return GetEntitiesImpl(request, String.format("videoId='%1s'", videoId));
+        return GetEntitiesImpl(request, SearchFilterModel.FromEquals("videoId", videoId));
     }
 
     /// Returns live chat for video replay (orders chat messages by timestamp)
@@ -200,23 +177,13 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
         }
     }
 
-    private <T extends YoutubeArchiverEntityBase> EntityPagedResult<T> GetEntitiesImpl(EntityPagedRequest<T> request, String extraWhereTerms)
+    private <T extends YoutubeArchiverEntityBase> EntityPagedResult<T> GetEntitiesImpl(EntityPagedRequest<T> request, SearchFilterModel query)
     {
         CheckInitialization();
 
         try(var connection = new YoutubeArchiverDatabaseConnection(this.configuration))
         {
-            // Serialize Search Filter
-            var serializer = new SearchFilterSqlSerializer();
-
-            // Create Where Clause:  If there is an error this will return null
-            var whereClause = serializer.Serialize(request.searchModel);
-
-            // Default (no where clause)
-            if (whereClause == null || whereClause.isBlank())
-                return connection.GetEntitiesPaged(request.entityType, request.pageNumber, request.pageSize);
-
-            return connection.GetEntitiesPaged(request.entityType, whereClause, request.pageNumber, request.pageSize);
+            return connection.GetEntitiesPaged(request.entityType, query, request.pageNumber, request.pageSize);
         }
         catch (Exception e)
         {

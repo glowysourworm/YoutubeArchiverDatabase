@@ -7,13 +7,13 @@ import java.util.List;
 public class EntityPagedResult<T extends YoutubeArchiverEntityBase>
 {
     public final List<T> entities;
-    public final int totalEntityCount;
-    public final int totalSearchEntityCount;
+    public final long totalEntityCount;
+    public final long totalSearchEntityCount;
     public final int totalSearchPageCount;
     public final int pageIndex;
     public final int pageSize;
 
-    public EntityPagedResult(List<T> entities, int totalEntityCount, int totalSearchEntityCount, int totalSearchPageCount, int pageIndex, int pageSize)
+    public EntityPagedResult(List<T> entities, long totalEntityCount, long totalSearchEntityCount, int totalSearchPageCount, int pageIndex, int pageSize)
     {
         this.entities = entities;
         this.totalEntityCount = totalEntityCount;

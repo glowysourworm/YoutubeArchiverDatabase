@@ -12,7 +12,7 @@ public class SearchFilterModel
     public Class<? extends YoutubeArchiverViewBase> entityType;
     public List<SearchFilterTerm> searchTerms;
 
-    public SearchFilterModel()
+    private SearchFilterModel()
     {
         this.searchTerms = new ArrayList<SearchFilterTerm>();
     }
@@ -20,5 +20,14 @@ public class SearchFilterModel
     public static SearchFilterModel Default()
     {
         return new SearchFilterModel();
+    }
+
+    public static SearchFilterModel FromEquals(String fieldName, Object fieldFilter)
+    {
+        var result = new  SearchFilterModel();
+
+        result.searchTerms.add(SearchFilterTerm.FromComparison(fieldName, fieldFilter, SearchFilterComparison.Equals));
+
+        return result;
     }
 }

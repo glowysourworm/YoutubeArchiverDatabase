@@ -3,6 +3,7 @@ package YoutubeArchiverDatabase.Service;
 import YoutubeArchiverDatabase.DatabaseModel.DataColumn;
 import YoutubeArchiverDatabase.DatabaseModel.YoutubeArchiverViewBase;
 import YoutubeArchiverDatabase.Model.*;
+import YoutubeArchiverDatabase.Utility.DateTimeHelpers;
 import YoutubeArchiverDatabase.Utility.StringUtility;
 import com.google.api.client.util.DateTime;
 
@@ -10,6 +11,7 @@ import java.lang.reflect.Field;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalTime;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Locale;
 import java.util.regex.MatchResult;
@@ -25,6 +27,7 @@ public class SearchFilterInputDeserializer
     public SearchFilterInputDeserializer()
     {
     }
+
     public SearchFilterModel Deserialize(String input, Class<? extends YoutubeArchiverViewBase> targetType) throws Exception
     {
         if (input == null ||  input.isBlank())
@@ -46,7 +49,7 @@ public class SearchFilterInputDeserializer
         var orOperators = new ArrayList<MatchResult>();
         var operators = new ArrayList<MatchResult>();
 
-        var model = new SearchFilterModel();
+        var model = SearchFilterModel.Default();
 
         // Filter out results between parens
         for (var result : betweenParens.results().toList())
@@ -120,7 +123,7 @@ public class SearchFilterInputDeserializer
 
     private SearchFilterModel BuildDefault(String input, Class<? extends YoutubeArchiverViewBase> targetType) throws Exception
     {
-        var result = new SearchFilterModel();
+        var result = SearchFilterModel.Default();
         var searchTerm = BuildDefaultSearchTerm(input, targetType);
 
         // Entity Type
@@ -143,51 +146,48 @@ public class SearchFilterInputDeserializer
             // Default Column!
             if (annotation != null && annotation.isDefaultSearch())
             {
-                var searchTerm = new SearchFilterTerm();
-                var defaultInput = input == null ? "" : input;
-
-                searchTerm.fieldName = field.getName();
-                searchTerm.rawString = defaultInput;
-                searchTerm.fieldFilter = defaultInput;
-                searchTerm.fieldOperation = GetFieldOperator(field);
-                searchTerm.fieldComparison = SearchFilterComparison.None;
-                searchTerm.binaryOperation = SearchFilterBinaryOperator.NONE;
-
-                return searchTerm;
+                return SearchFilterTerm.FromStringSearch(field.getName(), input);
             }
         }
 
         throw new Exception("No default column found for entity (see @DataColumn):  " + targetType.getSimpleName());
     }
 
-
-
     private SearchFilterTerm ParseFilterOperand(String operand, SearchFilterBinaryOperator operator, Class<? extends YoutubeArchiverViewBase> targetType) throws Exception
     {
-        var result = new SearchFilterTerm();
 
-        // Raw String
-        result.rawString = operand;
 
-        // Binary Operator  (AND, OR, NONE)
-        result.binaryOperation = operator;
+        String fieldName = null;
+        Object fieldFilter = null;
+        SearchFilterFieldType fieldType = null;
+        SearchFilterComparison fieldComparison = null;
 
         // Filter:  Check for fieldName:fieldFilter, then validate fieldFilter based on field type
         var filterField = FindFieldFilter(operand, targetType);
 
         if (filterField != null)
         {
-            result.fieldName = filterField.getName();
-            result.fieldFilter = operand.replace(filterField.getName().toLowerCase(Locale.ROOT) + ":", "");
-            result.fieldOperation = GetFieldOperator(filterField);
-            result.fieldComparison = GetFieldComparison(result.fieldOperation, result.fieldFilter);
+            try
+            {
+                // rawFilter = fieldName:[some filter]
+                var rawFilter = GetFieldFilter(filterField, operand);
+
+                fieldName = filterField.getName();                              // Field Name:       "fieldName:[fieldFilter]"
+                fieldType = GetFieldType(filterField);                          // Field Type:        field type of (field)
+                fieldFilter = GetFilterObject(fieldType, operand);              // Field Filter:     "fieldName:[fieldFilter]" (comparison object)
+                fieldComparison = GetFieldComparison(fieldType, rawFilter);     // Field Comparison: "fieldName:[< 5] (less than integer 5)" (LessThan)
+            }
+            catch (Exception e)
+            {
+                return BuildDefaultSearchTerm(operand, targetType);
+            }
         }
         else
         {
             return BuildDefaultSearchTerm(operand, targetType);
         }
 
-        return result;
+        return SearchFilterTerm.From(operator, fieldType, fieldComparison, fieldName, fieldFilter);
     }
 
     private Field FindFieldFilter(String input, Class<? extends YoutubeArchiverViewBase> targetType)
@@ -206,54 +206,91 @@ public class SearchFilterInputDeserializer
         return null;
     }
 
-    private SearchFilterFieldOperator GetFieldOperator(Field filterField) throws Exception
+    private String GetFieldFilter(Field field, String fieldFilter)
+    {
+        return fieldFilter.replace(field.getName().toLowerCase(Locale.ROOT) + ":", "");
+    }
+
+    private Object GetFilterObject(SearchFilterFieldType fieldType, String typeValue) throws NumberFormatException, DateTimeParseException
+    {
+        switch (fieldType)
+        {
+            case Integer:
+                return Integer.parseInt(typeValue);
+
+            case Double:
+                return Double.parseDouble(typeValue);
+
+            case Long:
+                return Long.parseLong(typeValue);
+
+            case DateTime:
+                return DateTimeHelpers.Parse(typeValue);
+
+            case Duration:
+                return Duration.parse(typeValue);
+
+            case Timestamp:
+                return LocalTime.parse(typeValue);
+
+            case Boolean:
+                return Boolean.parseBoolean(typeValue);
+
+            case String:
+                return typeValue;
+
+            default:
+                throw new IllegalArgumentException("Unknown field type: " + fieldType);
+        }
+    }
+
+    private SearchFilterFieldType GetFieldType(Field filterField) throws Exception
     {
         if (filterField.getType() == DateTime.class)
-            return SearchFilterFieldOperator.DateComparison;
+            return SearchFilterFieldType.DateTime;
 
         else if (filterField.getType() == Instant.class)
-            return SearchFilterFieldOperator.DateComparison;
+            return SearchFilterFieldType.DateTime;
 
         else if (filterField.getType() == Duration.class)
-            return SearchFilterFieldOperator.TimeComparison;
+            return SearchFilterFieldType.Duration;
 
         else if (filterField.getType() == LocalTime.class)
-            return SearchFilterFieldOperator.TimeComparison;
+            return SearchFilterFieldType.Timestamp;
 
         else if (filterField.getType() == Double.class)
-            return SearchFilterFieldOperator.NumberComparison;
-
-        else if (filterField.getType() == Float.class)
-            return SearchFilterFieldOperator.NumberComparison;
+            return SearchFilterFieldType.Double;
 
         else if (filterField.getType() == Integer.class)
-            return SearchFilterFieldOperator.NumberComparison;
+            return SearchFilterFieldType.Integer;
 
         else if (filterField.getType() == Long.class)
-            return SearchFilterFieldOperator.NumberComparison;
+            return SearchFilterFieldType.Long;
 
         else if (filterField.getType() == Boolean.class)
-            return SearchFilterFieldOperator.Boolean;
+            return SearchFilterFieldType.Boolean;
 
         else if (filterField.getType() == String.class)
-            return SearchFilterFieldOperator.StringFilter;
+            return SearchFilterFieldType.String;
 
         else
             throw new Exception("Unhandled filter type:  " + filterField.getType().getSimpleName());
     }
 
-    private SearchFilterComparison GetFieldComparison(SearchFilterFieldOperator operator, String filterValue) throws Exception
+    private SearchFilterComparison GetFieldComparison(SearchFilterFieldType operator, String filterValue) throws Exception
     {
         switch (operator)
         {
-            case None:
             case Boolean:
-            case StringFilter:
+            case String:
                 return SearchFilterComparison.None;
 
-            case NumberComparison:
-            case DateComparison:
-            case TimeComparison:
+            case Integer:
+            case Double:
+            case Long:
+            case DateTime:
+            case Duration:
+            case Timestamp:
             {
                 if (filterValue == null ||
                     filterValue.isBlank())
