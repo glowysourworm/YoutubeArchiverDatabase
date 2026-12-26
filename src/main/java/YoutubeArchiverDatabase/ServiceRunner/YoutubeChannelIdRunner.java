@@ -12,7 +12,7 @@ import java.nio.file.Path;
 public class YoutubeChannelIdRunner extends YoutubeDownloaderRunner<String, YoutubeDownloaderRequest>
 {
     private static final String EXECUTE_ID_TEMPLATE = "--js-runtimes node --cookies-from-browser {browser} --remote-components ejs:github " +
-                                                      "yt-dlp --playlist-items 0 --print-to-file playlist:channel_id {fileName} {channelName}";
+                                                      "--playlist-items 0 --print-to-file playlist:channel_id {fileName} {channelUrl}";
 
     // Name for the channel id file
     private static final String CHANNEL_FILE_NAME= "channelId.txt";
@@ -86,7 +86,7 @@ public class YoutubeChannelIdRunner extends YoutubeDownloaderRunner<String, Yout
     {
         // Command Template:  Replace {videoFields}, {videoListFileName}, {channelUrl}
         //
-        return EXECUTE_ID_TEMPLATE.replace("{channelName}", this.request.getChannelName())
+        return EXECUTE_ID_TEMPLATE.replace("{channelUrl}", this.request.getRawUrl())
                                   .replace("{fileName}", CHANNEL_FILE_NAME)
                                   .replace("{browser}", this.request.getBrowserType().toString().toLowerCase());
     }

@@ -1,6 +1,4 @@
-package YoutubeArchiverDatabase.Model;
-
-import YoutubeArchiverDatabase.DatabaseModel.YoutubeArchiverViewBase;
+package YoutubeArchiverDatabase.Service.ServiceModel;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -9,7 +7,6 @@ import java.util.List;
 /// and stored as JSON in the database table SearchFilter.
 public class SearchFilterModel
 {
-    public Class<? extends YoutubeArchiverViewBase> entityType;
     public List<SearchFilterTerm> searchTerms;
 
     private SearchFilterModel()

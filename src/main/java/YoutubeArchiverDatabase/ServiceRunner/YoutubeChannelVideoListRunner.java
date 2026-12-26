@@ -6,6 +6,7 @@ import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloade
 import YoutubeArchiverDatabase.Utility.ApplicationLog;
 import YoutubeArchiverDatabase.Utility.StringSplitOptions;
 import YoutubeArchiverDatabase.Utility.StringUtility;
+import YoutubeArchiverDatabase.Utility.YoutubeUrlFormatter;
 
 import java.io.FileReader;
 import java.nio.file.Files;
@@ -117,7 +118,7 @@ public class YoutubeChannelVideoListRunner extends YoutubeDownloaderRunner<List<
         //
         return EXECUTE_VIDEO_LIST_TEMPLATE.replace("{videoFields}", finalVideoFields)
                                           .replace("{videoListFileName}", VIDEO_LIST_FILE_NAME)
-                                          .replace("{channelUrl}", this.request.getChannelId())
+                                          .replace("{channelUrl}", YoutubeUrlFormatter.GetYoutubeChannelUrl(this.request.getChannelId()))
                                           .replace("{browser}", this.request.getBrowserType().toString().toLowerCase());
     }
 

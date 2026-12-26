@@ -2,7 +2,7 @@ package YoutubeArchiverDatabase.Service;
 
 import YoutubeArchiverDatabase.DatabaseModel.DataColumn;
 import YoutubeArchiverDatabase.DatabaseModel.YoutubeArchiverViewBase;
-import YoutubeArchiverDatabase.Model.*;
+import YoutubeArchiverDatabase.Service.ServiceModel.*;
 import YoutubeArchiverDatabase.Utility.DateTimeHelpers;
 import YoutubeArchiverDatabase.Utility.StringUtility;
 import com.google.api.client.util.DateTime;
@@ -32,7 +32,7 @@ public class SearchFilterInputDeserializer
     {
         if (input == null ||  input.isBlank())
         {
-            return BuildDefault(input, targetType);
+            return BuildDefault();
         }
 
         // Separate into operands
@@ -86,7 +86,7 @@ public class SearchFilterInputDeserializer
         if (operators.isEmpty())
         {
             // Single Search Term
-            model.searchTerms.add(ParseFilterOperand(input,SearchFilterBinaryOperator.NONE, targetType));
+            model.searchTerms.add(ParseFilterOperand(input, SearchFilterBinaryOperator.NONE, targetType));
         }
         else
         {
@@ -121,14 +121,9 @@ public class SearchFilterInputDeserializer
         return model;
     }
 
-    private SearchFilterModel BuildDefault(String input, Class<? extends YoutubeArchiverViewBase> targetType) throws Exception
+    private SearchFilterModel BuildDefault() throws Exception
     {
-        var result = SearchFilterModel.Default();
-
-        // Entity Type
-        result.entityType = targetType;
-
-        return result;
+        return SearchFilterModel.Default();
     }
 
     private SearchFilterTerm BuildDefaultSearchTerm(String input, Class<? extends YoutubeArchiverViewBase> targetType) throws Exception
@@ -157,6 +152,7 @@ public class SearchFilterInputDeserializer
         Object fieldFilter = null;
         SearchFilterFieldType fieldType = null;
         SearchFilterComparison fieldComparison = null;
+        SearchFilterStringOperation fieldStringOperation = SearchFilterStringOperation.None;
 
         // Filter:  Check for fieldName:fieldFilter, then validate fieldFilter based on field type
         var filterField = FindFieldFilter(operand, targetType);
@@ -172,6 +168,10 @@ public class SearchFilterInputDeserializer
                 fieldType = GetFieldType(filterField);                          // Field Type:        field type of (field)
                 fieldFilter = GetFilterObject(fieldType, operand);              // Field Filter:     "fieldName:[fieldFilter]" (comparison object)
                 fieldComparison = GetFieldComparison(fieldType, rawFilter);     // Field Comparison: "fieldName:[< 5] (less than integer 5)" (LessThan)
+
+                // TODO
+                if (fieldType == SearchFilterFieldType.String)
+                    fieldStringOperation = SearchFilterStringOperation.Like;
             }
             catch (Exception e)
             {
@@ -183,7 +183,7 @@ public class SearchFilterInputDeserializer
             return BuildDefaultSearchTerm(operand, targetType);
         }
 
-        return SearchFilterTerm.From(operator, fieldType, fieldComparison, fieldName, fieldFilter);
+        return SearchFilterTerm.From(operator, fieldType, fieldComparison, fieldStringOperation, fieldName, fieldFilter);
     }
 
     private Field FindFieldFilter(String input, Class<? extends YoutubeArchiverViewBase> targetType)

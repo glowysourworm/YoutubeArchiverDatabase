@@ -1,14 +1,27 @@
 package YoutubeArchiverDatabase.DatabaseModel;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import jakarta.persistence.*;
 
 import java.time.Instant;
+import java.util.UUID;
 
 @Entity
 @Access(AccessType.FIELD)
 @Table(name = "youtubeuser", schema = "youtubearchiver")
 public class YoutubeUser extends YoutubeArchiverEntityBase
 {
+    @JsonCreator
+    public YoutubeUser()
+    {
+        this.id = UUID.randomUUID().toString();
+        this.name = "(Unknown)";
+        this.owned = false;
+        this.verified = false;
+        this.dateCreated = Instant.now();
+        this.dateModified = Instant.now();
+    }
+
     @Id
     @Column(name = "id", nullable = false, length = 100)
     @DataColumn(required = true,  calculateHash = true)

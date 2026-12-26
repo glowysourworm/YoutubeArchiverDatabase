@@ -1,5 +1,6 @@
 package YoutubeArchiverDatabase.DatabaseModel;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import jakarta.persistence.*;
 
 @Entity
@@ -7,6 +8,7 @@ import jakarta.persistence.*;
 @Table(name = "language", schema = "youtubearchiver")
 public class Language extends YoutubeArchiverEntityBase
 {
+    @JsonCreator
     public Language()
     {
 

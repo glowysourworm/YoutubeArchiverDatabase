@@ -8,6 +8,6 @@ import YoutubeArchiverDatabase.Service.ServiceModel.ServiceRunnerResult;
 
 public interface IYoutubeServiceRunner
 {
-    ServiceRunnerResult<ChannelView> RunChannel(ServiceRunnerChannel model, String channelId);
-    ServiceRunnerResult<VideoView> RunVideo(ServiceRunnerVideo model, String videoId);
+    ServiceRunnerResult<ChannelView> RunChannel(ServiceRunnerChannel model);
+    ServiceRunnerResult<VideoView> RunVideo(ServiceRunnerVideo model);
 }

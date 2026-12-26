@@ -3,14 +3,15 @@ package YoutubeArchiverDatabase.Service;
 import YoutubeArchiverDatabase.Configuration.YoutubeArchiverConfiguration;
 import YoutubeArchiverDatabase.DatabaseModel.*;
 import YoutubeArchiverDatabase.IYoutubeArchiverInitializer;
-import YoutubeArchiverDatabase.Model.SearchFilterModel;
 import YoutubeArchiverDatabase.Service.ServiceModel.EntityPagedRequest;
 import YoutubeArchiverDatabase.Service.ServiceModel.EntityPagedResult;
+import YoutubeArchiverDatabase.Service.ServiceModel.SearchFilterModel;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.LiveChat.YoutubeLiveChat;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.VideoMetadata.YoutubeVideoMetadata;
 import YoutubeArchiverDatabase.Utility.ApplicationLog;
 
 import java.nio.file.Path;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -220,6 +221,14 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
             else if (entity.getClass().equals(YoutubeVideo.class))
                 return connection.AddUpdate((YoutubeVideo)entity);
 
+            // ServiceRunnerVideo
+            else if (entity.getClass().equals(ServiceRunnerVideo.class))
+                return connection.AddUpdate((ServiceRunnerVideo)entity);
+
+            // ServiceRunnerChannel
+            else if (entity.getClass().equals(ServiceRunnerChannel.class))
+                return connection.AddUpdate((ServiceRunnerChannel)entity);
+
             else
                 throw new IllegalArgumentException("Unhandled database entity type: " + entity.getClass());
         }
@@ -303,11 +312,20 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
             // YoutubeVideo, YoutubeVideoExtension, YoutubeVideoOffline: Add / Update
             if (youtubeVideo == null)
             {
-                youtubeVideo = YoutubeEntityMapper.Map(youtubeChannel, metadata);
-                youtubeVideoExt = YoutubeEntityMapper.Map(youtubeVideo, metadata, "", "", "", false, false);
-                var youtubeOffline = new YoutubeVideoOffline(metadata.id);
+                youtubeVideo = new YoutubeVideo();
 
-                connection.AddUpdate(youtubeVideo, youtubeVideoExt, youtubeOffline);
+                youtubeVideo.id = metadata.id;
+                youtubeVideo.channelId = youtubeChannel.id;
+                youtubeVideo.title = metadata.title;
+                youtubeVideo.owned = youtubeChannel.owned;
+                youtubeVideo.subscribed = youtubeChannel.subscribed;
+                youtubeVideo.dateCreated = Instant.now();
+                youtubeVideo.dateModified = Instant.now();
+
+                youtubeVideoExt = YoutubeEntityMapper.Map(youtubeVideo, metadata, "", "", "", false, false);
+
+                // Default Values (for null extension tables)
+                connection.AddUpdate(youtubeVideo, youtubeVideoExt, null);
             }
 
             // Comments:  TODO: Check this on the downloader side - create empty list
@@ -331,23 +349,22 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
 
                 // Add / Update
                 if (youtubeUser == null)
-                    youtubeUser = YoutubeEntityMapper.MapToUser(comment);
-
-                // -> Add / Update:  YoutubeUser
-                if (entityValidator.Validate(youtubeUser))
-                    connection.AddUpdate(youtubeUser);
-
-                else
                 {
-                    ApplicationLog.Database().Error("Invalid YoutubeUser (from comment):  " + entityValidator.GetLastValidationMessage()).Publish();
-                    continue;
+                    youtubeUser = new YoutubeUser();
+                    youtubeUser.id =  comment.author_id;
+                    youtubeUser.verified = comment.author_is_verified;
+                    youtubeUser.name = comment.author;
+                    youtubeUser.userIconURL = comment.author_thumbnail;
                 }
+
+
+                // -> Add / Update:  YoutubeUser (also validates and publishes validation messages)
+                if (!connection.AddUpdate(youtubeUser))
+                    continue;
 
                 // NOTE:  Setting parent intentionally to null - set in the second loop.
                 if (youtubeComment == null)
                 {
-                    // NOTE*** Was having trouble with inserting the entire YoutubeUser hierarchy!!!
-                    //         Double check it here for now.
                     youtubeUser = connection.GetEntity(YoutubeUser.class, comment.author_id);
 
                     if (youtubeUser == null)
@@ -355,13 +372,17 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
 
                     else
                     {
-                        youtubeComment = YoutubeEntityMapper.Map(comment, null, youtubeChannel.GetId(), youtubeVideo.GetId(), youtubeUser.GetId());
+                        youtubeComment = new YoutubeComment();
+                        youtubeComment.id = comment.id;
+                        youtubeComment.userId = youtubeUser.id;
+                        youtubeComment.videoId = youtubeVideo.id;
+                        youtubeComment.channelId = youtubeChannel.id;
+                        youtubeComment.dateCreated = Instant.ofEpochSecond(comment.timestamp);
+                        youtubeComment.dateModified = Instant.ofEpochSecond(comment.timestamp);
+                        youtubeComment.text = comment.text;
 
                         // Add to list
-                        if (entityValidator.Validate(youtubeComment))
-                            youtubeComments.add(youtubeComment);
-                        else
-                            ApplicationLog.Database().Error("Invalid YoutubeComment (from yt-dlp):  " + entityValidator.GetLastValidationMessage()).Publish();
+                        youtubeComments.add(youtubeComment);
                     }
                 }
 

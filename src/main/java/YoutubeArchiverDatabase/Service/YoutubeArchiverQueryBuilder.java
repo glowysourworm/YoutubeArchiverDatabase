@@ -1,9 +1,10 @@
 package YoutubeArchiverDatabase.Service;
 
 import YoutubeArchiverDatabase.DatabaseModel.YoutubeArchiverEntityBase;
-import YoutubeArchiverDatabase.Model.SearchFilterComparison;
-import YoutubeArchiverDatabase.Model.SearchFilterModel;
-import YoutubeArchiverDatabase.Model.SearchFilterTerm;
+import YoutubeArchiverDatabase.Service.ServiceModel.SearchFilterComparison;
+import YoutubeArchiverDatabase.Service.ServiceModel.SearchFilterModel;
+import YoutubeArchiverDatabase.Service.ServiceModel.SearchFilterStringOperation;
+import YoutubeArchiverDatabase.Service.ServiceModel.SearchFilterTerm;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.Predicate;
@@ -114,7 +115,7 @@ public class YoutubeArchiverQueryBuilder
                 break;
                 case String:
                 {
-                    var predicate = CreateComparisonQuery(root, builder,field.fieldComparison, field.fieldName, (String)field.fieldFilter);
+                    var predicate = CreateStringOperation(root, builder, field.stringOperation, field.fieldName, (String)field.fieldFilter);
 
                     if (predicate != null)
                         predicates.add(predicate);
@@ -168,6 +169,31 @@ public class YoutubeArchiverQueryBuilder
             }
             default:
                 throw new IllegalArgumentException("Unhandled field operator: " + operator);
+        }
+    }
+
+    private static <T extends YoutubeArchiverEntityBase, V extends Comparable<V>> Predicate CreateStringOperation(Root<T> root,
+                                                                                          CriteriaBuilder builder,
+                                                                                          SearchFilterStringOperation stringOperation,
+                                                                                          String fieldName,
+                                                                                          V fieldValue)
+    {
+        switch (stringOperation)
+        {
+            case None:
+            {
+                return null;
+            }
+            case Like:
+            {
+                return builder.like(root.get(fieldName), "%" + fieldValue.toString() + "%");
+            }
+            case Contains:
+            {
+                return builder.like(root.get(fieldName), fieldValue.toString());
+            }
+            default:
+                throw new IllegalArgumentException("Unhandled string operation: " + stringOperation);
         }
     }
 }

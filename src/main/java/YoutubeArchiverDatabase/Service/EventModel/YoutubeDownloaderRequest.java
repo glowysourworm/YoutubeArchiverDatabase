@@ -13,17 +13,25 @@ public class YoutubeDownloaderRequest
     private String videoId;
     private String channelId;
     private String channelName;
+    private String rawUrl;
 
     private boolean includeMetadataComments;
     private boolean includeMetadataDescription;
     private boolean includeMetadataSubtitles;
 
-    private YoutubeDownloaderRequest(YoutubeDownloaderRunType runType, YoutubeDownloaderBrowserType browserType,
-                                     String videoId, String channelId, String channelName, boolean includeMetadataComments,
-                                     boolean includeMetadataDescription, boolean includeMetadataSubtitles)
+    private YoutubeDownloaderRequest(YoutubeDownloaderRunType runType,
+                                     YoutubeDownloaderBrowserType browserType,
+                                     String rawUrl,
+                                     String videoId,
+                                     String channelId,
+                                     String channelName,
+                                     boolean includeMetadataComments,
+                                     boolean includeMetadataDescription,
+                                     boolean includeMetadataSubtitles)
     {
         this.runType = runType;
         this.browserType = browserType;
+        this.rawUrl = rawUrl;
         this.videoId = videoId;
         this.channelId = channelId;
         this.channelName = channelName;
@@ -32,17 +40,17 @@ public class YoutubeDownloaderRequest
         this.includeMetadataSubtitles = includeMetadataSubtitles;
 
     }
-    public static YoutubeDownloaderRequest Video(YoutubeDownloaderRunType runType, YoutubeDownloaderBrowserType browserType, String videoId)
+    public static YoutubeDownloaderRequest Video(YoutubeDownloaderRunType runType, YoutubeDownloaderBrowserType browserType, String rawUrl, String videoId)
     {
-        return new YoutubeDownloaderRequest(runType, browserType, videoId, null, null, false, false, false);
+        return new YoutubeDownloaderRequest(runType, browserType, rawUrl, videoId, null, null, false, false, false);
     }
-    public static YoutubeDownloaderRequest ChannelId(YoutubeDownloaderRunType runType, YoutubeDownloaderBrowserType browserType, String channelId)
+    public static YoutubeDownloaderRequest ChannelId(YoutubeDownloaderRunType runType, YoutubeDownloaderBrowserType browserType, String rawUrl, String channelId)
     {
-        return new YoutubeDownloaderRequest(runType, browserType, null, channelId, null, false, false, false);
+        return new YoutubeDownloaderRequest(runType, browserType, rawUrl, null, channelId, null, false, false, false);
     }
-    public static YoutubeDownloaderRequest ChannelName(YoutubeDownloaderRunType runType, YoutubeDownloaderBrowserType browserType, String channelName)
+    public static YoutubeDownloaderRequest ChannelName(YoutubeDownloaderRunType runType, YoutubeDownloaderBrowserType browserType, String rawUrl, String channelName)
     {
-        return new YoutubeDownloaderRequest(runType, browserType, null, null, channelName, false, false, false);
+        return new YoutubeDownloaderRequest(runType, browserType, rawUrl, null, null, channelName, false, false, false);
     }
     public static YoutubeDownloaderRequest FromServiceRunner(ServiceRunnerVideo runner, YoutubeDownloaderRunType runType, YoutubeDownloaderBrowserType browserType)
     {
@@ -55,7 +63,7 @@ public class YoutubeDownloaderRequest
             case YoutubeDownloaderRunType.VideoSubtitleList:
             case YoutubeDownloaderRunType.VideoDownload:
             case YoutubeDownloaderRunType.VideoAudioDownload:
-                return new YoutubeDownloaderRequest(runType, browserType, runner.videoId, null, null, runner.includeComments, runner.includeDescription, runner.includeSubtitles);
+                return new YoutubeDownloaderRequest(runType, browserType, null, runner.videoId, null,null, runner.includeComments, runner.includeDescription, runner.includeSubtitles);
             case YoutubeDownloaderRunType.ChannelVideoList:
             default:
                 throw new  IllegalArgumentException("Unknown or invalid runType (double check video / channel): " + runType);
@@ -66,7 +74,7 @@ public class YoutubeDownloaderRequest
         switch (runType)
         {
             case YoutubeDownloaderRunType.ChannelVideoList:
-                return new YoutubeDownloaderRequest(runType, browserType, null, runner.channelId, null, false, false, false);
+                return new YoutubeDownloaderRequest(runType, browserType, null, null, runner.channelId, null, false, false, false);
             case YoutubeDownloaderRunType.VideoMetadata:
             case YoutubeDownloaderRunType.VideoComments:
             case YoutubeDownloaderRunType.VideoLiveChat:
@@ -100,6 +108,10 @@ public class YoutubeDownloaderRequest
         return this.channelId;
     }
     public String getChannelName() { return this.channelName; }
+    public String getRawUrl()
+    {
+        return this.rawUrl;
+    }
     public boolean getIncludeComments()
     {
         return this.includeMetadataComments;

@@ -1,21 +1,36 @@
 package YoutubeArchiverDatabase.DatabaseModel;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import jakarta.persistence.*;
 import org.hibernate.annotations.ColumnDefault;
 
 import java.time.Instant;
+import java.util.UUID;
 
 @Entity
 @Access(AccessType.FIELD)
 @Table(name = "youtubecomment", schema = "youtubearchiver")
 public class YoutubeComment extends YoutubeArchiverEntityBase
 {
+    @JsonCreator
+    public YoutubeComment()
+    {
+        this.id = UUID.randomUUID().toString();
+        this.parentId = null;
+        this.userId = null;
+        this.channelId = null;
+        this.videoId = null;
+        this.text = "";
+        this.dateCreated = Instant.now();
+        this.dateModified = Instant.now();
+    }
+
     @Id
     @Column(name = "id", nullable = false, length = 100)
     public String id;
 
     @Column(name = "parentId")
-    @DataColumn(required = true,  calculateHash = false)
+    @DataColumn(required = false,  calculateHash = false)
     public String parentId;
 
     @Column(name = "userId", nullable = false)

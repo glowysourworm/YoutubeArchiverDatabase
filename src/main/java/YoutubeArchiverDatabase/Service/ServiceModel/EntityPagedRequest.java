@@ -1,7 +1,6 @@
 package YoutubeArchiverDatabase.Service.ServiceModel;
 
 import YoutubeArchiverDatabase.DatabaseModel.YoutubeArchiverEntityBase;
-import YoutubeArchiverDatabase.Model.SearchFilterModel;
 
 public class EntityPagedRequest<T extends YoutubeArchiverEntityBase>
 {

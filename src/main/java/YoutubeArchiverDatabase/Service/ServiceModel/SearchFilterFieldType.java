@@ -1,4 +1,4 @@
-package YoutubeArchiverDatabase.Model;
+package YoutubeArchiverDatabase.Service.ServiceModel;
 
 public enum SearchFilterFieldType
 {

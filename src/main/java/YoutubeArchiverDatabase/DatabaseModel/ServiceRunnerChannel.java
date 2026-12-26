@@ -1,5 +1,6 @@
 package YoutubeArchiverDatabase.DatabaseModel;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import jakarta.persistence.*;
 import org.hibernate.annotations.ColumnDefault;
 
@@ -12,6 +13,7 @@ import java.util.UUID;
 @Table(name = "servicerunnerchannel", schema = "youtubearchiver")
 public class ServiceRunnerChannel extends YoutubeArchiverEntityBase
 {
+    @JsonCreator
     public ServiceRunnerChannel()
     {
         this.id = UUID.randomUUID().toString();

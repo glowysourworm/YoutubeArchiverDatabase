@@ -1,5 +1,6 @@
 package YoutubeArchiverDatabase.DatabaseModel;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import jakarta.persistence.*;
 
 import java.time.Instant;
@@ -10,6 +11,7 @@ import java.util.UUID;
 @Table(name = "youtubecommenthistorical", schema = "youtubearchiver")
 public class YoutubeCommentHistorical extends YoutubeArchiverEntityBase
 {
+    @JsonCreator
     public YoutubeCommentHistorical()
     {
         this.id = UUID.randomUUID().toString();

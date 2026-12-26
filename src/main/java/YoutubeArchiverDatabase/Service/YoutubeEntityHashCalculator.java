@@ -53,6 +53,9 @@ public final class YoutubeEntityHashCalculator
 
     private static Integer CreateHashImpl(YoutubeArchiverEntityBase entity)
     {
+        if (entity == null)
+            return 0;
+
         try
         {
             Integer hashValue = 0;

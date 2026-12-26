@@ -5,8 +5,8 @@ import YoutubeArchiverDatabase.DatabaseModel.*;
 import YoutubeArchiverDatabase.Event.DatabaseChangedEvent;
 import YoutubeArchiverDatabase.Event.DatabaseChangedEventData;
 import YoutubeArchiverDatabase.Event.EventAggregator;
-import YoutubeArchiverDatabase.Model.SearchFilterModel;
 import YoutubeArchiverDatabase.Service.ServiceModel.EntityPagedResult;
+import YoutubeArchiverDatabase.Service.ServiceModel.SearchFilterModel;
 import YoutubeArchiverDatabase.Service.ServiceModel.SessionResult;
 import YoutubeArchiverDatabase.Service.ServiceModel.SessionResultType;
 import YoutubeArchiverDatabase.Utility.ApplicationLog;
@@ -19,7 +19,6 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Properties;
-import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BiFunction;
@@ -230,7 +229,8 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
             var criteriaQuery = YoutubeArchiverQueryBuilder.SelectFromWhere(session, type, search);
 
             // Get First Result
-            var entity = session.createQuery(criteriaQuery).getResultList().getFirst();
+            var list = session.createQuery(criteriaQuery).getResultList();
+            var entity = list.isEmpty() ? null : list.get(0);
 
             result.set(entity);
 
@@ -243,52 +243,6 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
 
         return null;
     }
-
-    public <T extends YoutubeArchiverEntityBase> int GetEntityCount(Class<T> type)
-    {
-        var result = new AtomicInteger(0);
-
-        if (ExecuteDB(session ->
-                      {
-                          var count = session.createNativeQuery(
-                                                     String.format("SELECT COUNT(*) FROM %1s;", type.getSimpleName()))
-                                             .getSingleResult();
-
-                          result.set(((Number) count).intValue());
-
-                          session.clear();
-                          session.close();
-
-                          return SessionResult.From(true, SessionResultType.Select);
-                      }))
-            return result.get();
-
-        return 0;
-    }
-
-    public <T extends YoutubeArchiverEntityBase> int GetEntityCountWhere(Class<T> type, String whereClause)
-    {
-        var result = new AtomicInteger(0);
-
-        if (ExecuteDB(session ->
-        {
-            var query = String.format("SELECT COUNT(*) FROM %1s WHERE %2s;", type.getSimpleName(),
-                                    whereClause);
-            var count = session.createNativeQuery(query)
-                             .getSingleResult();
-
-            result.set(((Number) count).intValue());
-
-            session.clear();
-            session.close();
-
-            return SessionResult.From(true, SessionResultType.Select);
-        }))
-            return result.get();
-
-        return 0;
-    }
-
     public <T extends YoutubeArchiverEntityBase> Long GetEntityCountWhere(Class<T> type, SearchFilterModel fieldQuery)
     {
         var result = new AtomicLong(0);
@@ -417,6 +371,79 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
     {
         // AddUpdate (YoutubeChannel, YoutubeChannelOffline)
         return AddUpdate(channel, (session, c) -> this.AddUpdate(session, c, null));
+    }
+
+    public boolean AddUpdate(ServiceRunnerVideo serviceRunner)
+    {
+        if (serviceRunner == null || serviceRunner.videoId == null ||  serviceRunner.videoId.isBlank())
+            throw new IllegalArgumentException("Invalid ServiceRunnerVideo data");
+
+        return AddUpdate(serviceRunner, (session, data) ->
+        {
+            var existing = data.id != null ? session.find(ServiceRunnerVideo.class, data.id) : null;
+            var video = session.find(YoutubeVideo.class, data.videoId);
+
+            if (video == null)
+            {
+                ApplicationLog.Database().Error("Missing video id for service runner: " + data.id).Publish();
+                return false;
+            }
+
+            // Add
+            if (existing == null)
+            {
+                existing = YoutubeEntityMapper.Map(data);
+                existing.videoId = data.videoId;
+
+                // Validate -> Add
+                return Add(session, existing);
+            }
+
+            // Update
+            else
+            {
+                existing = YoutubeEntityMapper.Map(data);
+
+                // Validate -> Update
+                return Update(session, existing);
+            }
+        });
+    }
+    public boolean AddUpdate(ServiceRunnerChannel serviceRunner)
+    {
+        if (serviceRunner == null || serviceRunner.channelId == null ||  serviceRunner.channelId.isBlank())
+            throw new IllegalArgumentException("Invalid ServiceRunnerChannel data");
+
+        return AddUpdate(serviceRunner, (session, data) ->
+        {
+            var existing = data.id != null ? session.find(ServiceRunnerChannel.class, data.id) : null;
+            var video = session.find(YoutubeChannel.class, data.channelId);
+
+            if (video == null)
+            {
+                ApplicationLog.Database().Error("Missing channel id for service runner: " + data.id).Publish();
+                return false;
+            }
+
+            // Add
+            if (existing == null)
+            {
+                existing = YoutubeEntityMapper.Map(data);
+                existing.channelId = data.channelId;
+
+                // Validate -> Add
+                return Add(session, existing);
+            }
+
+            // Update
+            else
+            {
+                existing = YoutubeEntityMapper.Map(data);
+
+                // Validate -> Update
+                return Update(session, existing);
+            }
+        });
     }
 
     public boolean AddUpdateBulkChats(List<YoutubeChat> chats)

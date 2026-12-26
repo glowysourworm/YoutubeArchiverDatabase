@@ -1,6 +1,7 @@
 package YoutubeArchiverDatabase.DatabaseModel;
 
 import YoutubeArchiverDatabase.Utility.DateTimeHelpers;
+import com.fasterxml.jackson.annotation.JsonCreator;
 import com.google.api.client.util.DateTime;
 import jakarta.persistence.*;
 import org.hibernate.annotations.Immutable;
@@ -13,6 +14,7 @@ import java.time.Instant;
 @Table(name = "channelview", schema = "youtubearchiver")
 public class ChannelView extends YoutubeArchiverViewBase
 {
+    @JsonCreator
     public ChannelView()
     {
         this.unread = false;

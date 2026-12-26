@@ -1,7 +1,6 @@
 package YoutubeArchiverDatabase.Service;
 
 import YoutubeArchiverDatabase.DatabaseModel.*;
-import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.VideoMetadata.Comment;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.VideoMetadata.YoutubeVideoMetadata;
 import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
 import YoutubeArchiverDatabase.Utility.ApplicationLog;
@@ -69,29 +68,6 @@ public class YoutubeEntityMapper
         return result;
     }
 
-    /// Creates a YoutubeVideo entity from the yt-dlp metadata file (.info.json) contents
-    /// @param channel Valid YoutubeChannel entity (for storage)
-    /// @param metadata Metadata entity containing the contents of the result file
-    /// @return A local entity for storage
-    public static YoutubeVideo Map(YoutubeChannel channel, YoutubeVideoMetadata metadata)
-    {
-        if (metadata.id == null || metadata.id.isEmpty())
-            throw new IllegalArgumentException("channelId cannot be null or empty");
-
-        // Sets Base Entity Defaults (valid) (will require PK using SetId)
-        var result = new YoutubeVideo();
-
-        // Nullable
-        result.imageURL = metadata.thumbnail;
-        result.title = metadata.title;
-
-        // Sets Base Entity Ids (required)
-        result.id = metadata.id;
-        result.channelId = metadata.channel_id;
-
-        return result;
-    }
-
     /// Maps a YoutubeVideo entity + yt-dlp downloader metadata into a new YoutubeVideoExtension entity. There
     /// should be one of these per YoutubeVideo.
     /// @param video YoutubeVideo entity (valid)
@@ -145,50 +121,5 @@ public class YoutubeEntityMapper
         }
 
         return null;
-    }
-
-    /// Maps the comment data to the final YoutubeComment entity
-    /// @param comment Input comment from yt-dlp
-    /// @param parentId YoutubeComment ID that was the parent (NULLABLE)
-    /// @param channelId YoutubeChannel ID related to the comment (NOT NULLABLE)
-    /// @param videoId YoutubeVideo ID related to the comment (NOT NULLABLE)
-    /// @param userId YoutubeUser ID related to the comment (NOT NULLABLE)
-    /// @return YoutubeComment entity valid for insertion into the database
-    public static YoutubeComment Map(Comment comment,
-                                     String parentId,
-                                     String channelId,
-                                     String videoId,
-                                     String userId)
-    {
-        // Sets Base Entity Defaults (valid) (will require PK using SetId)
-        var result = new YoutubeComment();
-
-        // Sets Base Entity Ids (required)
-        result.id = comment.id;
-        result.parentId = parentId;
-        result.channelId = channelId;
-        result.videoId = videoId;
-        result.userId = userId;
-
-        result.text = comment.text;
-
-        return result;
-    }
-
-    /// Creates a valid YoutubeUser from a yt-dlc comment
-    /// @param comment yt-dlc comment output
-    /// @return valid YoutubeUser for insertion into the local database
-    public static YoutubeUser MapToUser(Comment comment)
-    {
-        // Sets Base Entity Defaults (valid) (will require PK using SetId)
-        var result = new  YoutubeUser();
-
-        // Sets Base Entity Ids (required)
-        result.id = comment.author_id;
-        result.name = comment.author;
-        result.userIconURL = comment.author_thumbnail;
-        result.verified = comment.author_is_verified;
-
-        return result;
     }
 }

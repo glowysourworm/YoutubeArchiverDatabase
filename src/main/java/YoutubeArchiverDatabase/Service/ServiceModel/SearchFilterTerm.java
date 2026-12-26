@@ -1,4 +1,4 @@
-package YoutubeArchiverDatabase.Model;
+package YoutubeArchiverDatabase.Service.ServiceModel;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -17,6 +17,7 @@ public class SearchFilterTerm
     public final SearchFilterBinaryOperator binaryOperation;
     public final SearchFilterFieldType fieldType;
     public final SearchFilterComparison fieldComparison;
+    public final SearchFilterStringOperation stringOperation;
 
     public final String fieldName;
     public final Object fieldFilter;
@@ -24,6 +25,7 @@ public class SearchFilterTerm
     private SearchFilterTerm(SearchFilterBinaryOperator binaryOperation,
                              SearchFilterFieldType fieldType,
                              SearchFilterComparison fieldComparison,
+                             SearchFilterStringOperation stringOperation,
                              String fieldName,
                              Object fieldFilter)
     {
@@ -32,6 +34,7 @@ public class SearchFilterTerm
         this.fieldComparison = fieldComparison;
         this.fieldName = fieldName;
         this.fieldFilter = fieldFilter;
+        this.stringOperation = stringOperation;
     }
 
     /// Creates a comparison query looking for the value of a field
@@ -39,9 +42,13 @@ public class SearchFilterTerm
                                                   Object fieldValue,
                                                   SearchFilterComparison comparison)
     {
+        if (fieldName == null ||  fieldName.isBlank() || fieldValue == null)
+            throw new IllegalArgumentException("Invalid Search Filter Arguments");
+
         return new SearchFilterTerm(SearchFilterBinaryOperator.NONE,
                                     GetFieldType(fieldValue),
                                     SearchFilterComparison.Equals,
+                                    SearchFilterStringOperation.None,
                                     fieldName,
                                     fieldValue);
     }
@@ -51,7 +58,8 @@ public class SearchFilterTerm
     {
         return new SearchFilterTerm(SearchFilterBinaryOperator.NONE,
                                     SearchFilterFieldType.String,
-                                    SearchFilterComparison.Equals,
+                                    SearchFilterComparison.None,
+                                    SearchFilterStringOperation.Like,
                                     fieldName,
                                     fieldValue);
     }
@@ -59,9 +67,13 @@ public class SearchFilterTerm
     /// Creates a comparison query looking for the value of a field
     public static SearchFilterTerm FromEquals(String fieldName, Boolean fieldValue)
     {
+        if (fieldName == null ||  fieldName.isBlank() || fieldValue == null)
+            throw new IllegalArgumentException("Invalid Search Filter Arguments");
+
         return new SearchFilterTerm(SearchFilterBinaryOperator.NONE,
                                     GetFieldType(fieldValue),
                                     SearchFilterComparison.Equals,
+                                    SearchFilterStringOperation.None,
                                     fieldName,
                                     fieldValue);
     }
@@ -69,10 +81,11 @@ public class SearchFilterTerm
     public static SearchFilterTerm From(SearchFilterBinaryOperator binaryOperation,
                                         SearchFilterFieldType fieldType,
                                         SearchFilterComparison fieldComparison,
+                                        SearchFilterStringOperation stringOperation,
                                         String fieldName,
                                         Object fieldFilter)
     {
-        return new SearchFilterTerm(binaryOperation, fieldType, fieldComparison, fieldName, fieldFilter);
+        return new SearchFilterTerm(binaryOperation, fieldType, fieldComparison, stringOperation, fieldName, fieldFilter);
     }
 
     private static SearchFilterFieldType GetFieldType(Object fieldValue)

@@ -1,5 +1,6 @@
 package YoutubeArchiverDatabase.DatabaseModel;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import jakarta.persistence.*;
 
 import java.time.LocalTime;
@@ -9,6 +10,7 @@ import java.time.LocalTime;
 @Table(name = "youtubevideoextension", schema = "youtubearchiver")
 public class YoutubeVideoExtension extends YoutubeArchiverEntityBase
 {
+    @JsonCreator
     public YoutubeVideoExtension()
     {
         this.videoId = null;

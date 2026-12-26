@@ -1,5 +1,6 @@
 package YoutubeArchiverDatabase.DatabaseModel;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import jakarta.persistence.*;
 
 import java.util.UUID;
@@ -9,6 +10,7 @@ import java.util.UUID;
 @Table(name = "youtubechanneloffline", schema = "youtubearchiver")
 public class YoutubeChannelOffline extends YoutubeArchiverEntityBase
 {
+    @JsonCreator
     public YoutubeChannelOffline()
     {
         this.id = UUID.randomUUID().toString();
