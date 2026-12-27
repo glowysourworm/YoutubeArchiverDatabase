@@ -62,30 +62,23 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
         var result = new AtomicReference<List<T>>();
 
         if (ExecuteDB(session ->
-                      {
-                          session.beginTransaction();
+        {
+            session.beginTransaction();
 
-                          var collection = session.createNativeQuery(
-                                                          String.format("SELECT * FROM %1s", type.getSimpleName()), type)
-                                                  .getResultList();
+            var collectionCQ = YoutubeArchiverQueryBuilder.SelectFromWhere(session, type, SearchFilterModel.Default());
+            var collection = session.createQuery(collectionCQ)
+                                    .getResultList();
 
-                          result.set(collection);
+            result.set(collection);
 
-                          session.clear();
-                          session.close();
+            session.clear();
+            session.close();
 
-                          return SessionResult.From(collection != null, SessionResultType.Select);
-                      }))
+            return SessionResult.From(collection != null, SessionResultType.Select);
+        }))
             return result.get();
 
         return new ArrayList<>();
-    }
-
-    public <T extends YoutubeArchiverEntityBase> EntityPagedResult<T> GetEntitiesPaged(Class<T> type, int pageNumber,
-                                                                                       int pageSize)
-    {
-        // Skip where query if null
-        return GetEntitiesPaged(type, null, pageNumber, pageSize);
     }
 
     public <T extends YoutubeArchiverEntityBase> EntityPagedResult<T> GetEntitiesPaged(Class<T> type, SearchFilterModel query, int pageNumber, int pageSize)
@@ -113,21 +106,6 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
 
               var countQuery = session.createQuery(countCQ);
               var searchCountQuery = session.createQuery(searchCountCQ);
-
-              var collectionSQL = collectionQuery.unwrap(org.hibernate.query.Query.class).getQueryString();
-              var countSQL = countQuery.unwrap(org.hibernate.query.Query.class).getQueryString();
-              var searchCountSQL = searchCountQuery.unwrap(org.hibernate.query.Query.class).getQueryString();
-
-              // SQL Logging
-              ApplicationLog.Database()
-                            .Trace(collectionSQL)
-                            .Publish();
-              ApplicationLog.Database()
-                            .Trace(countSQL)
-                            .Publish();
-              ApplicationLog.Database()
-                            .Trace(searchCountSQL)
-                            .Publish();
 
               // Table Page Result
               var collection = collectionQuery.getResultList();
@@ -1324,6 +1302,8 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
             //properties.setProperty("hibernate.hbm2ddl.auto", "update");
             //properties.setProperty("hibernate.show_sql", "true");
             //properties.setProperty("hibernate.format_sql", "true");
+            properties.setProperty("org.hibernate.engine.transaction.jta.platform.internal.JtaPlatformInitiator.level", "WARNING");
+
 
             configuration.addProperties(properties);
 

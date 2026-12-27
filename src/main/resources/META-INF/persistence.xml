@@ -53,6 +53,7 @@
             <property name="show_sql" value="true" />
             <property name="hibernate.show_sql" value="true" />
             <property name="hibernate.format_sql" value="true" />
+            <property name="org.hibernate.engine.transaction.jta.platform.internal.JtaPlatformInitiator.level" value="WARNING" />
             <!--property name="hibernate.connection.provider_class" value="org.hibernate.c3p0.internal.C3P0ConnectionProvider" /-->
         </properties>
     </persistence-unit>

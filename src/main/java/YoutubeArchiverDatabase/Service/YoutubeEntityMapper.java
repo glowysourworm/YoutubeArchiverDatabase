@@ -6,6 +6,7 @@ import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
 import YoutubeArchiverDatabase.Utility.ApplicationLog;
 
 import java.time.LocalTime;
+import java.util.UUID;
 
 /// Maps types to <-> from YoutubeArchiverDatabase entities
 public class YoutubeEntityMapper
@@ -28,6 +29,7 @@ public class YoutubeEntityMapper
         var result = mapper.convertValue(serviceRunner, ServiceRunnerChannel.class);
 
         // Target Id
+        result.id = UUID.randomUUID().toString();
         result.channelId = channelId;
 
         return result;
@@ -44,6 +46,7 @@ public class YoutubeEntityMapper
         var result = mapper.convertValue(serviceRunner, ServiceRunnerVideo.class);
 
         // Target Id
+        result.id = UUID.randomUUID().toString();
         result.videoId = videoId;
 
         return result;

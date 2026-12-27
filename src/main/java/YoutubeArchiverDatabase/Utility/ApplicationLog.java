@@ -1,9 +1,9 @@
 package YoutubeArchiverDatabase.Utility;
 
-import YoutubeArchiverDatabase.Logging.ILogger;
-import YoutubeArchiverDatabase.Logging.LogMessage;
-import YoutubeArchiverDatabase.Logging.LogOutputType;
-import YoutubeArchiverDatabase.Logging.SimpleLogger;
+import YoutubeArchiverDatabase.Logging.*;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class ApplicationLog
 {
@@ -22,6 +22,24 @@ public class ApplicationLog
             case YoutubeDownloader: return youtubeDownloaderLogger;
             default: throw new IllegalArgumentException("Unhandled log output type");
         }
+    }
+    public static List<LogMessage> Get(LogLevel level, boolean system, boolean database, boolean serviceRunner, boolean youtubeDownloader)
+    {
+        var result = new ArrayList<LogMessage>();
+
+        if (system)
+            result.addAll(systemLogger.GetMessages(level));
+
+        if (database)
+            result.addAll(databaseLogger.GetMessages(level));
+
+        if (serviceRunner)
+            result.addAll(serviceRunnerLogger.GetMessages(level));
+
+        if (youtubeDownloader)
+            result.addAll(youtubeDownloaderLogger.GetMessages(level));
+
+        return result;
     }
     public static ILogger<LogMessage> System()
     {

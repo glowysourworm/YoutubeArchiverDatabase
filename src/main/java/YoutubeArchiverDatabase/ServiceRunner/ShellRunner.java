@@ -151,7 +151,7 @@ public abstract class ShellRunner
             this.initializationError = true;
             this.initializationErrorMessage = "Error initializing ShellRunner:  Could not complete setup for working directory";
 
-            e.printStackTrace();
+            ApplicationLog.System().Error("Error initializing ShellRunner:  Could not complete setup for working directory", e);
         }
 
         return !this.initializationError;
@@ -219,8 +219,7 @@ public abstract class ShellRunner
         }
         catch (Exception e)
         {
-            e.printStackTrace();
-
+            ApplicationLog.System().Error("Error resetting ShellRunner:  Could not clear temp directory", e);
             throw e;
         }
     }
