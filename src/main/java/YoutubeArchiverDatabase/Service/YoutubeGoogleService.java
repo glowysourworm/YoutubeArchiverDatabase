@@ -287,11 +287,14 @@ public class YoutubeGoogleService implements IYoutubeArchiverInitializer
     ///
     /// @param configuration Application configuration
     @Override
-    public void Initialize(YoutubeArchiverConfiguration configuration)
+    public boolean Initialize(YoutubeArchiverConfiguration configuration)
     {
         this.configuration = configuration;
         this.initialized = false;
         this.service = null;
+
+        // this service initializes lazily due to browser interaction
+        return true;
     }
 
     /// Returns true if the component has already been initialized

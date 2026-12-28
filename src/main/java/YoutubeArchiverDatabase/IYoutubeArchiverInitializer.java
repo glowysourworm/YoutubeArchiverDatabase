@@ -10,7 +10,7 @@ public interface IYoutubeArchiverInitializer
 {
     /// Initializes the component with the application configuration
     /// @param configuration Application configuration
-    void Initialize(YoutubeArchiverConfiguration configuration);
+    boolean Initialize(YoutubeArchiverConfiguration configuration);
 
     /// Returns true if the component has already been initialized
     /// @return true / false indicating initialization

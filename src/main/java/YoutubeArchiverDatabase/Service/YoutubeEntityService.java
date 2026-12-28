@@ -3,6 +3,7 @@ package YoutubeArchiverDatabase.Service;
 import YoutubeArchiverDatabase.Configuration.YoutubeArchiverConfiguration;
 import YoutubeArchiverDatabase.DatabaseModel.*;
 import YoutubeArchiverDatabase.IYoutubeArchiverInitializer;
+import YoutubeArchiverDatabase.Service.ServiceModel.EntityGroupTypes;
 import YoutubeArchiverDatabase.Service.ServiceModel.EntityPagedRequest;
 import YoutubeArchiverDatabase.Service.ServiceModel.EntityPagedResult;
 import YoutubeArchiverDatabase.Service.ServiceModel.SearchFilterModel;
@@ -75,7 +76,7 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
     }
     public <T extends YoutubeArchiverEntityBase> Long GetEntityCount(Class<T> entityType)
     {
-        return GetEntityCountWhere(entityType, SearchFilterModel.Default());
+        return GetEntityCountWhere(entityType, SearchFilterModel.Default(entityType));
     }
     public <T extends YoutubeArchiverEntityBase> Long GetEntityCountWhere(Class<T> entityType, SearchFilterModel query)
     {
@@ -128,7 +129,7 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
     /// Returns list of comments for video
     public EntityPagedResult<CommentView> GetVideoComments(EntityPagedRequest<CommentView> request, String videoId)
     {
-        return GetEntitiesImpl(request, SearchFilterModel.FromEquals("videoId", videoId));
+        return GetEntitiesImpl(request, SearchFilterModel.FromEquals(request.entityType, "videoId", videoId));
     }
 
     /// Returns live chat for video replay (orders chat messages by timestamp)
@@ -256,7 +257,7 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
     /// tables and make sure things are configured properly with respect to the database.
     ///
     /// @param configuration Application configuration
-    public void Initialize(YoutubeArchiverConfiguration configuration)
+    public boolean Initialize(YoutubeArchiverConfiguration configuration)
     {
         this.configuration = configuration;
 
@@ -264,8 +265,34 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
         //             we have a proper configuration. Store the results here
         //             in case other components try to access the database.
         //
-        // 1) Enum Tables (none)
+        // 1) Enum Tables [EntityGroupTypes]
         //
+
+
+        try(var connection = new YoutubeArchiverDatabaseConnection(this.configuration))
+        {
+            for (var value : EntityGroupTypes.values())
+            {
+                // Existing Entity
+                var entity = connection.GetEntityWhere(EntityGroupType.class, SearchFilterModel.FromEquals(EntityGroupType.class, "name", value.toString()));
+
+                // Id (UUID), Name (entity string name)
+                if (entity == null)
+                {
+                    entity = new EntityGroupType();
+                    entity.name = value.toString();
+
+                    connection.AddUpdate(entity);
+                }
+            }
+
+            return true;
+        }
+        catch ( Exception e)
+        {
+            ApplicationLog.System().Error("Error updating Youtube Archiver Database:  " + e.getMessage(), e).Publish();
+            return false;
+        }
     }
 
     private void CheckInitialization()

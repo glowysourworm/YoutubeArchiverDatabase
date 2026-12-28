@@ -24,12 +24,14 @@ public class YoutubeDownloaderService implements IYoutubeArchiverInitializer
     {
     }
 
-    public void Initialize(YoutubeArchiverConfiguration configuration)
+    public boolean Initialize(YoutubeArchiverConfiguration configuration)
     {
         if (IsInitialized())
             throw new IllegalStateException("Service Already Initialized");
 
         this.configuration = configuration;
+
+        return true;
     }
 
     public boolean IsInitialized()

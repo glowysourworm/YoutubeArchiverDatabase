@@ -32,7 +32,7 @@ public class SearchFilterInputDeserializer
     {
         if (input == null ||  input.isBlank())
         {
-            return BuildDefault();
+            return BuildDefault(targetType);
         }
 
         // Separate into operands
@@ -49,7 +49,7 @@ public class SearchFilterInputDeserializer
         var orOperators = new ArrayList<MatchResult>();
         var operators = new ArrayList<MatchResult>();
 
-        var model = SearchFilterModel.Default();
+        var model = SearchFilterModel.Default(targetType);
 
         // Filter out results between parens
         for (var result : betweenParens.results().toList())
@@ -86,7 +86,7 @@ public class SearchFilterInputDeserializer
         if (operators.isEmpty())
         {
             // Single Search Term
-            model.searchTerms.add(ParseFilterOperand(input, SearchFilterBinaryOperator.NONE, targetType));
+            model.getSearchTerms().add(ParseFilterOperand(input, SearchFilterBinaryOperator.NONE, targetType));
         }
         else
         {
@@ -111,19 +111,19 @@ public class SearchFilterInputDeserializer
                 var leftTerm = ParseFilterOperand(leftOperand, binaryOperator, targetType);
                 var rightTerm = rightOperand != null ? ParseFilterOperand(rightOperand, binaryOperator, targetType) : null;
 
-                model.searchTerms.add(leftTerm);
+                model.getSearchTerms().add(leftTerm);
 
                 if (rightTerm != null)
-                    model.searchTerms.add(rightTerm);
+                    model.getSearchTerms().add(rightTerm);
             }
         }
 
         return model;
     }
 
-    private SearchFilterModel BuildDefault() throws Exception
+    private SearchFilterModel BuildDefault(Class<? extends YoutubeArchiverViewBase> targetType) throws Exception
     {
-        return SearchFilterModel.Default();
+        return SearchFilterModel.Default(targetType);
     }
 
     private SearchFilterTerm BuildDefaultSearchTerm(String input, Class<? extends YoutubeArchiverViewBase> targetType) throws Exception

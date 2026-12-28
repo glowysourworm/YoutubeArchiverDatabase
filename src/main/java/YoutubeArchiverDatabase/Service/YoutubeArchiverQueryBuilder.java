@@ -34,7 +34,7 @@ public class YoutubeArchiverQueryBuilder
         Root<T> root = query.from(entityType);
 
         // Predicates:  Get added to the query
-        var predicates = CreatePredicates(root, builder, model.searchTerms);
+        var predicates = CreatePredicates(root, builder, model.getSearchTerms());
 
         // -> session.createQuery(...)
         return query.select(root).where(predicates);
@@ -56,7 +56,7 @@ public class YoutubeArchiverQueryBuilder
         Root<T> root = query.from(entityType);
 
         // Predicates:  Get added to the query
-        var predicates = CreatePredicates(root, builder, model.searchTerms);
+        var predicates = CreatePredicates(root, builder, model.getSearchTerms());
 
         // -> session.createQuery(...)
         return query.select(builder.count()).where(predicates);

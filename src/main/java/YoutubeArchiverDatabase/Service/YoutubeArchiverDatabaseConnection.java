@@ -69,7 +69,7 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
         {
             session.beginTransaction();
 
-            var collectionCQ = YoutubeArchiverQueryBuilder.SelectFromWhere(session, type, SearchFilterModel.Default());
+            var collectionCQ = YoutubeArchiverQueryBuilder.SelectFromWhere(session, type, SearchFilterModel.Default(type));
             var collection = session.createQuery(collectionCQ)
                                     .getResultList();
 
@@ -100,7 +100,7 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
 
               // Build Queries
               var collectionCQ = YoutubeArchiverQueryBuilder.SelectFromWhere(session, type, query);
-              var countCQ = YoutubeArchiverQueryBuilder.SelectCountFromWhere(session, type, SearchFilterModel.Default());    // No Where
+              var countCQ = YoutubeArchiverQueryBuilder.SelectCountFromWhere(session, type, SearchFilterModel.Default(type));    // No Where
               var searchCountCQ =  YoutubeArchiverQueryBuilder.SelectCountFromWhere(session, type, query);
 
               // Limit + Offset (paging)
@@ -359,6 +359,11 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
     {
         // AddUpdate (YoutubeUserChannelMap)
         return AddUpdate(data, (session, entity) -> AddUpdateAny(session, entity));
+    }
+
+    public boolean AddUpdate(EntityGroupType entity)
+    {
+        return AddUpdate(entity, this::AddUpdateAny);
     }
 
     public boolean AddUpdate(ServiceRunnerVideo serviceRunner)
@@ -930,7 +935,7 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
         var channel = session.find(YoutubeChannel.class, channelData.id);
 
         var channelOffline = channelOfflineData != null ? session.find(YoutubeChannelOffline.class, channelOfflineData.id) :
-                             Search(session, YoutubeChannelOffline.class, SearchFilterModel.FromEquals("channelId", channelData.id));
+                             Search(session, YoutubeChannelOffline.class, SearchFilterModel.FromEquals(YoutubeChannelOffline.class, "channelId", channelData.id));
 
         // Add
         if (channel == null)
@@ -1031,7 +1036,7 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
         var chat = session.find(YoutubeChat.class, chatData.id);
 
         var chatOffline = chatOfflineData != null ? session.find(YoutubeChatOffline.class, chatOfflineData.id) :
-                          Search(session, YoutubeChatOffline.class, SearchFilterModel.FromEquals("chatId", chatData.id));
+                          Search(session, YoutubeChatOffline.class, SearchFilterModel.FromEquals(YoutubeChatOffline.class, "chatId", chatData.id));
 
         // Add
         if (chat == null)
@@ -1132,7 +1137,7 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
         var user = session.find(YoutubeUser.class, userData.id);
 
         var userOffline = userOfflineData != null ? session.find(YoutubeUserOffline.class, userOfflineData.id) :
-                           Search(session, YoutubeUserOffline.class, SearchFilterModel.FromEquals("userId", userData.id));
+                           Search(session, YoutubeUserOffline.class, SearchFilterModel.FromEquals(YoutubeUserOffline.class, "userId", userData.id));
 
         // Add
         if (user == null)
@@ -1235,10 +1240,10 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
         var video = session.find(YoutubeVideo.class, videoData.id);
 
         var videoExtension = videoExtensionData != null ? session.find(YoutubeVideoExtension.class, videoExtensionData.videoId) :
-                             Search(session, YoutubeVideoExtension.class, SearchFilterModel.FromEquals("videoId", videoData.id));
+                             Search(session, YoutubeVideoExtension.class, SearchFilterModel.FromEquals(YoutubeVideoExtension.class, "videoId", videoData.id));
 
         var videoOffline = videoOfflineData != null ? session.find(YoutubeVideoOffline.class, videoOfflineData.id) :
-                           Search(session, YoutubeVideoOffline.class, SearchFilterModel.FromEquals("videoId", videoData.id));
+                           Search(session, YoutubeVideoOffline.class, SearchFilterModel.FromEquals(YoutubeVideoOffline.class, "videoId", videoData.id));
 
         // Add
         if (video == null)
@@ -1351,7 +1356,7 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
         var comment = session.find(YoutubeComment.class, commentData.id);
 
         var commentOffline = commentOfflineData != null ? session.find(YoutubeCommentOffline.class, commentOfflineData.id) :
-                             Search(session, YoutubeCommentOffline.class, SearchFilterModel.FromEquals("commentId", commentData.id));
+                             Search(session, YoutubeCommentOffline.class, SearchFilterModel.FromEquals(YoutubeCommentOffline.class, "commentId", commentData.id));
 
         // Add
         if (comment == null)
