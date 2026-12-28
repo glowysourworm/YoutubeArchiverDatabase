@@ -1,5 +1,6 @@
 package YoutubeArchiverDatabase.ServiceRunner;
 
+import YoutubeArchiverDatabase.Logging.TerminalLogMessage;
 import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
 import YoutubeArchiverDatabase.Utility.ApplicationLog;
 
@@ -287,11 +288,17 @@ public abstract class ShellRunner
                     if (line.isBlank())
                         continue;
 
-                    if (line.toLowerCase().contains("error"))
-                        ApplicationLog.YoutubeDownloader().Error(this.executableName + ": \t\t" + line).Publish();
+                    if (line.toLowerCase().contains(TerminalLogMessage.ErrorSubType))
+                        ApplicationLog.YoutubeDownloader().Error(line).Publish();
+
+                    else if (line.toLowerCase().contains(TerminalLogMessage.WarningSubType))
+                        ApplicationLog.YoutubeDownloader().Warning(line).Publish();
+
+                    else if (line.toLowerCase().contains(TerminalLogMessage.InfoSubType))
+                        ApplicationLog.YoutubeDownloader().Info(line).Publish();
 
                     else
-                        ApplicationLog.YoutubeDownloader().Info(this.executableName + ": \t\t" + line).Publish();
+                        ApplicationLog.YoutubeDownloader().Info(line).Publish();
                 }
             }
             int exitCode = process.waitFor();

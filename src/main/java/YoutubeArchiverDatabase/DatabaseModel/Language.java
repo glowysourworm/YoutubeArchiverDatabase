@@ -53,6 +53,6 @@ public class Language extends YoutubeArchiverEntityBase
     @Override
     public String GetName()
     {
-        return String.format("%1s - [%2s (%3s)]", this.family, this.name, this.iso6391);
+        return this.name + " (" + this.iso6391 + ")" +  " " + this.family;
     }
 }

@@ -47,7 +47,7 @@ public class YoutubeComment extends YoutubeArchiverEntityBase
     public String videoId;
 
     @Column(name = "text", length = 10000)
-    @DataColumn(required = true,  calculateHash = true)
+    @DataColumn(required = false,  calculateHash = true)
     public String text;
 
     @Column(name = "hashValue", nullable = false, length = 50)

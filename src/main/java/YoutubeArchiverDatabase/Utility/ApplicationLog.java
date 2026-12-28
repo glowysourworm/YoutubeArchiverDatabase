@@ -10,19 +10,8 @@ public class ApplicationLog
     private static final ILogger<LogMessage> systemLogger = new SimpleLogger(LogOutputType.System);
     private static final ILogger<LogMessage> databaseLogger = new SimpleLogger(LogOutputType.Database);
     private static final ILogger<LogMessage> serviceRunnerLogger = new SimpleLogger(LogOutputType.ServiceRunner);
-    private static final ILogger<LogMessage> youtubeDownloaderLogger = new SimpleLogger(LogOutputType.YoutubeDownloader);
+    private static final ILogger<TerminalLogMessage> youtubeDownloaderLogger = new TerminalLogger(LogOutputType.YoutubeDownloader);
 
-    public static ILogger<LogMessage> Get(LogOutputType logOutputType)
-    {
-        switch (logOutputType)
-        {
-            case System: return systemLogger;
-            case Database: return databaseLogger;
-            case ServiceRunner: return serviceRunnerLogger;
-            case YoutubeDownloader: return youtubeDownloaderLogger;
-            default: throw new IllegalArgumentException("Unhandled log output type");
-        }
-    }
     public static List<LogMessage> Get(LogLevel level, boolean system, boolean database, boolean serviceRunner, boolean youtubeDownloader)
     {
         var result = new ArrayList<LogMessage>();
@@ -53,7 +42,7 @@ public class ApplicationLog
     {
         return serviceRunnerLogger;
     }
-    public static ILogger<LogMessage> YoutubeDownloader()
+    public static ILogger<TerminalLogMessage> YoutubeDownloader()
     {
         return youtubeDownloaderLogger;
     }

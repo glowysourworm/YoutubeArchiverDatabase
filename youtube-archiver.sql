@@ -471,6 +471,9 @@ CREATE TABLE `channelview` (
 	`dateModified` DATETIME NOT NULL,
 	`dateDeleted` DATETIME NULL,
 	`hashValue` VARCHAR(1) NOT NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`channelOwnerId` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`channelOwnerName` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`channelOwnerIconURL` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci',
 	`note` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci',
 	`unread` BIT(1) NOT NULL,
 	`important` BIT(1) NOT NULL,
@@ -709,10 +712,26 @@ DELIMITER ;
 
 -- Removing temporary table and create final VIEW structure
 DROP TABLE IF EXISTS `channelview`;
-CREATE ALGORITHM=UNDEFINED SQL SECURITY DEFINER VIEW `channelview` AS SELECT yc.*, offline.note, offline.unread, offline.important, offline.suspicious, offline.malicious
+CREATE ALGORITHM=UNDEFINED SQL SECURITY DEFINER VIEW `channelview` AS WITH temp AS
+(
+	SELECT DISTINCT map.channelId, u.id 'userId', u.userIconURL, u.`name`,
+	ROW_NUMBER() OVER (PARTITION BY map.channelId ORDER BY map.channelId DESC) AS 'rowNumber'
+	
+	FROM youtubeuserchannelmap map
+	JOIN youtubeuser u ON u.id = map.userId
+)
+
+
+SELECT yc.*, 
+		 temp.userId 'channelOwnerId', 
+		 temp.`name` 'channelOwnerName', 
+		 temp.userIconURL 'channelOwnerIconURL', 
+		 offline.note, offline.unread, offline.important, 
+		 offline.suspicious, offline.malicious
 		 
 FROM youtubechannel yc 
 JOIN youtubechanneloffline offline ON yc.id = offline.channelId 
+LEFT JOIN temp ON temp.channelId = yc.id AND temp.rowNumber = 1 
 ;
 
 -- Removing temporary table and create final VIEW structure

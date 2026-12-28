@@ -48,7 +48,7 @@ public class SearchFilterTerm
         return new SearchFilterTerm(SearchFilterBinaryOperator.NONE,
                                     GetFieldType(fieldValue),
                                     SearchFilterComparison.Equals,
-                                    SearchFilterStringOperation.None,
+                                    SearchFilterStringOperation.Equals,
                                     fieldName,
                                     fieldValue);
     }
@@ -73,7 +73,7 @@ public class SearchFilterTerm
         return new SearchFilterTerm(SearchFilterBinaryOperator.NONE,
                                     GetFieldType(fieldValue),
                                     SearchFilterComparison.Equals,
-                                    SearchFilterStringOperation.None,
+                                    SearchFilterStringOperation.Equals,
                                     fieldName,
                                     fieldValue);
     }

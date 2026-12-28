@@ -10,6 +10,7 @@ import YoutubeArchiverDatabase.Service.ServiceModel.*;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.YoutubeDownloaderBrowserType;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.YoutubeDownloaderRunType;
 import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
+import YoutubeArchiverDatabase.Utility.ApplicationLog;
 import YoutubeArchiverDatabase.Utility.MathHelpers;
 
 import java.time.Duration;
@@ -196,17 +197,25 @@ public class YoutubeServiceRunner implements IYoutubeServiceRunner
                 videoRunner.videoId = videoId;
 
                 var startTime = Instant.now();
-                var videoResult = RunVideo(videoRunner);
 
-                // Video Runner (Update)
-                CompleteRunner(videoRunner,startTime, videoResult.result, videoResult.resultMessage);
+                try
+                {
+                    var videoResult = RunVideo(videoRunner);
 
-                if (videoResult.result)
-                    videosSuccessful++;
-                else
-                    videosError++;
+                    // Video Runner (Update)
+                    CompleteRunner(videoRunner,startTime, videoResult.result, videoResult.resultMessage);
 
-                channelResult &= videoResult.result;
+                    if (videoResult.result)
+                        videosSuccessful++;
+                    else
+                        videosError++;
+
+                    channelResult &= videoResult.result;
+                }
+                catch (Exception e)
+                {
+                    ApplicationLog.System().Error(e.getMessage(), e).Publish();
+                }
             }
 
             channelMessage = String.format(channelMessage, videosSuccessful, videosError);

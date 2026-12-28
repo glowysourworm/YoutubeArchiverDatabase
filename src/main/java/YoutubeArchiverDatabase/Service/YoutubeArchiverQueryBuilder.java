@@ -184,6 +184,10 @@ public class YoutubeArchiverQueryBuilder
             {
                 return null;
             }
+            case Equals:
+            {
+                return builder.equal(root.get(fieldName), fieldValue);
+            }
             case Like:
             {
                 return builder.like(root.get(fieldName), "%" + fieldValue.toString() + "%");

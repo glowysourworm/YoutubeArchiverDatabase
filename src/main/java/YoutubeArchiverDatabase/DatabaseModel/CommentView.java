@@ -32,6 +32,10 @@ public class CommentView extends YoutubeArchiverViewBase
     @DataColumn(displayName = "Video Id")
     public String videoId;
 
+    @Column(name = "userName", nullable = false, length = 100)
+    @DataColumn(displayName = "User Name")
+    public String userName;
+
     @Column(name = "text", length = 10000)
     @DataColumn(displayName = "Text", defaultColumn = true, order = 0, isDefaultSearch = true)
     public String text;

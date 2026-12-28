@@ -11,6 +11,7 @@ public class YoutubeArchiverConfiguration
     public int databasePort;
     public String databaseUser;
     public String databasePassword;
+    public boolean enableTraceLogging;
     public String youtubeDataDirectory;
     public String youtubeApiKey;
     public String googleClientSecretsFile;
@@ -32,6 +33,7 @@ public class YoutubeArchiverConfiguration
     @JsonCreator
     public YoutubeArchiverConfiguration()
     {
+        this.enableTraceLogging = false;
         this.databaseHost = "localhost";
         this.databasePort = 3306;
         this.databaseUser = "root";

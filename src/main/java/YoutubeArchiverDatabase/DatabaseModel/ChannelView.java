@@ -117,6 +117,18 @@ public class ChannelView extends YoutubeArchiverViewBase
     @DataColumn(displayName = "Hash Value")
     public String hashValue;
 
+    @Column(name = "channelOwnerId", nullable = true, length = 100)
+    @DataColumn(displayName = "Owner Id")
+    public String channelOwnerId;
+
+    @Column(name = "channelOwnerName", nullable = true, length = 100)
+    @DataColumn(displayName = "Owner Name")
+    public String channelOwnerName;
+
+    @Column(name = "channelOwnerIconURL", nullable = true, length = 3000)
+    @DataColumn(displayName = "Owner Icon URL")
+    public String channelOwnerIconURL;
+
     @Column(name = "description", length = 10000)
     @DataColumn(displayName = "Description")
     public String description;

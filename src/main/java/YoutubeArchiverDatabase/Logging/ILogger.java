@@ -4,20 +4,20 @@ import java.util.List;
 
 public interface ILogger<T extends LogMessage>
 {
-    LogMessage Trace(String message);
-    LogMessage Info(String message);
-    LogMessage Warning(String message);
-    LogMessage Error(String message);
-    LogMessage Critical(String message);
+    T Trace(String message);
+    T Info(String message);
+    T Warning(String message);
+    T Error(String message);
+    T Critical(String message);
 
-    LogMessage Trace(String message, boolean inPlace);
-    LogMessage Info(String message, boolean inPlace);
-    LogMessage Warning(String message, boolean inPlace);
-    LogMessage Error(String message, boolean inPlace);
-    LogMessage Critical(String message, boolean inPlace);
+    T Trace(String message, boolean inPlace);
+    T Info(String message, boolean inPlace);
+    T Warning(String message, boolean inPlace);
+    T Error(String message, boolean inPlace);
+    T Critical(String message, boolean inPlace);
 
-    LogMessage Error(String message, Throwable error);
-    LogMessage Critical(String message, Throwable error);
+    T Error(String message, Throwable error);
+    T Critical(String message, Throwable error);
 
-    List<LogMessage> GetMessages(LogLevel level);
+    List<T> GetMessages(LogLevel level);
 }

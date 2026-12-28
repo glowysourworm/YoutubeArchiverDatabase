@@ -9,6 +9,9 @@ import YoutubeArchiverDatabase.Service.ServiceModel.EntityPagedResult;
 import YoutubeArchiverDatabase.Service.ServiceModel.SearchFilterModel;
 import YoutubeArchiverDatabase.Service.ServiceModel.SessionResult;
 import YoutubeArchiverDatabase.Service.ServiceModel.SessionResultType;
+import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.LiveChat.YoutubeLiveChat;
+import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.VideoMetadata.YoutubeVideoMetadata;
+import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
 import YoutubeArchiverDatabase.Utility.ApplicationLog;
 import jakarta.persistence.ParameterMode;
 import org.hibernate.Session;
@@ -23,7 +26,6 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BiFunction;
 import java.util.function.Function;
-import java.util.function.Predicate;
 
 class YoutubeArchiverDatabaseConnection implements AutoCloseable
 {
@@ -36,6 +38,8 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
 
     private static final String ChannelDeleteStoredProcedure = "DeleteChannel";
     private static final String ChannelDeleteStoredProcedure_Parameter = "ChannelId";
+
+    private static final String YOUTUBE_DOWNLOADER_ROOT_ID = "root";
 
     // Hibernate:  Session Factory
     //
@@ -148,20 +152,20 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
         var result = new AtomicReference<List<T>>();
 
         if (ExecuteDB(session ->
-                      {
-                          session.beginTransaction();
+        {
+              session.beginTransaction();
 
-                          var query = String.format("SELECT * FROM %1s WHERE %2s", type.getSimpleName(), whereClause);
-                          var collection = session.createNativeQuery(query, type)
-                                                  .getResultList();
+              var query = String.format("SELECT * FROM %1s WHERE %2s", type.getSimpleName(), whereClause);
+              var collection = session.createNativeQuery(query, type)
+                                      .getResultList();
 
-                          result.set(collection);
+              result.set(collection);
 
-                          session.clear();
-                          session.close();
+              session.clear();
+              session.close();
 
-                          return SessionResult.From(collection != null, SessionResultType.Select);
-                      }))
+              return SessionResult.From(collection != null, SessionResultType.Select);
+        }))
             return result.get();
 
         return new ArrayList<>();
@@ -178,16 +182,16 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
         var result = new AtomicReference<T>();
 
         if (ExecuteDB(session ->
-                      {
-                          var entity = session.find(type, id);
+        {
+              var entity = session.find(type, id);
 
-                          result.set(entity);
+              result.set(entity);
 
-                          session.clear();
-                          session.close();
+              session.clear();
+              session.close();
 
-                          return SessionResult.From(entity != null, SessionResultType.Select);
-                      }))
+              return SessionResult.From(entity != null, SessionResultType.Select);
+        }))
             return result.get();
 
         return null;
@@ -351,6 +355,12 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
         return AddUpdate(channel, (session, c) -> this.AddUpdate(session, c, null));
     }
 
+    public boolean AddUpdate(YoutubeUserChannelMap data)
+    {
+        // AddUpdate (YoutubeUserChannelMap)
+        return AddUpdate(data, (session, entity) -> AddUpdateAny(session, entity));
+    }
+
     public boolean AddUpdate(ServiceRunnerVideo serviceRunner)
     {
         if (serviceRunner == null || serviceRunner.videoId == null ||  serviceRunner.videoId.isBlank())
@@ -387,6 +397,7 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
             }
         });
     }
+
     public boolean AddUpdate(ServiceRunnerChannel serviceRunner)
     {
         if (serviceRunner == null || serviceRunner.channelId == null ||  serviceRunner.channelId.isBlank())
@@ -542,6 +553,292 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
         });
     }
 
+    /// Applies yt-dlp metadata result to the proper database entities
+    /// @param metadata Result entity from yt-dlp service
+    /// @return True / False for success or failure
+    public boolean ApplyMetadataResult(YoutubeVideoMetadata metadata)
+    {
+        // Procedure:  The bulk of the inserts are comments. So, the transactions
+        //             will be broken up around blocks of comments. The users and
+        //             other data will be in separate transactions
+        //
+        // 1) YoutubeChannel, YoutubeUser (owner), YoutubeVideo
+        // 2) YoutubeComment (bulk transaction(s))
+        // 3) YoutubeComment (parent comment FK's) (bulk transaction(s))
+        //
+
+        var result1 = ExecuteDB(session ->
+        {
+            // Transaction (begin)
+            session.beginTransaction();
+
+             var sessionResult = new SessionResult();
+
+             var youtubeChannel = session.find(YoutubeChannel.class, metadata.channel_id);
+             var youtubeVideo = session.find(YoutubeVideo.class, metadata.id);
+             var youtubeVideoExt = session.find(YoutubeVideoExtension.class, metadata.id);
+
+             // YoutubeChannel: Add (only)
+             if (youtubeChannel == null)
+             {
+                 youtubeChannel = YoutubeEntityMapper.Map(metadata);
+
+                 sessionResult.AddResult(AddUpdate(session, youtubeChannel, null), SessionResultType.Add);
+             }
+
+             // YoutubeVideo, YoutubeVideoExtension, YoutubeVideoOffline: Add / Update
+             if (youtubeVideo == null)
+             {
+                 youtubeVideo = new YoutubeVideo();
+
+                 youtubeVideo.id = metadata.id;
+                 youtubeVideo.channelId = youtubeChannel.id;
+                 youtubeVideo.title = metadata.title;
+                 youtubeVideo.owned = youtubeChannel.owned;
+                 youtubeVideo.subscribed = youtubeChannel.subscribed;
+                 youtubeVideo.dateCreated = Instant.now();
+                 youtubeVideo.dateModified = Instant.now();
+
+                 youtubeVideoExt = YoutubeEntityMapper.Map(youtubeVideo, metadata, "", "", "", false,
+                                                           false);
+
+                 // Default Values (for null extension tables)
+                 var result = AddUpdate(session, youtubeVideo, youtubeVideoExt, null);
+
+                 sessionResult.AddResult(result, SessionResultType.Add);
+             }
+
+            // Session (complete)
+            session.getTransaction().commit();
+            session.clear();
+            session.close();
+
+            return sessionResult;
+        });
+
+        var result2 = ExecuteDB(session ->
+        {
+            var sessionResult = new SessionResult();
+
+            // Transaction (begin)
+            session.beginTransaction();
+
+            // Comments:  No comments in the download
+            if (metadata.comments == null)
+            {
+                session.clear();
+                return SessionResult.From(false, SessionResultType.Add);
+            }
+
+            var youtubeChannel = session.find(YoutubeChannel.class, metadata.channel_id);
+            var youtubeVideo = session.find(YoutubeVideo.class, metadata.id);
+
+            if (youtubeChannel == null ||
+                youtubeVideo == null)
+            {
+                session.clear();
+                return SessionResult.From(false, SessionResultType.Add);
+            }
+
+
+            // YoutubeComment(s):  Apply Bulk Insert
+            for (var comment : metadata.comments)
+            {
+                // Procedure: Complete the related entities for each comment. The parent linked comments
+                //            will be re-queried in a second loop.
+                //
+                // 1) User:  Add / Update
+                // 2) Video: (already ready)
+                // 3) Channel: (already ready)
+                // 4) Comment (parent):  Query
+                //
+
+                var youtubeUser = session.find(YoutubeUser.class, comment.author_id);
+                var youtubeComment = session.find(YoutubeComment.class, comment.id);
+
+                // Add / Update
+                if (youtubeUser == null)
+                {
+                    youtubeUser = new YoutubeUser();
+                    youtubeUser.id =  comment.author_id;
+                    youtubeUser.verified = comment.author_is_verified;
+                    youtubeUser.name = comment.author;
+                    youtubeUser.userIconURL = comment.author_thumbnail;
+                }
+                else
+                {
+                    youtubeUser.verified = comment.author_is_verified;
+                    youtubeUser.name = comment.author;
+                    youtubeUser.userIconURL = comment.author_thumbnail;
+                }
+
+
+                // -> Add / Update:  YoutubeUser (also validates and publishes validation messages)
+                if (!AddUpdate(session, youtubeUser, null))
+                {
+                    sessionResult.AddResult(false, SessionResultType.Add);
+                    continue;
+                }
+                else
+                    sessionResult.AddResult(true, SessionResultType.Add);
+
+                // NOTE:  Setting parent intentionally to null - set in the second loop.
+                if (youtubeComment == null)
+                {
+                    youtubeUser = session.find(YoutubeUser.class, comment.author_id);
+
+                    if (youtubeUser == null)
+                        ApplicationLog.Database().Error("Invalid YoutubeUser (from comment):  " + comment.id).Publish();
+
+                    else
+                    {
+                        youtubeComment = new YoutubeComment();
+                        youtubeComment.id = comment.id;
+                        youtubeComment.userId = youtubeUser.id;
+                        youtubeComment.videoId = youtubeVideo.id;
+                        youtubeComment.channelId = youtubeChannel.id;
+                        youtubeComment.dateCreated = Instant.ofEpochSecond(comment.timestamp);
+                        youtubeComment.dateModified = Instant.ofEpochSecond(comment.timestamp);
+                        youtubeComment.text = comment.text;
+
+                        // YoutubeComment: Add / Update
+                        sessionResult.AddResult(AddUpdate(session, youtubeComment, null),  SessionResultType.Add);
+                    }
+                }
+            }
+
+            // Transaction (commit)
+            session.getTransaction().commit();
+            session.clear();
+            session.close();
+
+            return sessionResult;
+        });
+
+
+        var result3 = ExecuteDB(session ->
+        {
+            var sessionResult = new SessionResult();
+
+            // Transaction (begin)
+            session.beginTransaction();
+
+            // Comments:  No comments in the download
+            if (metadata.comments == null)
+            {
+                session.clear();
+                return SessionResult.From(false, SessionResultType.Add);
+            }
+
+            // YoutubeComment:  Parent Comments
+            for (var comment : metadata.comments)
+            {
+                var youtubeComment = session.find(YoutubeComment.class, comment.id);
+
+                if (youtubeComment == null)
+                    ApplicationLog.Database().Trace("Insert failed for YoutubeComment:  " + comment.id).Publish();
+
+                else if (youtubeComment.parentId == null &&
+                        comment.parent != null &&
+                        !comment.parent.isBlank() &&
+                        !comment.parent.equals(YOUTUBE_DOWNLOADER_ROOT_ID))
+                {
+                    var youtubeCommentParent = session.find(YoutubeComment.class, comment.parent);
+
+                    if (youtubeCommentParent == null)
+                        ApplicationLog.Database().Trace("Error inserting comments into database - missing parent comment: " + comment.parent).Publish();
+
+                    // Update
+                    else
+                    {
+                        // YoutubeComment: Parent Id
+                        youtubeComment.parentId = youtubeCommentParent.GetId();
+
+                        sessionResult.AddResult(AddUpdate(session, youtubeComment, null),  SessionResultType.Add);
+                    }
+                }
+            }
+
+            // Transaction (commit)
+            session.getTransaction().commit();
+            session.clear();
+            session.close();
+
+            return sessionResult;
+        });
+
+        return result1 && result2 && result3;
+    }
+
+    public boolean ApplyLiveChatResult(YoutubeLiveChat liveChat)
+    {
+        return ExecuteDB(session ->
+        {
+            var sessionResult = new SessionResult();
+
+            // Verify YoutubeVideo
+            var youtubeVideo = session.find(YoutubeVideo.class, liveChat.videoId);
+
+            if (youtubeVideo == null)
+            {
+                ApplicationLog.Database().Trace("Cannot find YoutubeVideo:  " + liveChat.videoId).Publish();
+
+                return SessionResult.From(false, SessionResultType.AddUpdate);
+            }
+
+            // Add / Update YoutubeChat(s)
+            for (var chat : liveChat.liveChatMessages)
+            {
+                var resultType = SessionResultType.Update;
+                var youtubeChat = session.find(YoutubeChat.class, chat.id);
+
+                if (youtubeChat == null)
+                {
+                    youtubeChat = new YoutubeChat();
+                    resultType =  SessionResultType.Add;
+                }
+
+                youtubeChat.id = chat.id;
+                youtubeChat.message = chat.messageText;
+                youtubeChat.postedTimestamp = chat.messageTimestamp;
+                youtubeChat.userChannelId =  chat.authorChannelId;
+                youtubeChat.userImageUrl = chat.authorImageUrl;
+                youtubeChat.userSimpleName = chat.authorSimpleName;
+                youtubeChat.videoId = youtubeVideo.id;
+                youtubeChat.videoTimestamp = chat.videoTimestamp;
+
+                // YoutubeChat:  Add / Update
+                sessionResult.AddResult(AddUpdate(session, youtubeChat, null), resultType);
+            }
+
+            return sessionResult;
+        });
+    }
+
+    /// AddUpdate method for any entity that has no relations to update
+    private <T extends YoutubeArchiverEntityBase> boolean AddUpdateAny(Session session, T data)
+    {
+        var existing = data.GetId() != null ? session.find(data.getClass(), data.GetId()) : null;
+
+        // Add
+        if (existing == null)
+        {
+            existing = ApplicationHelpers.CreateMapper(false).convertValue(data, data.getClass());
+
+            // Validate -> Add
+            return Add(session, existing);
+        }
+
+        // Update
+        else
+        {
+            existing = ApplicationHelpers.CreateMapper(false).convertValue(data, data.getClass());
+
+            // Validate -> Update
+            return Update(session, existing);
+        }
+    }
+
     private <T extends YoutubeArchiverEntityBase> boolean AddUpdate(T entity, BiFunction<Session, T, Boolean> addUpdater)
     {
         return ExecuteDB(session ->
@@ -562,6 +859,8 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
                 session.getTransaction().commit();
                 session.clear();
             }
+
+            session.close();
 
             return SessionResult.From(transactionResult,  SessionResultType.AddUpdate);
         });
@@ -600,6 +899,8 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
                      session.getTransaction().commit();
                      session.clear();
                  }
+
+                 session.close();
              }
 
              // -> Commit
@@ -629,7 +930,7 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
         var channel = session.find(YoutubeChannel.class, channelData.id);
 
         var channelOffline = channelOfflineData != null ? session.find(YoutubeChannelOffline.class, channelOfflineData.id) :
-                             Search(session, YoutubeChannelOffline.class, item -> item.channelId.equals(channelData.id));
+                             Search(session, YoutubeChannelOffline.class, SearchFilterModel.FromEquals("channelId", channelData.id));
 
         // Add
         if (channel == null)
@@ -730,7 +1031,7 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
         var chat = session.find(YoutubeChat.class, chatData.id);
 
         var chatOffline = chatOfflineData != null ? session.find(YoutubeChatOffline.class, chatOfflineData.id) :
-                          Search(session, YoutubeChatOffline.class, item -> item.chatId.equals(chatData.id));
+                          Search(session, YoutubeChatOffline.class, SearchFilterModel.FromEquals("chatId", chatData.id));
 
         // Add
         if (chat == null)
@@ -831,7 +1132,7 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
         var user = session.find(YoutubeUser.class, userData.id);
 
         var userOffline = userOfflineData != null ? session.find(YoutubeUserOffline.class, userOfflineData.id) :
-                           Search(session, YoutubeUserOffline.class, item -> item.userId.equals(userData.id));
+                           Search(session, YoutubeUserOffline.class, SearchFilterModel.FromEquals("userId", userData.id));
 
         // Add
         if (user == null)
@@ -934,10 +1235,10 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
         var video = session.find(YoutubeVideo.class, videoData.id);
 
         var videoExtension = videoExtensionData != null ? session.find(YoutubeVideoExtension.class, videoExtensionData.videoId) :
-                             Search(session, YoutubeVideoExtension.class, item -> item.videoId.equals(videoData.id));
+                             Search(session, YoutubeVideoExtension.class, SearchFilterModel.FromEquals("videoId", videoData.id));
 
         var videoOffline = videoOfflineData != null ? session.find(YoutubeVideoOffline.class, videoOfflineData.id) :
-                           Search(session, YoutubeVideoOffline.class, item -> item.videoId.equals(videoData.id));
+                           Search(session, YoutubeVideoOffline.class, SearchFilterModel.FromEquals("videoId", videoData.id));
 
         // Add
         if (video == null)
@@ -1050,7 +1351,7 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
         var comment = session.find(YoutubeComment.class, commentData.id);
 
         var commentOffline = commentOfflineData != null ? session.find(YoutubeCommentOffline.class, commentOfflineData.id) :
-                             Search(session, YoutubeCommentOffline.class, item -> item.commentId.equals(commentData.id));
+                             Search(session, YoutubeCommentOffline.class, SearchFilterModel.FromEquals("commentId", commentData.id));
 
         // Add
         if (comment == null)
@@ -1142,26 +1443,20 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
         }
     }
 
-    private <T extends YoutubeArchiverEntityBase> T Search(Session session, Class<T> type, Predicate<T> predicate)
+    private <T extends YoutubeArchiverEntityBase> T Search(Session session, Class<T> type, SearchFilterModel search)
     {
-        // Hibernate does not automatically load entities
-        // when they're needed. We're going to have to do it
-        // manually...No need to create non-native query, it
-        // will just take more time to manage memory! (likely)
+        var query = YoutubeArchiverQueryBuilder.SelectFromWhere(session,type,search);
+
+        // JPA Criteria Query:  The "stream" methods are deprecated; and there's bugs related to using
+        //                      the typical Java API - default results were being returned..!
         //
-        var entities = session.createNativeQuery(String.format("SELECT * FROM %1s", type.getSimpleName()), type).getResultList();
+        var result = session.createQuery(query).getResultList();
 
-        return entities.stream()
-                       .filter(predicate)
-                       .findFirst()
-                       .orElse(null);
-
-        // *** THIS CODE FAILS!
-//        return session.getManagedEntities(type)
-//                      .stream()
-//                      .filter(predicate)
-//                      .findFirst()
-//                      .orElse(null);
+        // This route seems to be safe
+        if (!result.isEmpty())
+            return result.getFirst();
+        else
+            return null;
     }
 
     private boolean Add(Session session, YoutubeArchiverEntityBase...entities)
@@ -1259,11 +1554,18 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
             // Update(s)
             if (result.GetChangesMade())
             {
+                // Info Log (Trace logs individual entities)
+                //ApplicationLog.Database().Info(result.GetFormattedResult()).Publish();
+
                 // Event Aggregator:  Update any listeners
                 if (EventAggregator.HasEvent(DatabaseChangedEvent.class))
                     EventAggregator.GetEvent(DatabaseChangedEvent.class)
                                    .Publish(new DatabaseChangedEventData(result));
             }
+
+            // User code or transaction may have closed the session
+            if (session.isOpen())
+                session.close();
 
             return result.GetResult();
         }
