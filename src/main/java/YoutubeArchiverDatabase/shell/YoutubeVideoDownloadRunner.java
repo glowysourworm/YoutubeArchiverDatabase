@@ -1,0 +1,70 @@
+package YoutubeArchiverDatabase.shell;
+
+import YoutubeArchiverDatabase.model.configuration.YoutubeArchiverConfiguration;
+import YoutubeArchiverDatabase.model.shellRunner.event.YoutubeDownloaderRequest;
+import YoutubeArchiverDatabase.model.shellRunner.YoutubeDownloader.YoutubeDownloaderRunType;
+import YoutubeArchiverDatabase.utility.ApplicationLog;
+
+import java.nio.file.Path;
+
+public class YoutubeVideoDownloadRunner extends YoutubeDownloaderRunner<Path, YoutubeDownloaderRequest>
+{
+    // Format Cap Example:  -f "bv*[height<=1080]+ba/b[height<=1080]" --merge-output-format mp4
+
+    private static final String EXECUTE_VIDEO_DOWNLOAD_TEMPLATE = "--js-runtimes node --cookies-from-browser {browser} --remote-components ejs:github " +
+                                                                  "--write-info-json {videoId}";
+
+    private YoutubeDownloaderRequest request;
+
+    /// Initializes the YoutubeCommentRunner with a working temp directory and shell
+    /// for the current platform:  (see ApplicationHelpers for any platform-specific methods)
+    ///
+    public YoutubeVideoDownloadRunner(final YoutubeArchiverConfiguration configuration)
+    {
+        super(YoutubeDownloaderRunType.VideoAudioDownload, configuration);
+    }
+
+    @Override
+    public void Initialize(YoutubeDownloaderRequest initializationData)
+    {
+        this.request = initializationData;
+    }
+
+    @Override
+    public void ReInitialize(YoutubeDownloaderRequest initializationData)
+    {
+        this.request = initializationData;
+    }
+
+    @Override
+    public boolean IsInitialized()
+    {
+        return this.request != null;
+    }
+
+    @Override
+    protected String GetCommandLineArguments(final Path executableTempDirectory)
+    {
+        // Command Template:  Replace {videoId}
+        //
+        return EXECUTE_VIDEO_DOWNLOAD_TEMPLATE.replace("{videoId}", this.request.getVideoId())
+                                              .replace("{browser}", this.request.getBrowserType().toString().toLowerCase());
+    }
+
+    @Override
+    protected Path ProvideResult(Path executableTempDirectory, int exitCode)
+    {
+        if (exitCode != 0)
+            return null;
+
+        try
+        {
+            return VerifyAndMoveProduct(executableTempDirectory);
+        }
+        catch (Exception e)
+        {
+            ApplicationLog.System().Error("Error moving or locating result audio file", e).Publish();
+            return null;
+        }
+    }
+}

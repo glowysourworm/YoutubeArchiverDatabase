@@ -5,47 +5,47 @@
              version="3.2">
     <persistence-unit name="default">
         <class>YoutubeArchiverDatabase.DatabaseModel.LocalComment</class>
-        <class>YoutubeArchiverDatabase.DatabaseModel.YoutubeChannel</class>
-        <class>YoutubeArchiverDatabase.DatabaseModel.YoutubeComment</class>
-        <class>YoutubeArchiverDatabase.DatabaseModel.YoutubeCommentHistorical</class>
-        <class>YoutubeArchiverDatabase.DatabaseModel.YoutubeUser</class>
-        <class>YoutubeArchiverDatabase.DatabaseModel.YoutubeUserChannelMap</class>
-        <class>YoutubeArchiverDatabase.DatabaseModel.YoutubeVideo</class>
+        <class>YoutubeArchiverDatabase.database.model.YoutubeChannel</class>
+        <class>YoutubeArchiverDatabase.database.model.YoutubeComment</class>
+        <class>YoutubeArchiverDatabase.database.model.YoutubeCommentHistorical</class>
+        <class>YoutubeArchiverDatabase.database.model.YoutubeUser</class>
+        <class>YoutubeArchiverDatabase.database.model.YoutubeUserChannelMap</class>
+        <class>YoutubeArchiverDatabase.database.model.YoutubeVideo</class>
         <class>YoutubeArchiverDatabase.DatabaseModel.UserGroup</class>
         <class>YoutubeArchiverDatabase.DatabaseModel.UserGroupUserMap</class>
-        <class>YoutubeArchiverDatabase.DatabaseModel.YoutubeVideoExtension</class>
-        <class>YoutubeArchiverDatabase.DatabaseModel.SearchFilter</class>
+        <class>YoutubeArchiverDatabase.database.model.YoutubeVideoExtension</class>
+        <class>YoutubeArchiverDatabase.database.model.SearchFilter</class>
         <class>YoutubeArchiverDatabase.DatabaseModel.ServiceRunner</class>
         <class>YoutubeArchiverDatabase.DatabaseModel.OnlineEntity</class>
         <class>YoutubeArchiverDatabase.DatabaseModel.TrackedEntity</class>
-        <class>YoutubeArchiverDatabase.DatabaseModel.YoutubeChat</class>
-        <class>YoutubeArchiverDatabase.DatabaseModel.ChannelView</class>
+        <class>YoutubeArchiverDatabase.database.model.YoutubeChat</class>
+        <class>YoutubeArchiverDatabase.database.model.ChannelView</class>
         <class>YoutubeArchiverDatabase.DatabaseModel.CommentHistoricalView</class>
-        <class>YoutubeArchiverDatabase.DatabaseModel.CommentView</class>
-        <class>YoutubeArchiverDatabase.DatabaseModel.LiveChatView</class>
+        <class>YoutubeArchiverDatabase.database.model.CommentView</class>
+        <class>YoutubeArchiverDatabase.database.model.LiveChatView</class>
         <class>YoutubeArchiverDatabase.DatabaseModel.LocalCommentView</class>
         <class>YoutubeArchiverDatabase.DatabaseModel.UserGroupView</class>
-        <class>YoutubeArchiverDatabase.DatabaseModel.UserView</class>
-        <class>YoutubeArchiverDatabase.DatabaseModel.VideoView</class>
+        <class>YoutubeArchiverDatabase.database.model.UserView</class>
+        <class>YoutubeArchiverDatabase.database.model.VideoView</class>
         <class>YoutubeArchiverDatabase.DatabaseModel.ServiceRunnerLog</class>
         <class>YoutubeArchiverDatabase.DatabaseModel.ServiceRunnerType</class>
-        <class>YoutubeArchiverDatabase.DatabaseModel.Language</class>
-        <class>YoutubeArchiverDatabase.DatabaseModel.YoutubeArchiverDiskSpace</class>
-        <class>YoutubeArchiverDatabase.DatabaseModel.ChannelGroupMap</class>
-        <class>YoutubeArchiverDatabase.DatabaseModel.ChatGroupMap</class>
-        <class>YoutubeArchiverDatabase.DatabaseModel.CommentGroupMap</class>
-        <class>YoutubeArchiverDatabase.DatabaseModel.EntityGroup</class>
-        <class>YoutubeArchiverDatabase.DatabaseModel.EntityGroupType</class>
-        <class>YoutubeArchiverDatabase.DatabaseModel.ServiceRunnerVideo</class>
-        <class>YoutubeArchiverDatabase.DatabaseModel.UserGroupMap</class>
-        <class>YoutubeArchiverDatabase.DatabaseModel.VideoGroupMap</class>
-        <class>YoutubeArchiverDatabase.DatabaseModel.YoutubeChannelOffline</class>
-        <class>YoutubeArchiverDatabase.DatabaseModel.YoutubeChatOffline</class>
-        <class>YoutubeArchiverDatabase.DatabaseModel.YoutubeCommentOffline</class>
-        <class>YoutubeArchiverDatabase.DatabaseModel.YoutubeUserOffline</class>
-        <class>YoutubeArchiverDatabase.DatabaseModel.YoutubeVideoOffline</class>
-        <class>YoutubeArchiverDatabase.DatabaseModel.GroupView</class>
-        <class>YoutubeArchiverDatabase.DatabaseModel.ServiceRunnerChannel</class>
+        <class>YoutubeArchiverDatabase.database.model.Language</class>
+        <class>YoutubeArchiverDatabase.database.model.YoutubeArchiverDiskSpace</class>
+        <class>YoutubeArchiverDatabase.database.model.ChannelGroupMap</class>
+        <class>YoutubeArchiverDatabase.database.model.ChatGroupMap</class>
+        <class>YoutubeArchiverDatabase.database.model.CommentGroupMap</class>
+        <class>YoutubeArchiverDatabase.database.model.EntityGroup</class>
+        <class>YoutubeArchiverDatabase.database.model.EntityGroupType</class>
+        <class>YoutubeArchiverDatabase.database.model.ServiceRunnerVideo</class>
+        <class>YoutubeArchiverDatabase.database.model.UserGroupMap</class>
+        <class>YoutubeArchiverDatabase.database.model.VideoGroupMap</class>
+        <class>YoutubeArchiverDatabase.database.model.YoutubeChannelOffline</class>
+        <class>YoutubeArchiverDatabase.database.model.YoutubeChatOffline</class>
+        <class>YoutubeArchiverDatabase.database.model.YoutubeCommentOffline</class>
+        <class>YoutubeArchiverDatabase.database.model.YoutubeUserOffline</class>
+        <class>YoutubeArchiverDatabase.database.model.YoutubeVideoOffline</class>
+        <class>YoutubeArchiverDatabase.database.model.GroupView</class>
+        <class>YoutubeArchiverDatabase.database.model.ServiceRunnerChannel</class>
         <properties>
             <property name="hibernate.connection.pool_size" value="10" />
             <property name="hibernate.connection.driver_class" value="org.mariadb.jdbc.Driver" />

@@ -34,21 +34,27 @@ module YoutubeArchiverDatabase {
     //                             ... but, that was the argument with which two Java devs never spoke again and, thus,
     //                             MSFT lived and thrived again...
     //
-    opens YoutubeArchiverDatabase.DatabaseModel to org.hibernate.orm.core, net.bytebuddy;
+    opens YoutubeArchiverDatabase.database.model to net.bytebuddy, org.hibernate.orm.core;
+    opens YoutubeArchiverDatabase.database.annotation to net.bytebuddy, org.hibernate.orm.core;
 
-    exports YoutubeArchiverDatabase.DatabaseModel;
-    exports YoutubeArchiverDatabase.Service;
-    exports YoutubeArchiverDatabase.Service.EventModel;
-    exports YoutubeArchiverDatabase.Service.ServiceModel;
-    exports YoutubeArchiverDatabase.Utility;
-    exports YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel;
-    exports YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader;
-    exports YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.LiveChat;
-    exports YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.VideoMetadata;
+    exports YoutubeArchiverDatabase.database.model;
+    exports YoutubeArchiverDatabase.database.annotation;
+    exports YoutubeArchiverDatabase.service;
+    exports YoutubeArchiverDatabase.service.model;
+    exports YoutubeArchiverDatabase.utility;
+    exports YoutubeArchiverDatabase.model.shellRunner.YoutubeDownloader;
+    exports YoutubeArchiverDatabase.model.shellRunner.YoutubeDownloader.LiveChat;
+    exports YoutubeArchiverDatabase.model.shellRunner.YoutubeDownloader.VideoMetadata;
     exports YoutubeArchiverDatabase;
-    exports YoutubeArchiverDatabase.Event;
-    exports YoutubeArchiverDatabase.Logging;
-    exports YoutubeArchiverDatabase.ServiceRunner;
-    exports YoutubeArchiverDatabase.Configuration;
-    exports YoutubeArchiverDatabase.Exception;
+    exports YoutubeArchiverDatabase.event;
+    exports YoutubeArchiverDatabase.logging;
+    exports YoutubeArchiverDatabase.shell;
+    exports YoutubeArchiverDatabase.model.configuration;
+    exports YoutubeArchiverDatabase.exception;
+    exports YoutubeArchiverDatabase.model.service;
+    exports YoutubeArchiverDatabase.model.shellRunner;
+    exports YoutubeArchiverDatabase.model.service.search;
+    exports YoutubeArchiverDatabase.database.enumTable;
+    exports YoutubeArchiverDatabase.model.shellRunner.event;
+    exports YoutubeArchiverDatabase.utility.youtube;
 }

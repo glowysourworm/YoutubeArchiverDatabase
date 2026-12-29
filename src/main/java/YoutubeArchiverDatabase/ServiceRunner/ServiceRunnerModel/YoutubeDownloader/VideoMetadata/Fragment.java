@@ -1,7 +1,0 @@
-package YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.VideoMetadata;
-
-public class Fragment
-{
-    public String url;
-    public double duration;
-}
