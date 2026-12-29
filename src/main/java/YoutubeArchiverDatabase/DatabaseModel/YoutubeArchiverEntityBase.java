@@ -44,4 +44,11 @@ public abstract class YoutubeArchiverEntityBase
         return this.GetId().hashCode();
     }
 
+    /// Returns the display name GetName()
+    @Override
+    public String toString()
+    {
+        return this.GetName();
+    }
+
 }

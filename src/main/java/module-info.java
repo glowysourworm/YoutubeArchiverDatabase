@@ -50,4 +50,5 @@ module YoutubeArchiverDatabase {
     exports YoutubeArchiverDatabase.Logging;
     exports YoutubeArchiverDatabase.ServiceRunner;
     exports YoutubeArchiverDatabase.Configuration;
+    exports YoutubeArchiverDatabase.Exception;
 }

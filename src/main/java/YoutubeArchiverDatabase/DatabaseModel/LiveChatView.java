@@ -13,75 +13,115 @@ public class LiveChatView extends YoutubeArchiverViewBase
 {
     @Id
     @Column(name = "id", nullable = false, length = 100)
-    @DataColumn(displayName = "Id")
+    @DataColumn(required = true, calculateHash = true)
+    @DisplayColumn(displayName = "Id")
+    @SearchColumn
     public String id;
 
     @Column(name = "videoId", nullable = false, length = 100)
-    @DataColumn(displayName = "Video Id")
+    @DataColumn(required = true, calculateHash = true)
+    @DisplayColumn(displayName = "Video Id")
+    @SearchColumn
     public String videoId;
 
     @Column(name = "userChannelId", length = 100)
-    @DataColumn(displayName = "User Channel Id")
+    @DataColumn(required = false, calculateHash = true)
+    @DisplayColumn(displayName = "User Channel Id")
+    @SearchColumn
     public String userChannelId;
 
     @Column(name = "userSimpleName", nullable = false, length = 100)
-    @DataColumn(displayName = "User Simple Name", defaultColumn = true, order = 0, isDefaultSearch = true)
+    @DataColumn(required = false, calculateHash = true)
+    @DisplayColumn(displayName = "User Simple Name", isDisplayColumn = true, order = 0)
+    @SearchColumn
     public String userSimpleName;
 
     @Column(name = "userImageUrl", length = 3000)
-    @DataColumn(displayName = "User Image")
+    @DataColumn(required = false, calculateHash = true)
+    @DisplayColumn(displayName = "User Image")
+    @SearchColumn(isSearchable = false)
     public String userImageUrl;
 
     @Column(name = "postedTimestamp")
-    @DataColumn(displayName = "Posted At", defaultColumn = true, order = 2)
+    @DataColumn(required = false, calculateHash = true)
+    @DisplayColumn(displayName = "Posted At", isDisplayColumn = true, order = 2)
+    @SearchColumn
     public Instant postedTimestamp;
 
     @Column(name = "videoTimestamp")
-    @DataColumn(displayName = "Video Posted At", defaultColumn = true, order = 3)
+    @DataColumn(required = false, calculateHash = true)
+    @DisplayColumn(displayName = "Video Posted At", isDisplayColumn = true, order = 3)
+    @SearchColumn
     public Instant videoTimestamp;
 
     @Column(name = "message", nullable = false, length = 300)
-    @DataColumn(displayName = "Message", defaultColumn = true, order = 1)
+    @DataColumn(required = true, calculateHash = true)
+    @DisplayColumn(displayName = "Message", isDisplayColumn = true, order = 1)
+    @SearchColumn(isDefault = true)
     public String message;
 
     @Column(name = "dateDeletedOnline")
-    @DataColumn(displayName = "Date Deleted Online")
+    @DataColumn(required = false, calculateHash = true)
+    @DisplayColumn(displayName = "Date Deleted Online")
+    @SearchColumn
     public Instant dateDeletedOnline;
 
     @Column(name = "unread", nullable = false)
-    @DataColumn(displayName = "Unread", rowStyle = "unread")
+    @DataColumn(required = true, calculateHash = true)
+    @DisplayColumn(displayName = "Unread")
+    @SearchColumn
+    @BooleanCssStyle(rowStyle = "unread")
     public Boolean unread;
 
     @Column(name = "important", nullable = false)
-    @DataColumn(displayName = "Important", rowStyle = "important")
+    @DataColumn(required = true, calculateHash = true)
+    @DisplayColumn(displayName = "Important")
+    @SearchColumn
+    @BooleanCssStyle(rowStyle = "important")
     public Boolean important;
 
     @Column(name = "suspicious", nullable = false)
-    @DataColumn(displayName = "Suspicious", rowStyle = "suspicious")
+    @DataColumn(required = true, calculateHash = true)
+    @DisplayColumn(displayName = "Suspicious")
+    @SearchColumn
+    @BooleanCssStyle(rowStyle = "suspicious")
     public Boolean suspicious;
 
     @Column(name = "malicious", nullable = false)
-    @DataColumn(displayName = "Malicious", rowStyle = "malicious")
+    @DataColumn(required = true, calculateHash = true)
+    @DisplayColumn(displayName = "Malicious")
+    @SearchColumn
+    @BooleanCssStyle(rowStyle = "malicious")
     public Boolean malicious;
 
     @Column(name = "dateCreated", nullable = false)
-    @DataColumn(displayName = "Date Created")
+    @DataColumn(required = true, calculateHash = true)
+    @DisplayColumn(displayName = "Date Created")
+    @SearchColumn
     public Instant dateCreated;
 
     @Column(name = "dateModified", nullable = false)
-    @DataColumn(displayName = "Date Modified")
+    @DataColumn(required = true, calculateHash = true)
+    @DisplayColumn(displayName = "Date Modified")
+    @SearchColumn
     public Instant dateModified;
 
     @Column(name = "dateDeleted")
-    @DataColumn(displayName = "Date Deleted")
+    @DataColumn(required = false, calculateHash = true)
+    @DisplayColumn(displayName = "Date Deleted")
+    @SearchColumn
     public Instant dateDeleted;
 
     @Column(name = "hashValue", nullable = false, length = 1000)
-    @DataColumn(displayName = "Hash Value")
+    @DataColumn(required = true, calculateHash = false)
+    @DisplayColumn(displayName = "Hash Value")
+    @SearchColumn(isSearchable = false)
     public String hashValue;
 
     @Column(name = "note", length = 1000)
-    @DataColumn(displayName = "Note")
+    @DataColumn(required = false, calculateHash = true)
+    @DisplayColumn(displayName = "Note")
+    @SearchColumn
     public String note;
 
     @Override

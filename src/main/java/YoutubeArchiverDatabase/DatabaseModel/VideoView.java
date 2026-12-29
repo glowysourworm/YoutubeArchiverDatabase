@@ -14,143 +14,219 @@ public class VideoView extends YoutubeArchiverViewBase
 {
     @Id
     @Column(name = "id", nullable = false, length = 100)
-    @DataColumn(displayName = "Id")
+    @DisplayColumn(displayName = "Id")
+    @DataColumn(required = true, calculateHash = true)
+    @SearchColumn
     public String id;
 
     @Column(name = "unread", nullable = false)
-    @DataColumn(displayName = "Unread", rowStyle = "unread")
+    @DisplayColumn(displayName = "Unread")
+    @DataColumn(required = true, calculateHash = true)
+    @SearchColumn
+    @BooleanCssStyle(rowStyle = "unread")
     public Boolean unread;
 
     @Column(name = "important", nullable = false)
-    @DataColumn(displayName = "Important", rowStyle = "important")
+    @DisplayColumn(displayName = "Important")
+    @DataColumn(required = true, calculateHash = true)
+    @SearchColumn
+    @BooleanCssStyle(rowStyle = "important")
     public Boolean important;
 
     @Column(name = "suspicious", nullable = false)
-    @DataColumn(displayName = "Suspicious", rowStyle = "suspicious")
+    @DisplayColumn(displayName = "Suspicious")
+    @DataColumn(required = true, calculateHash = true)
+    @SearchColumn
+    @BooleanCssStyle(rowStyle = "suspicious")
     public Boolean suspicious;
 
     @Column(name = "malicious", nullable = false)
-    @DataColumn(displayName = "Malicious", rowStyle = "malicious")
+    @DisplayColumn(displayName = "Malicious")
+    @DataColumn(required = true, calculateHash = true)
+    @SearchColumn
+    @BooleanCssStyle(rowStyle = "malicious")
     public Boolean malicious;
 
     @Column(name = "dateCreated", nullable = false)
-    @DataColumn(displayName = "Date Created")
+    @DisplayColumn(displayName = "Date Created")
+    @DataColumn(required = true, calculateHash = true)
+    @SearchColumn
     public Instant dateCreated;
 
     @Column(name = "dateModified", nullable = false)
-    @DataColumn(displayName = "Date Modified")
+    @DisplayColumn(displayName = "Date Modified")
+    @DataColumn(required = true, calculateHash = true)
+    @SearchColumn
     public Instant dateModified;
 
     @Column(name = "dateDeleted")
-    @DataColumn(displayName = "Date Deleted")
+    @DisplayColumn(displayName = "Date Deleted")
+    @DataColumn(required = false, calculateHash = true)
+    @SearchColumn
     public Instant dateDeleted;
 
     @Column(name = "hashValue", nullable = false, length = 1000)
-    @DataColumn(displayName = "Hash Value")
+    @DisplayColumn(displayName = "Hash Value")
+    @DataColumn(required = true, calculateHash = false)
+    @SearchColumn(isSearchable = false)
     public String hashValue;
 
     @Column(name = "channelId", nullable = false, length = 100)
-    @DataColumn(displayName = "Channel Id")
+    @DisplayColumn(displayName = "Channel Id")
+    @DataColumn(required = true, calculateHash = true)
+    @SearchColumn
     public String channelId;
 
     @Column(name = "title", length = 100)
-    @DataColumn(displayName = "Title", defaultColumn = true, order = 0, isDefaultSearch = true)
+    @DisplayColumn(displayName = "Title", isDisplayColumn = true, order = 0)
+    @DataColumn(required = false, calculateHash = true)
+    @SearchColumn
     public String title;
 
     @Column(name = "imageURL", length = 3000)
-    @DataColumn(displayName = "Image")
+    @DisplayColumn(displayName = "Image")
+    @DataColumn(required = false, calculateHash = true)
+    @SearchColumn(isSearchable = false)
     public String imageURL;
 
     @Column(name = "duration")
-    @DataColumn(displayName = "Duration")
+    @DisplayColumn(displayName = "Duration")
+    @DataColumn(required = false, calculateHash = true)
+    @SearchColumn
     public LocalTime duration;
 
     @Column(name = "viewCount")
-    @DataColumn(displayName = "Views", defaultColumn = true, order = 1)
+    @DisplayColumn(displayName = "Views", isDisplayColumn = true, order = 1)
+    @DataColumn(required = false, calculateHash = true)
+    @SearchColumn
     public Integer viewCount;
 
     @Column(name = "likeCount")
-    @DataColumn(displayName = "Likes", defaultColumn = true, order = 2)
+    @DisplayColumn(displayName = "Likes", isDisplayColumn = true, order = 2)
+    @DataColumn(required = false, calculateHash = true)
+    @SearchColumn
     public Integer likeCount;
 
     @Column(name = "commentCount")
-    @DataColumn(displayName = "Comments", defaultColumn = true, order = 3)
+    @DisplayColumn(displayName = "Comments", isDisplayColumn = true, order = 3)
+    @DataColumn(required = false, calculateHash = true)
+    @SearchColumn
     public Integer commentCount;
 
     @Column(name = "isLive")
-    @DataColumn(displayName = "Is Live")
+    @DisplayColumn(displayName = "Is Live")
+    @DataColumn(required = false, calculateHash = true)
+    @SearchColumn
     public Boolean isLive;
 
     @Column(name = "wasLive")
-    @DataColumn(displayName = "Was Live")
+    @DisplayColumn(displayName = "Was Live")
+    @DataColumn(required = false, calculateHash = true)
+    @SearchColumn
     public Boolean wasLive;
 
     @Column(name = "isDownloaded")
-    @DataColumn(displayName = "Downloaded")
+    @DisplayColumn(displayName = "Downloaded")
+    @DataColumn(required = false, calculateHash = true)
+    @SearchColumn
     public Boolean isDownloaded;
 
     @Column(name = "isAudioOnlyDownload")
-    @DataColumn(displayName = "Audio Only")
+    @DisplayColumn(displayName = "Audio Only")
+    @DataColumn(required = false, calculateHash = true)
+    @SearchColumn
     public Boolean isAudioOnlyDownload;
 
     @Column(name = "formatExtension", length = 30)
-    @DataColumn(displayName = "Format")
+    @DisplayColumn(displayName = "Format")
+    @DataColumn(required = false, calculateHash = true)
+    @SearchColumn(isSearchable = false)
     public String formatExtension;
 
     @Column(name = "fullTitle", length = 300)
-    @DataColumn(displayName = "Full Title")
+    @DisplayColumn(displayName = "Full Title")
+    @DataColumn(required = false, calculateHash = true)
+    @SearchColumn
     public String fullTitle;
 
     @Column(name = "categories", length = 300)
-    @DataColumn(displayName = "Categories")
+    @DisplayColumn(displayName = "Categories")
+    @DataColumn(required = false, calculateHash = true)
+    @SearchColumn
     public String categories;
 
     @Column(name = "descriptionFileName", length = 300)
-    @DataColumn(displayName = "Description File")
+    @DisplayColumn(displayName = "Description File")
+    @DataColumn(required = false, calculateHash = true)
+    @SearchColumn(isSearchable = false)
     public String descriptionFileName;
 
     @Column(name = "formatId", length = 20)
-    @DataColumn(displayName = "Format Id")
+    @DisplayColumn(displayName = "Format Id")
+    @DataColumn(required = false, calculateHash = true)
+    @SearchColumn(isSearchable = false)
     public String formatId;
 
     @Column(name = "formatName", length = 100)
-    @DataColumn(displayName = "Format")
+    @DisplayColumn(displayName = "Format")
+    @DataColumn(required = false, calculateHash = true)
+    @SearchColumn(isSearchable = false)
     public String formatName;
 
     @Column(name = "formatsFileName", length = 300)
-    @DataColumn(displayName = "Format Info File")
+    @DisplayColumn(displayName = "Format Info File")
+    @DataColumn(required = false, calculateHash = true)
+    @SearchColumn(isSearchable = false)
     public String formatsFileName;
 
     @Column(name = "liveStatus", length = 50)
-    @DataColumn(displayName = "Live Status")
+    @DisplayColumn(displayName = "Live Status")
+    @DataColumn(required = false, calculateHash = true)
+    @SearchColumn
     public String liveStatus;
 
     @Column(name = "mediaFileName", length = 300)
-    @DataColumn(displayName = "Media File", defaultColumn = true, order = 4)
+    @DisplayColumn(displayName = "Media File")
+    @DataColumn(required = false, calculateHash = true)
+    @SearchColumn(isSearchable = false)
     public String mediaFileName;
 
     @Column(name = "subtitlesFileName", length = 300)
-    @DataColumn(displayName = "Subtitle Info File")
+    @DisplayColumn(displayName = "Subtitle Info File")
+    @DataColumn(required = false, calculateHash = true)
+    @SearchColumn(isSearchable = false)
     public String subtitlesFileName;
 
     @Column(name = "tags", length = 300)
-    @DataColumn(displayName = "Tags")
+    @DisplayColumn(displayName = "Tags")
+    @DataColumn(required = false, calculateHash = true)
+    @SearchColumn
     public String tags;
 
     @Column(name = "owned")
-    @DataColumn(displayName = "Owned", rowStyle = "owned")
+    @DisplayColumn(displayName = "Owned")
+    @DataColumn(required = false, calculateHash = true)
+    @SearchColumn
+    @BooleanCssStyle(rowStyle = "owned")
     public Boolean owned;
 
     @Column(name = "subscribed", nullable = false)
-    @DataColumn(displayName = "Subscribed")
+    @DisplayColumn(displayName = "Subscribed")
+    @DataColumn(required = true, calculateHash = true)
+    @SearchColumn
+    @BooleanCssStyle(rowStyle = "subscribed")
     public Boolean subscribed;
 
     @Column(name = "dateDeletedOnline")
-    @DataColumn(displayName = "Date Deleted Online")
+    @DisplayColumn(displayName = "Date Deleted Online")
+    @DataColumn(required = false, calculateHash = true)
+    @SearchColumn
     public Instant dateDeletedOnline;
 
     @Column(name = "note", length = 1000)
-    @DataColumn(displayName = "Note")
+    @DisplayColumn(displayName = "Note")
+    @DataColumn(required = false, calculateHash = true)
+    @SearchColumn
     public String note;
 
     @Override

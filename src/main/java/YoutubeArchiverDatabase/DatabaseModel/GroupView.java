@@ -13,19 +13,27 @@ public class GroupView extends YoutubeArchiverViewBase
 {
     @Id
     @Column(name = "id", nullable = false, length = 100)
-    @DataColumn(displayName = "Id")
+    @DisplayColumn(displayName = "Id")
+    @DataColumn(required = true, calculateHash = true)
+    @SearchColumn
     public String id;
 
     @Column(name = "name", nullable = false, length = 100)
-    @DataColumn(displayName = "Name", isDefaultSearch = true, defaultColumn = true, order = 0)
+    @DisplayColumn(displayName = "Name", isDisplayColumn = true, order = 0)
+    @DataColumn(required = true, calculateHash = true)
+    @SearchColumn(isDefault = true)
     public String name;
 
     @Column(name = "type", nullable = false, length = 100)
-    @DataColumn(displayName = "Type", defaultColumn = true, order = 1)
+    @DisplayColumn(displayName = "Type", isDisplayColumn = true, order = 1)
+    @DataColumn(required = true, calculateHash = true)
+    @SearchColumn
     public String type;
 
     @Column(name = "description", length = 1000)
-    @DataColumn(displayName = "Description", defaultColumn = true, order = 2)
+    @DisplayColumn(displayName = "Description", isDisplayColumn = true, order = 2)
+    @DataColumn(required = true, calculateHash = true)
+    @SearchColumn
     public String description;
 
     @Override

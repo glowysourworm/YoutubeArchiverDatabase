@@ -74,95 +74,146 @@ public class ChannelView extends YoutubeArchiverViewBase
 
     @Id
     @Column(name = "id", nullable = false, length = 100)
-    @DataColumn(displayName = "Id")
+    @DataColumn(required = true, calculateHash = true)
+    @DisplayColumn(displayName = "Id")
     public String id;
 
     @Column(name = "name", nullable = false, length = 100)
-    @DataColumn(displayName = "Name")
+    @DataColumn(required = true, calculateHash = true)
+    @DisplayColumn(displayName = "Name")
+    @SearchColumn
     public String name;
 
     @Column(name = "unread", nullable = false)
-    @DataColumn(displayName = "Unread", rowStyle = "unread")
+    @DataColumn(required = true, calculateHash = true)
+    @DisplayColumn(displayName = "Unread")
+    @SearchColumn
+    @BooleanCssStyle(rowStyle = "unread")
     public Boolean unread;
 
     @Column(name = "important", nullable = false)
-    @DataColumn(displayName = "Important", rowStyle = "important")
+    @DataColumn(required = true, calculateHash = true)
+    @DisplayColumn(displayName = "Important")
+    @SearchColumn
+    @BooleanCssStyle(rowStyle = "important")
     public Boolean important;
 
     @Column(name = "suspicious", nullable = false)
-    @DataColumn(displayName = "Suspicious", rowStyle = "suspicious")
+    @DataColumn(required = true, calculateHash = true)
+    @DisplayColumn(displayName = "Suspicious")
+    @SearchColumn
+    @BooleanCssStyle(rowStyle = "suspicious")
     public Boolean suspicious;
 
     @Column(name = "malicious", nullable = false)
-    @DataColumn(displayName = "Malicious", rowStyle = "malicious")
+    @DataColumn(required = true, calculateHash = true)
+    @DisplayColumn(displayName = "Malicious")
+    @SearchColumn
+    @BooleanCssStyle(rowStyle = "malicious")
     public Boolean malicious;
 
     @Column(name = "dateDeletedOnline")
-    @DataColumn(displayName = "Date Deleted Online")
+    @DataColumn(required = false, calculateHash = true)
+    @DisplayColumn(displayName = "Date Deleted Online")
+    @SearchColumn
     public Instant dateDeletedOnline;
 
     @Column(name = "dateCreated", nullable = false)
-    @DataColumn(displayName = "Date Created", defaultColumn = true, order = 1)
+    @DataColumn(required = true, calculateHash = true)
+    @DisplayColumn(displayName = "Date Created")
+    @SearchColumn
     public Instant dateCreated;
 
     @Column(name = "dateModified", nullable = false)
-    @DataColumn(displayName = "Date Modified", defaultColumn = true, order = 2)
+    @DataColumn(required = true, calculateHash = true)
+    @DisplayColumn(displayName = "Date Modified")
+    @SearchColumn
     public Instant dateModified;
 
     @Column(name = "dateDeleted")
-    @DataColumn(displayName = "Date Deleted")
+    @DataColumn(required = false, calculateHash = true)
+    @DisplayColumn(displayName = "Date Deleted", isDisplayColumn = true)
+    @SearchColumn
     public Instant dateDeleted;
 
     @Column(name = "hashValue", nullable = false, length = 1000)
-    @DataColumn(displayName = "Hash Value")
+    @DataColumn(required = true, calculateHash = false)
+    @DisplayColumn(displayName = "Hash Value")
+    @SearchColumn(isSearchable = false)
     public String hashValue;
 
     @Column(name = "channelOwnerId", nullable = true, length = 100)
-    @DataColumn(displayName = "Owner Id")
+    @DataColumn(required = false, calculateHash = true)
+    @DisplayColumn(displayName = "Owner Id")
+    @SearchColumn(isSearchable = false)
     public String channelOwnerId;
 
     @Column(name = "channelOwnerName", nullable = true, length = 100)
-    @DataColumn(displayName = "Owner Name")
+    @DataColumn(required = false, calculateHash = true)
+    @DisplayColumn(displayName = "Owner Name")
+    @SearchColumn(isSearchable = false)
     public String channelOwnerName;
 
     @Column(name = "channelOwnerIconURL", nullable = true, length = 3000)
-    @DataColumn(displayName = "Owner Icon URL")
+    @DataColumn(required = false, calculateHash = true)
+    @DisplayColumn(displayName = "Owner Icon URL")
+    @SearchColumn(isSearchable = false)
     public String channelOwnerIconURL;
 
     @Column(name = "description", length = 10000)
-    @DataColumn(displayName = "Description")
+    @DataColumn(required = true, calculateHash = true)
+    @DisplayColumn(displayName = "Description")
+    @SearchColumn
     public String description;
 
     @Column(name = "followerCount")
-    @DataColumn(displayName = "Followers")
+    @DataColumn(required = false, calculateHash = true)
+    @DisplayColumn(displayName = "Followers", isDisplayColumn = true, order = 1)
+    @SearchColumn
     public Integer followerCount;
 
     @Column(name = "verified")
-    @DataColumn(displayName = "Verified")
+    @DataColumn(required = false, calculateHash = true)
+    @DisplayColumn(displayName = "Verified", isDisplayColumn = true, order = 2)
+    @SearchColumn
     public Boolean verified;
 
     @Column(name = "title", nullable = false, length = 500)
-    @DataColumn(displayName = "Title", defaultColumn = true, order = 0, isDefaultSearch = true)
+    @DataColumn(required = true, calculateHash = true)
+    @DisplayColumn(displayName = "Title", isDisplayColumn = true, order = 0)
+    @SearchColumn(isDefault = true)
     public String title;
 
     @Column(name = "thumbnailURL", length = 3000)
-    @DataColumn(displayName = "Thumbnail")
+    @DataColumn(required = false, calculateHash = true)
+    @DisplayColumn(displayName = "Thumbnail")
+    @SearchColumn(isSearchable = false)
     public String thumbnailURL;
 
     @Column(name = "bannerURL", length = 3000)
-    @DataColumn(displayName = "Banner")
+    @DataColumn(required = false, calculateHash = true)
+    @DisplayColumn(displayName = "Banner")
+    @SearchColumn(isSearchable = false)
     public String bannerURL;
 
     @Column(name = "subscribed")
-    @DataColumn(displayName = "Subscribed", rowStyle = "subscribed")
+    @DataColumn(required = false, calculateHash = true)
+    @DisplayColumn(displayName = "Subscribed")
+    @SearchColumn
+    @BooleanCssStyle(rowStyle = "subscribed")
     public Boolean subscribed;
 
     @Column(name = "owned")
-    @DataColumn(displayName = "Owned", rowStyle = "owned")
+    @DataColumn(required = false, calculateHash = true)
+    @DisplayColumn(displayName = "Owned")
+    @SearchColumn
+    @BooleanCssStyle(rowStyle = "owned")
     public Boolean owned;
 
     @Column(name = "note", length = 1000)
-    @DataColumn(displayName = "Note")
+    @DataColumn(required = false, calculateHash = true)
+    @DisplayColumn(displayName = "Note")
+    @SearchColumn
     public String note;
 
     /// This will return the primary key (the use of the base class overlapped with integer primary keys). This

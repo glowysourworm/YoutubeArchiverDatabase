@@ -1,6 +1,6 @@
 package YoutubeArchiverDatabase.Service;
 
-import YoutubeArchiverDatabase.DatabaseModel.DataColumn;
+import YoutubeArchiverDatabase.DatabaseModel.SearchColumn;
 import YoutubeArchiverDatabase.DatabaseModel.YoutubeArchiverViewBase;
 import YoutubeArchiverDatabase.Service.ServiceModel.*;
 import YoutubeArchiverDatabase.Utility.DateTimeHelpers;
@@ -132,10 +132,10 @@ public class SearchFilterInputDeserializer
 
         for (var field : fields)
         {
-            var annotation = field.getAnnotation(DataColumn.class);
+            var annotation = field.getAnnotation(SearchColumn.class);
 
             // Default Column!
-            if (annotation != null && annotation.isDefaultSearch())
+            if (annotation != null && annotation.isSearchable() && annotation.isDefault())
             {
                 return SearchFilterTerm.FromStringSearch(field.getName(), input);
             }

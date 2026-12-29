@@ -1,5 +1,6 @@
 package YoutubeArchiverDatabase.Service.ServiceModel;
 
+import YoutubeArchiverDatabase.DatabaseModel.YoutubeArchiverEntityBase;
 import com.fasterxml.jackson.annotation.JsonCreator;
 
 import java.util.ArrayList;
@@ -9,7 +10,7 @@ import java.util.List;
 /// and stored as JSON in the database table SearchFilter.
 public class SearchFilterModel
 {
-    private Class<?> type;
+    private Class<? extends YoutubeArchiverEntityBase> entityType;
     private List<SearchFilterTerm> searchTerms;
 
     @JsonCreator
@@ -18,13 +19,13 @@ public class SearchFilterModel
         this.searchTerms = new ArrayList<SearchFilterTerm>();
     }
 
-    public Class<?> getType()
+    public Class<?> getEntityType()
     {
-        return this.type;
+        return this.entityType;
     }
-    public void setType(Class<?> type)
+    public void setEntityType(Class<? extends YoutubeArchiverEntityBase> entityType)
     {
-        this.type = type;
+        this.entityType = entityType;
     }
     public List<SearchFilterTerm> getSearchTerms()
     {
@@ -35,29 +36,29 @@ public class SearchFilterModel
         this.searchTerms = searchTerms;
     }
 
-    public static SearchFilterModel Default(Class<?> type)
+    public static SearchFilterModel Default(Class<? extends YoutubeArchiverEntityBase> type)
     {
         var result = new SearchFilterModel();
 
-        result.setType(type);
+        result.setEntityType(type);
 
         return result;
     }
-    public static SearchFilterModel FromEquals(Class<?> type, String fieldName, Object fieldFilter)
+    public static SearchFilterModel FromEquals(Class<? extends YoutubeArchiverEntityBase> type, String fieldName, Object fieldFilter)
     {
         var result = new SearchFilterModel();
 
         result.getSearchTerms()
               .add(SearchFilterTerm.FromComparison(fieldName, fieldFilter, SearchFilterComparison.Equals));
 
-        result.setType(type);
+        result.setEntityType(type);
 
         return result;
     }
 
     public SearchFilterModel Clone()
     {
-        var result = SearchFilterModel.Default(this.type);
+        var result = SearchFilterModel.Default(this.entityType);
 
         result.getSearchTerms()
               .addAll(this.searchTerms);
@@ -67,7 +68,7 @@ public class SearchFilterModel
 
     public SearchFilterModel Chain(SearchFilterModel... searchFilters)
     {
-        var result = SearchFilterModel.Default(this.type);
+        var result = SearchFilterModel.Default(this.entityType);
 
         for (var searchFilter : searchFilters)
         {

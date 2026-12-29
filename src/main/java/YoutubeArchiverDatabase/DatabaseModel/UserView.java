@@ -13,63 +13,98 @@ public class UserView extends YoutubeArchiverViewBase
 {
     @Id
     @Column(name = "id", nullable = false, length = 100)
-    @DataColumn(displayName = "Id")
+    @DisplayColumn(displayName = "Id")
+    @DataColumn(required = true, calculateHash = true)
+    @SearchColumn
     public String id;
 
     @Column(name = "name", nullable = false, length = 100)
-    @DataColumn(displayName = "Name", defaultColumn = true, order = 0, isDefaultSearch = true)
+    @DisplayColumn(displayName = "Name", isDisplayColumn = true, order = 0)
+    @DataColumn(required = true, calculateHash = true)
+    @SearchColumn(isDefault = true)
     public String name;
 
     @Column(name = "userIconURL", length = 3000)
-    @DataColumn(displayName = "User Icon")
+    @DisplayColumn(displayName = "User Icon")
+    @DataColumn(required = false, calculateHash = true)
+    @SearchColumn(isSearchable = false)
     public String userIconURL;
 
     @Column(name = "verified", nullable = false)
-    @DataColumn(displayName = "Verified")
+    @DisplayColumn(displayName = "Verified")
+    @DataColumn(required = true, calculateHash = true)
+    @SearchColumn
     public Boolean verified;
 
     @Column(name = "dateDeletedOnline")
-    @DataColumn(displayName = "Date Deleted Online")
+    @DisplayColumn(displayName = "Date Deleted Online")
+    @DataColumn(required = false, calculateHash = true)
+    @SearchColumn
     public Instant dateDeletedOnline;
 
     @Column(name = "unread", nullable = false)
-    @DataColumn(displayName = "Unread", rowStyle = "unread")
+    @DisplayColumn(displayName = "Unread")
+    @DataColumn(required = true, calculateHash = true)
+    @SearchColumn
+    @BooleanCssStyle(rowStyle = "unread")
     public Boolean unread;
 
     @Column(name = "important", nullable = false)
-    @DataColumn(displayName = "Important", rowStyle = "important", defaultColumn = true, order = 1)
+    @DisplayColumn(displayName = "Important", isDisplayColumn = true, order = 1)
+    @DataColumn(required = true, calculateHash = true)
+    @SearchColumn
+    @BooleanCssStyle(rowStyle = "important")
     public Boolean important;
 
     @Column(name = "suspicious", nullable = false)
-    @DataColumn(displayName = "Suspicious", rowStyle = "suspicious", defaultColumn = true, order = 2)
+    @DisplayColumn(displayName = "Suspicious", isDisplayColumn = true, order = 2)
+    @DataColumn(required = true, calculateHash = true)
+    @SearchColumn
+    @BooleanCssStyle(rowStyle = "suspicious")
     public Boolean suspicious;
 
     @Column(name = "malicious", nullable = false)
-    @DataColumn(displayName = "Malicious", rowStyle = "malicious", defaultColumn = true, order = 3)
+    @DisplayColumn(displayName = "Malicious", isDisplayColumn = true, order = 3)
+    @DataColumn(required = true, calculateHash = true)
+    @SearchColumn
+    @BooleanCssStyle(rowStyle = "malicious")
     public Boolean malicious;
 
     @Column(name = "dateCreated", nullable = false)
-    @DataColumn(displayName = "Date Created")
+    @DisplayColumn(displayName = "Date Created")
+    @DataColumn(required = true, calculateHash = true)
+    @SearchColumn
     public Instant dateCreated;
 
     @Column(name = "dateModified", nullable = false)
-    @DataColumn(displayName = "Date Modified")
+    @DisplayColumn(displayName = "Date Modified")
+    @DataColumn(required = true, calculateHash = true)
+    @SearchColumn
     public Instant dateModified;
 
     @Column(name = "dateDeleted")
-    @DataColumn(displayName = "Date Deleted")
+    @DisplayColumn(displayName = "Date Deleted")
+    @DataColumn(required = false, calculateHash = true)
+    @SearchColumn
     public Instant dateDeleted;
 
     @Column(name = "hashValue", nullable = false, length = 1000)
-    @DataColumn(displayName = "Hash Value")
+    @DisplayColumn(displayName = "Hash Value")
+    @DataColumn(required = true, calculateHash = false)
+    @SearchColumn(isSearchable = false)
     public String hashValue;
 
     @Column(name = "owned")
-    @DataColumn(displayName = "Owned", rowStyle = "owned", defaultColumn = true, order = 4)
+    @DisplayColumn(displayName = "Owned", isDisplayColumn = true, order = 4)
+    @DataColumn(required = true, calculateHash = true)
+    @SearchColumn
+    @BooleanCssStyle(rowStyle = "owned")
     public Boolean owned;
 
     @Column(name = "note", length = 1000)
-    @DataColumn(displayName = "Note")
+    @DisplayColumn(displayName = "Note")
+    @DataColumn(required = false, calculateHash = true)
+    @SearchColumn
     public String note;
 
     /// This will return the primary key (the use of the base class overlapped with integer primary keys). This

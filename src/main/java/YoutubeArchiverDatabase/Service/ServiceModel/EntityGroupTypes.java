@@ -3,11 +3,11 @@ package YoutubeArchiverDatabase.Service.ServiceModel;
 public enum EntityGroupTypes
 {
     Root(0),
-    Channels(1),
-    Comments(2),
-    LiveChats(3),
-    Users(4),
-    Videos(5);
+    Channel(1),
+    Comment(2),
+    LiveChat(3),
+    User(4),
+    Video(5);
 
     private final int value;
 

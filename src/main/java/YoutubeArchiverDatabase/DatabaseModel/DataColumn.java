@@ -9,12 +9,6 @@ import java.lang.annotation.Target;
 @Target({ElementType.FIELD, ElementType.METHOD, ElementType.TYPE})
 public @interface DataColumn
 {
-    boolean defaultColumn() default false;
-    String displayName() default "";
-    boolean isDefaultSearch() default false;
-    int order() default 0;
-    String rowStyle() default "";
-    String columnStyle() default "";
     boolean required() default false;
     boolean calculateHash() default false;
 }

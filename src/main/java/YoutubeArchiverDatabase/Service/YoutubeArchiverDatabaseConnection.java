@@ -144,10 +144,10 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
     /// be in native SQL.
     ///
     /// @param type        Type of entity to query
-    /// @param whereClause Where clause (native SQL)
+    /// @param query       JPA Criteria query
     /// @param <T>         Type of entity to query
     /// @return List of query results
-    public <T extends YoutubeArchiverEntityBase> List<T> GetEntitiesWhere(Class<T> type, String whereClause)
+    public <T extends YoutubeArchiverEntityBase> List<T> GetEntitiesWhere(Class<T> type, SearchFilterModel query)
     {
         var result = new AtomicReference<List<T>>();
 
@@ -155,8 +155,8 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
         {
               session.beginTransaction();
 
-              var query = String.format("SELECT * FROM %1s WHERE %2s", type.getSimpleName(), whereClause);
-              var collection = session.createNativeQuery(query, type)
+              var criteriaQeury = YoutubeArchiverQueryBuilder.SelectFromWhere(session, type, query);
+              var collection = session.createQuery(criteriaQeury)
                                       .getResultList();
 
               result.set(collection);
@@ -362,6 +362,10 @@ class YoutubeArchiverDatabaseConnection implements AutoCloseable
     }
 
     public boolean AddUpdate(EntityGroupType entity)
+    {
+        return AddUpdate(entity, this::AddUpdateAny);
+    }
+    public boolean AddUpdate(EntityGroup entity)
     {
         return AddUpdate(entity, this::AddUpdateAny);
     }

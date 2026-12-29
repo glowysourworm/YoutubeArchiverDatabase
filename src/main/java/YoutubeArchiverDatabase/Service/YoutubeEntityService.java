@@ -70,6 +70,10 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
             return new ArrayList<>();
         }
     }
+    public <T extends YoutubeArchiverEntityBase> List<T> GetEntitiesWhere(Class<T> entityType, SearchFilterModel query)
+    {
+        return GetEntitiesImpl(entityType, query);
+    }
     public <T extends YoutubeArchiverViewBase> EntityPagedResult<T> GetEntities(EntityPagedRequest<T> request)
     {
         return GetEntitiesImpl(request, request.searchModel);
@@ -252,6 +256,20 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
             return new EntityPagedResult<>(new ArrayList<>(), 0, 0,0, 0, request.pageSize);
         }
     }
+    private <T extends YoutubeArchiverEntityBase> List<T> GetEntitiesImpl(Class<T> entityType, SearchFilterModel query)
+    {
+        CheckInitialization();
+
+        try(var connection = new YoutubeArchiverDatabaseConnection(this.configuration))
+        {
+            return connection.GetEntitiesWhere(entityType, query);
+        }
+        catch (Exception e)
+        {
+            ApplicationLog.System().Error("Error reading entity data from database:  " + e.getMessage(), e).Publish();
+            return new ArrayList<>();
+        }
+    }
 
     /// Initializes the component with the application configuration: This will load necessary entity
     /// tables and make sure things are configured properly with respect to the database.
@@ -266,6 +284,7 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
         //             in case other components try to access the database.
         //
         // 1) Enum Tables [EntityGroupTypes]
+        // 2) Entity Groups [EntityGroup] (for the basic entity tree)
         //
 
 
@@ -283,6 +302,20 @@ public class YoutubeEntityService implements IYoutubeArchiverInitializer
                     entity.name = value.toString();
 
                     connection.AddUpdate(entity);
+                }
+
+                // Entity Group (default)
+                var entityGroup = connection.GetEntityWhere(EntityGroup.class, SearchFilterModel.FromEquals(EntityGroup.class, "typeId", entity.id));
+
+                if (entityGroup == null)
+                {
+                    entityGroup = new EntityGroup();
+                    entityGroup.name = value.toString();        // Entity Group Name (default)
+                    entityGroup.typeId = entity.id;
+                    entityGroup.parentId = null;
+                    entityGroup.searchJson = "{}";
+
+                    connection.AddUpdate(entityGroup);
                 }
             }
 
