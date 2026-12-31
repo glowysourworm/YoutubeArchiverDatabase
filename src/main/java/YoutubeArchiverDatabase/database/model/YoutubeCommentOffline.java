@@ -4,8 +4,6 @@ import YoutubeArchiverDatabase.database.annotation.DataColumn;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import jakarta.persistence.*;
 
-import java.util.UUID;
-
 @Entity
 @Access(AccessType.FIELD)
 @Table(name = "youtubecommentoffline", schema = "youtubearchiver")
@@ -14,7 +12,6 @@ public class YoutubeCommentOffline extends YoutubeArchiverEntityBase
     @JsonCreator
     public YoutubeCommentOffline()
     {
-        this.id = UUID.randomUUID().toString();
         this.commentId = null;                           // Required!
         this.note = null;
         this.unread = false;
@@ -24,7 +21,6 @@ public class YoutubeCommentOffline extends YoutubeArchiverEntityBase
     }
     public YoutubeCommentOffline(String commentId)
     {
-        this.id = UUID.randomUUID().toString();
         this.commentId = commentId;                      // Required!
         this.note = null;
         this.unread = false;
@@ -34,10 +30,6 @@ public class YoutubeCommentOffline extends YoutubeArchiverEntityBase
     }
 
     @Id
-    @Column(name = "id", nullable = false, length = 100)
-    @DataColumn(required = true,  calculateHash = true)
-    public String id;
-
     @Column(name = "commentId", nullable = false)
     @DataColumn(required = true,  calculateHash = true)
     public String commentId;
@@ -65,12 +57,12 @@ public class YoutubeCommentOffline extends YoutubeArchiverEntityBase
     @Override
     public String GetId()
     {
-        return this.id;
+        return this.commentId;
     }
 
     @Override
     public String GetName()
     {
-        return this.id;
+        return this.commentId;
     }
 }

@@ -89,6 +89,14 @@ public class TerminalLogger implements ILogger<TerminalLogMessage>
         return log;
     }
 
+    public TerminalLogMessage Trace(String message, Throwable error)
+    {
+        var log = FormatLog(message, error, LogLevel.Trace, this.logOutputType, Instant.now().atOffset(ZoneOffset.UTC), false);
+
+        LogImpl(log);
+
+        return log;
+    }
     public TerminalLogMessage Error(String message, Throwable error)
     {
         var log = FormatLog(message, error, LogLevel.Error, this.logOutputType, Instant.now().atOffset(ZoneOffset.UTC), false);

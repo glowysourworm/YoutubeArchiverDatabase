@@ -7,6 +7,7 @@ import org.hibernate.annotations.ColumnDefault;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalTime;
 import java.util.UUID;
 
 @Entity
@@ -40,6 +41,7 @@ public class ServiceRunnerVideo extends YoutubeArchiverEntityBase
         this.lastRunDate = null;
         this.lastResultMessage = null;
         this.lastRunDate = null;
+        this.lastRunTime = null;
     }
 
     @Id
@@ -129,6 +131,10 @@ public class ServiceRunnerVideo extends YoutubeArchiverEntityBase
     @Column(name = "lastResultMessage", length = 1000)
     @DataColumn(required = false, calculateHash = true)
     public String lastResultMessage;
+
+    @Column(name = "lastRunTime")
+    @DataColumn(required = false, calculateHash = true)
+    public LocalTime lastRunTime;
 
     @Override
     public String GetId()

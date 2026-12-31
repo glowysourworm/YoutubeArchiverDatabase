@@ -1,20 +1,22 @@
 package YoutubeArchiverDatabase.service;
 
-import YoutubeArchiverDatabase.model.configuration.YoutubeArchiverConfiguration;
 import YoutubeArchiverDatabase.database.model.ChannelView;
 import YoutubeArchiverDatabase.database.model.ServiceRunnerChannel;
 import YoutubeArchiverDatabase.database.model.ServiceRunnerVideo;
 import YoutubeArchiverDatabase.database.model.VideoView;
-import YoutubeArchiverDatabase.model.shellRunner.event.*;
-import YoutubeArchiverDatabase.service.model.*;
+import YoutubeArchiverDatabase.model.configuration.YoutubeArchiverConfiguration;
 import YoutubeArchiverDatabase.model.shellRunner.YoutubeDownloader.YoutubeDownloaderBrowserType;
 import YoutubeArchiverDatabase.model.shellRunner.YoutubeDownloader.YoutubeDownloaderRunType;
+import YoutubeArchiverDatabase.model.shellRunner.event.*;
+import YoutubeArchiverDatabase.service.model.EntityResult;
+import YoutubeArchiverDatabase.service.model.ServiceRunnerResult;
 import YoutubeArchiverDatabase.utility.ApplicationHelpers;
 import YoutubeArchiverDatabase.utility.ApplicationLog;
 import YoutubeArchiverDatabase.utility.MathHelpers;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalTime;
 import java.util.UUID;
 
 /// Application service that corresponds to the ServiceRunner entity in the
@@ -26,9 +28,9 @@ public class YoutubeServiceRunner implements IYoutubeServiceRunner
 {
     private final YoutubeArchiverConfiguration configuration;
     private final YoutubeDownloaderService youtubeDownloaderService;
-    private final YoutubeEntityService youtubeEntityService;
+    private final YoutubeArchiverEntityService youtubeEntityService;
 
-    public YoutubeServiceRunner(YoutubeArchiverConfiguration configuration, YoutubeDownloaderService youtubeDownloaderService, YoutubeEntityService youtubeEntityService)
+    public YoutubeServiceRunner(YoutubeArchiverConfiguration configuration, YoutubeDownloaderService youtubeDownloaderService, YoutubeArchiverEntityService youtubeEntityService)
     {
         this.configuration = configuration;
         this.youtubeDownloaderService = youtubeDownloaderService;
@@ -42,7 +44,8 @@ public class YoutubeServiceRunner implements IYoutubeServiceRunner
         // Start...
         var startTime = Instant.now();
 
-        var result = true;
+        var runnerResult = true;
+        var entityResult = EntityResult.Default();
 
         var metadataFormat = "Metadata(%1b|%2b|%3b)";
         var commentsFormat = "Comments(%1b|%2b|%3b)";
@@ -66,7 +69,7 @@ public class YoutubeServiceRunner implements IYoutubeServiceRunner
         if (metadataResult == null)
             return new ServiceRunnerResult<>(false, "Youtube Downloader Service failed", null);
 
-        result &= metadataResult.GetResult();
+        runnerResult &= metadataResult.GetResult();
 
         // Success (Metadata)
         if (metadataResult.GetResult())
@@ -74,7 +77,7 @@ public class YoutubeServiceRunner implements IYoutubeServiceRunner
             var metadata = metadataResult.GetMetadata();
 
             // -> Apply YoutubeVideoMetadata:  YoutubeVideo, YoutubeVideoExtension, YoutubeComment
-            result &= this.youtubeEntityService.ApplyMetadataResult(metadata);
+            entityResult.Merge(this.youtubeEntityService.ApplyMetadataResult(metadata));
 
             // -> Live Chat
             if ((metadata.is_live || metadata.was_live) && serviceRunner.includeLiveChat)
@@ -86,7 +89,7 @@ public class YoutubeServiceRunner implements IYoutubeServiceRunner
                 // Success (Live Chat)
                 if (liveChatResult.GetResult())
                 {
-                    result &= this.youtubeEntityService.ApplyLiveChatResult(liveChatResult.GetLiveChat());
+                    entityResult.Merge(this.youtubeEntityService.ApplyLiveChatResult(liveChatResult.GetLiveChat()));
                 }
             }
 
@@ -101,7 +104,7 @@ public class YoutubeServiceRunner implements IYoutubeServiceRunner
                 // Success (Audio Download)
                 if (mediaResult.GetResult())
                 {
-                    result &= this.youtubeEntityService.ApplyMediaDownloadResult(serviceRunner.videoId, mediaResult.GetMediaFile(), mediaResult.GetIsAudioOnly());
+                    entityResult.Merge(this.youtubeEntityService.ApplyMediaDownloadResult(serviceRunner.videoId, mediaResult.GetMediaFile(), mediaResult.GetIsAudioOnly()));
                 }
             }
 
@@ -115,7 +118,7 @@ public class YoutubeServiceRunner implements IYoutubeServiceRunner
                 // Success (Video Download)
                 if (mediaResult.GetResult())
                 {
-                    result &= this.youtubeEntityService.ApplyMediaDownloadResult(serviceRunner.videoId, mediaResult.GetMediaFile(), mediaResult.GetIsAudioOnly());
+                    entityResult.Merge(this.youtubeEntityService.ApplyMediaDownloadResult(serviceRunner.videoId, mediaResult.GetMediaFile(), mediaResult.GetIsAudioOnly()));
                 }
             }
         }
@@ -151,12 +154,12 @@ public class YoutubeServiceRunner implements IYoutubeServiceRunner
                                           descriptionMessage);
 
         // Commit Service Runner Results
-        CompleteRunner(serviceRunner, startTime, result, resultMessage);
+        CompleteRunner(serviceRunner, startTime, runnerResult, resultMessage);
 
         // Get VideoView (new data)
         var video = this.youtubeEntityService.GetEntity(VideoView.class, serviceRunner.videoId);
 
-        return new ServiceRunnerResult<>(result, resultMessage, video);
+        return new ServiceRunnerResult<>(runnerResult, resultMessage, video);
     }
 
     @Override
@@ -262,9 +265,10 @@ public class YoutubeServiceRunner implements IYoutubeServiceRunner
         runner.lastResult = result;
         runner.lastResultMessage =  resultMessage;
         runner.lastRunDate = Instant.now();
+        runner.lastRunTime = LocalTime.ofSecondOfDay(deltaSeconds);
 
         // -> Add / Update
-        this.youtubeEntityService.AddUpdateEntity(runner);
+        this.youtubeEntityService.AddUpdateEntity(ServiceRunnerVideo.class, runner);
 
         return deltaSeconds;
     }
@@ -286,9 +290,10 @@ public class YoutubeServiceRunner implements IYoutubeServiceRunner
         runner.lastResult = result;
         runner.lastResultMessage =  resultMessage;
         runner.lastRunDate = Instant.now();
+        runner.lastRunTime = LocalTime.ofSecondOfDay(deltaSeconds);
 
         // -> Add / Update
-        this.youtubeEntityService.AddUpdateEntity(runner);
+        this.youtubeEntityService.AddUpdateEntity(ServiceRunnerChannel.class, runner);
 
         return deltaSeconds;
     }

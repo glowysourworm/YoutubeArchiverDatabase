@@ -2,10 +2,9 @@ package YoutubeArchiverDatabase.service.model;
 
 public enum SessionResultType
 {
+    Error,
     Select,
     Add,
     Update,
-    AddUpdate,
-    Delete,
-    Failed
+    Delete
 }

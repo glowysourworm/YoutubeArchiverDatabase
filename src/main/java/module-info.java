@@ -23,6 +23,8 @@ module YoutubeArchiverDatabase {
     requires jdk.xml.dom;
     requires com.google.common;
     requires opencensus.api;
+    requires jdk.jdi;
+    requires java.naming;
 
     // Jakarta / Hibernate Issue:  It's trying to reflect the private fields rather that use the properties. So,
     //                             instead of making them public, we'll follow the suggested route of "opening the
@@ -57,4 +59,6 @@ module YoutubeArchiverDatabase {
     exports YoutubeArchiverDatabase.database.enumTable;
     exports YoutubeArchiverDatabase.model.shellRunner.event;
     exports YoutubeArchiverDatabase.utility.youtube;
+    exports YoutubeArchiverDatabase.service.databaseSession;
+    exports YoutubeArchiverDatabase.service.entity;
 }

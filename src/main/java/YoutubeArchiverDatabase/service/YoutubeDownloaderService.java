@@ -38,6 +38,7 @@ public class YoutubeDownloaderService implements IYoutubeArchiverInitializer
         return this.configuration != null;
     }
 
+
     public YoutubeDownloaderResult ExecuteRequest(YoutubeDownloaderRequest request)
     {
         if (!this.IsInitialized())
@@ -183,5 +184,12 @@ public class YoutubeDownloaderService implements IYoutubeArchiverInitializer
     private YoutubeVideoSubtitlesResult ProcessYoutubeVideoSubtitlesComplete(List<Subtitles> subtitles)
     {
         return new YoutubeVideoSubtitlesResult(subtitles);
+    }
+
+    /// Applies any code needed to dispose of the component
+    @Override
+    public void Dispose()
+    {
+
     }
 }

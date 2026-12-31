@@ -1,5 +1,7 @@
 package YoutubeArchiverDatabase.event;
 
-public class DatabaseChangedEvent extends RegisterableEvent<DatabaseChangedEventData>
+import YoutubeArchiverDatabase.service.model.EntityResult;
+
+public class DatabaseChangedEvent extends RegisterableEvent<EntityResult>
 {
 }

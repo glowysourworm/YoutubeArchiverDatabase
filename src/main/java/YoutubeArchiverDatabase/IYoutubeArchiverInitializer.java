@@ -15,4 +15,7 @@ public interface IYoutubeArchiverInitializer
     /// Returns true if the component has already been initialized
     /// @return true / false indicating initialization
     boolean IsInitialized();
+
+    /// Applies any code needed to dispose of the component
+    void Dispose();
 }

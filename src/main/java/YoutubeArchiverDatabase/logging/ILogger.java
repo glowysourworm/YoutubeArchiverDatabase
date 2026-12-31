@@ -16,6 +16,7 @@ public interface ILogger<T extends LogMessage>
     T Error(String message, boolean inPlace);
     T Critical(String message, boolean inPlace);
 
+    T Trace(String message, Throwable error);
     T Error(String message, Throwable error);
     T Critical(String message, Throwable error);
 

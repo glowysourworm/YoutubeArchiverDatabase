@@ -131,6 +131,7 @@ CREATE TABLE IF NOT EXISTS `servicerunnerchannel` (
   `lastRunDate` datetime DEFAULT NULL,
   `lastResult` bit(1) DEFAULT b'0',
   `lastResultMessage` varchar(1000) DEFAULT '0',
+  `lastRunTime` time DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `ServiceRunnerChannel_Channel_FK` (`channelId`),
   CONSTRAINT `ServiceRunnerChannel_Channel_FK` FOREIGN KEY (`channelId`) REFERENCES `youtubechannel` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
@@ -162,6 +163,7 @@ CREATE TABLE IF NOT EXISTS `servicerunnervideo` (
   `lastRunDate` datetime DEFAULT NULL,
   `lastResult` bit(1) DEFAULT b'0',
   `lastResultMessage` varchar(1000) DEFAULT '0',
+  `lastRunTime` time DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `ServiceRunnerVideo_Video_FK` (`videoId`),
   CONSTRAINT `ServiceRunnerVideo_Video_FK` FOREIGN KEY (`videoId`) REFERENCES `youtubevideo` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
@@ -225,15 +227,13 @@ CREATE TABLE IF NOT EXISTS `youtubechannel` (
 -- Dumping structure for table YoutubeArchiver.youtubechanneloffline
 DROP TABLE IF EXISTS `youtubechanneloffline`;
 CREATE TABLE IF NOT EXISTS `youtubechanneloffline` (
-  `id` varchar(100) NOT NULL,
   `channelId` varchar(100) NOT NULL,
   `note` varchar(1000) DEFAULT NULL,
   `unread` bit(1) NOT NULL,
   `important` bit(1) NOT NULL,
   `suspicious` bit(1) NOT NULL,
   `malicious` bit(1) NOT NULL,
-  PRIMARY KEY (`id`),
-  KEY `ChannelOffline_Channel_FK` (`channelId`),
+  PRIMARY KEY (`channelId`),
   CONSTRAINT `ChannelOffline_Channel_FK` FOREIGN KEY (`channelId`) REFERENCES `youtubechannel` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci COMMENT='Offline data for youtubechannel:  local comments, attachments, etc...';
 
@@ -267,15 +267,13 @@ CREATE TABLE IF NOT EXISTS `youtubechat` (
 -- Dumping structure for table YoutubeArchiver.youtubechatoffline
 DROP TABLE IF EXISTS `youtubechatoffline`;
 CREATE TABLE IF NOT EXISTS `youtubechatoffline` (
-  `id` varchar(100) NOT NULL,
   `chatId` varchar(100) NOT NULL,
   `note` varchar(1000) DEFAULT NULL,
   `unread` bit(1) NOT NULL,
   `important` bit(1) NOT NULL,
   `suspicious` bit(1) NOT NULL,
   `malicious` bit(1) NOT NULL,
-  PRIMARY KEY (`id`),
-  KEY `ChatOffline_Chat_FK` (`chatId`),
+  PRIMARY KEY (`chatId`),
   CONSTRAINT `ChatOffline_Chat_FK` FOREIGN KEY (`chatId`) REFERENCES `youtubechat` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci COMMENT='Offline data about youtubechat:  comments, attachments, etc...';
 
@@ -325,15 +323,13 @@ CREATE TABLE IF NOT EXISTS `youtubecommenthistorical` (
 -- Dumping structure for table YoutubeArchiver.youtubecommentoffline
 DROP TABLE IF EXISTS `youtubecommentoffline`;
 CREATE TABLE IF NOT EXISTS `youtubecommentoffline` (
-  `id` varchar(100) NOT NULL,
   `commentId` varchar(100) NOT NULL,
   `note` varchar(1000) DEFAULT NULL,
   `unread` bit(1) NOT NULL,
   `important` bit(1) NOT NULL,
   `suspicious` bit(1) NOT NULL,
   `malicious` bit(1) NOT NULL,
-  PRIMARY KEY (`id`),
-  KEY `CommentOffline_Comment_FK` (`commentId`),
+  PRIMARY KEY (`commentId`),
   CONSTRAINT `CommentOffline_Comment_FK` FOREIGN KEY (`commentId`) REFERENCES `youtubecomment` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
@@ -375,15 +371,13 @@ CREATE TABLE IF NOT EXISTS `youtubeuserchannelmap` (
 -- Dumping structure for table YoutubeArchiver.youtubeuseroffline
 DROP TABLE IF EXISTS `youtubeuseroffline`;
 CREATE TABLE IF NOT EXISTS `youtubeuseroffline` (
-  `id` varchar(100) NOT NULL,
   `userId` varchar(100) NOT NULL,
   `note` varchar(1000) DEFAULT NULL,
   `unread` bit(1) NOT NULL,
   `important` bit(1) NOT NULL,
   `suspicious` bit(1) NOT NULL,
   `malicious` bit(1) NOT NULL,
-  PRIMARY KEY (`id`),
-  KEY `UserOffline_User_FK` (`userId`),
+  PRIMARY KEY (`userId`),
   CONSTRAINT `UserOffline_User_FK` FOREIGN KEY (`userId`) REFERENCES `youtubeuser` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
@@ -442,19 +436,354 @@ CREATE TABLE IF NOT EXISTS `youtubevideoextension` (
 -- Dumping structure for table YoutubeArchiver.youtubevideooffline
 DROP TABLE IF EXISTS `youtubevideooffline`;
 CREATE TABLE IF NOT EXISTS `youtubevideooffline` (
-  `id` varchar(100) NOT NULL,
   `videoId` varchar(100) NOT NULL,
   `note` varchar(1000) DEFAULT NULL,
   `unread` bit(1) NOT NULL,
   `important` bit(1) NOT NULL,
   `suspicious` bit(1) NOT NULL,
   `malicious` bit(1) NOT NULL,
-  PRIMARY KEY (`id`),
-  KEY `VideoOffline_Video_FK` (`videoId`),
+  PRIMARY KEY (`videoId`),
   CONSTRAINT `VideoOffline_Video_FK` FOREIGN KEY (`videoId`) REFERENCES `youtubevideo` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 
 -- Data exporting was unselected.
+
+-- Dumping structure for view YoutubeArchiver.channelview
+DROP VIEW IF EXISTS `channelview`;
+-- Creating temporary table to overcome VIEW dependency errors
+CREATE TABLE `channelview` (
+	`id` VARCHAR(1) NOT NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`name` VARCHAR(1) NOT NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`title` VARCHAR(1) NOT NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`thumbnailURL` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`bannerURL` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`description` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`followerCount` INT(11) NOT NULL,
+	`verified` BIT(1) NOT NULL,
+	`subscribed` BIT(1) NOT NULL,
+	`owned` BIT(1) NOT NULL,
+	`dateDeletedOnline` DATETIME NULL,
+	`dateCreated` DATETIME NOT NULL,
+	`dateModified` DATETIME NOT NULL,
+	`dateDeleted` DATETIME NULL,
+	`hashValue` VARCHAR(1) NOT NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`channelOwnerId` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`channelOwnerName` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`channelOwnerIconURL` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`note` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`unread` BIT(1) NOT NULL,
+	`important` BIT(1) NOT NULL,
+	`suspicious` BIT(1) NOT NULL,
+	`malicious` BIT(1) NOT NULL
+);
+
+-- Dumping structure for view YoutubeArchiver.commentview
+DROP VIEW IF EXISTS `commentview`;
+-- Creating temporary table to overcome VIEW dependency errors
+CREATE TABLE `commentview` (
+	`id` VARCHAR(1) NOT NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`parentId` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`userId` VARCHAR(1) NOT NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`channelId` VARCHAR(1) NOT NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`videoId` VARCHAR(1) NOT NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`text` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`dateDeletedOnline` DATETIME NULL,
+	`dateCreated` DATETIME NOT NULL,
+	`dateModified` DATETIME NOT NULL,
+	`dateDeleted` DATETIME NULL,
+	`hashValue` VARCHAR(1) NOT NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`userName` VARCHAR(1) NOT NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`unread` BIT(1) NOT NULL,
+	`important` BIT(1) NOT NULL,
+	`suspicious` BIT(1) NOT NULL,
+	`malicious` BIT(1) NOT NULL,
+	`note` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci'
+);
+
+-- Dumping structure for view YoutubeArchiver.groupview
+DROP VIEW IF EXISTS `groupview`;
+-- Creating temporary table to overcome VIEW dependency errors
+CREATE TABLE `groupview` (
+	`id` VARCHAR(1) NOT NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`type` VARCHAR(1) NOT NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`name` VARCHAR(1) NOT NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`description` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci'
+);
+
+-- Dumping structure for view YoutubeArchiver.livechatview
+DROP VIEW IF EXISTS `livechatview`;
+-- Creating temporary table to overcome VIEW dependency errors
+CREATE TABLE `livechatview` (
+	`id` VARCHAR(1) NOT NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`videoId` VARCHAR(1) NOT NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`userChannelId` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`userSimpleName` VARCHAR(1) NOT NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`userImageUrl` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`postedTimestamp` TIMESTAMP NULL,
+	`videoTimestamp` TIMESTAMP NULL,
+	`message` VARCHAR(1) NOT NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`dateDeletedOnline` DATETIME NULL,
+	`dateCreated` DATETIME NOT NULL,
+	`dateModified` DATETIME NOT NULL,
+	`dateDeleted` DATETIME NULL,
+	`hashValue` VARCHAR(1) NOT NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`note` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`unread` BIT(1) NOT NULL,
+	`important` BIT(1) NOT NULL,
+	`suspicious` BIT(1) NOT NULL,
+	`malicious` BIT(1) NOT NULL
+);
+
+-- Dumping structure for view YoutubeArchiver.userview
+DROP VIEW IF EXISTS `userview`;
+-- Creating temporary table to overcome VIEW dependency errors
+CREATE TABLE `userview` (
+	`id` VARCHAR(1) NOT NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`name` VARCHAR(1) NOT NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`userIconURL` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`verified` BIT(1) NOT NULL,
+	`owned` BIT(1) NOT NULL,
+	`dateDeletedOnline` DATETIME NULL,
+	`dateCreated` DATETIME NOT NULL,
+	`dateModified` DATETIME NOT NULL,
+	`dateDeleted` DATETIME NULL,
+	`hashValue` VARCHAR(1) NOT NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`note` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`unread` BIT(1) NOT NULL,
+	`important` BIT(1) NOT NULL,
+	`suspicious` BIT(1) NOT NULL,
+	`malicious` BIT(1) NOT NULL
+);
+
+-- Dumping structure for view YoutubeArchiver.videoview
+DROP VIEW IF EXISTS `videoview`;
+-- Creating temporary table to overcome VIEW dependency errors
+CREATE TABLE `videoview` (
+	`id` VARCHAR(1) NOT NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`channelId` VARCHAR(1) NOT NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`title` VARCHAR(1) NOT NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`imageURL` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`owned` BIT(1) NOT NULL,
+	`subscribed` BIT(1) NOT NULL,
+	`dateDeletedOnline` DATETIME NULL,
+	`dateCreated` DATETIME NOT NULL,
+	`dateModified` DATETIME NOT NULL,
+	`dateDeleted` DATETIME NULL,
+	`hashValue` VARCHAR(1) NOT NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`fullTitle` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`duration` TIME NULL,
+	`viewCount` INT(11) NULL,
+	`likeCount` INT(11) NULL,
+	`commentCount` INT(11) NULL,
+	`isLive` BIT(1) NULL,
+	`wasLive` BIT(1) NULL,
+	`isDownloaded` BIT(1) NULL,
+	`isAudioOnlyDownload` BIT(1) NULL,
+	`categories` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`tags` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`liveStatus` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`formatId` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`formatName` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`formatExtension` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`mediaFileName` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`descriptionFileName` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`formatsFileName` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`subtitlesFileName` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`note` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`unread` BIT(1) NOT NULL,
+	`important` BIT(1) NOT NULL,
+	`suspicious` BIT(1) NOT NULL,
+	`malicious` BIT(1) NOT NULL
+);
+
+-- Dumping structure for view YoutubeArchiver.youtubearchiverdiskspace
+DROP VIEW IF EXISTS `youtubearchiverdiskspace`;
+-- Creating temporary table to overcome VIEW dependency errors
+CREATE TABLE `youtubearchiverdiskspace` (
+	`Table` VARCHAR(1) NOT NULL COLLATE 'utf8mb3_general_ci',
+	`TotalMB` DOUBLE NULL
+);
+
+-- Dumping structure for procedure YoutubeArchiver.DeleteChannel
+DROP PROCEDURE IF EXISTS `DeleteChannel`;
+DELIMITER //
+CREATE PROCEDURE `DeleteChannel`(
+	IN `ChannelId` VARCHAR(50)
+)
+BEGIN
+
+-- Temp Table (drop)
+DROP TEMPORARY TABLE IF EXISTS channel_videos;
+DROP TEMPORARY TABLE IF EXISTS channel_comments;
+DROP TEMPORARY TABLE IF EXISTS channel_chats;
+
+-- Temp Table (Channel videos)
+CREATE TEMPORARY TABLE channel_videos AS SELECT * FROM youtubevideo v WHERE v.channelId = ChannelId;
+CREATE TEMPORARY TABLE channel_comments AS SELECT * FROM youtubecomment c JOIN channel_videos v ON v.id = c.videoId WHERE v.channelId = ChannelId;
+CREATE TEMPORARY TABLE channel_chats AS SELECT * FROM youtubechat c JOIN channel_videos v ON v.id = c.videoId WHERE v.channelId = ChannelId;
+
+-- Channel
+UPDATE youtubechannel c SET c.dateDeleted = NOW() WHERE c.id = ChannelId;
+
+-- Video(s)
+UPDATE youtubevideo v SET v.dateDeleted = NOW() WHERE v.channelId = ChannelId;
+
+-- Comment(s)
+UPDATE youtubecomment c JOIN channel_videos v ON v.id = c.videoId SET t.deletedDate = NOW();
+
+-- Live Chat(s)
+UPDATE youtubechat c JOIN channel_videos v ON v.id = c.videoId SET t.deletedDate = NOW();
+
+-- Channel Group(s)
+DELETE FROM channelgroupmap map WHERE map.channelId = ChannelId;
+
+-- Video Group(s)
+DELETE FROM videogroupmap map WHERE map.videoId IN (SELECT v.id FROM channel_videos v);
+
+-- Comment Group(s)
+DELETE FROM commentgroupmap map WHERE map.commentId IN (SELECT c.id FROM channel_comments c);
+
+-- Chat Group(s)
+DELETE FROM chatgroupmap map WHERE map.chatId IN (SELECT c.id FROM channel_chats c);
+
+-- Service Runner Log(s)
+DELETE FROM servicerunnerlog s WHERE s.serviceRunnerVideoId IN (SELECT v.id FROM channel_videos v);
+
+-- Service Runner(s)
+DELETE FROM servicerunnervideo s WHERE s.videoId IN (SELECT v.id FROM channel_videos v);
+
+-- Clean up before exiting
+DROP TEMPORARY TABLE IF EXISTS channel_videos;
+DROP TEMPORARY TABLE IF EXISTS channel_comments;
+DROP TEMPORARY TABLE IF EXISTS channel_chats;
+
+END//
+DELIMITER ;
+
+-- Dumping structure for procedure YoutubeArchiver.DeleteVideo
+DROP PROCEDURE IF EXISTS `DeleteVideo`;
+DELIMITER //
+CREATE PROCEDURE `DeleteVideo`(
+	IN `VideoId` VARCHAR(50)
+)
+BEGIN
+
+-- Temp Table (drop)
+DROP TEMPORARY TABLE IF EXISTS video_comments;
+DROP TEMPORARY TABLE IF EXISTS video_chats;
+
+-- Temp Table (Channel videos)
+CREATE TEMPORARY TABLE video_comments AS SELECT * FROM youtubecomment c WHERE c.videoId = VideoId;
+CREATE TEMPORARY TABLE video_chats AS SELECT * FROM youtubechat c WHERE c.videoId = VideoId;
+
+-- Comments
+UPDATE youtubecomment c SET c.dateDeleted = NOW() WHERE c.videoId = VideoId;
+
+-- Live Chats
+UPDATE youtubechat c SET c.dateDeleted = NOW() WHERE c.videoId = VideoId;
+
+-- Video
+UPDATE youtubevideo v SET v.dateDeleted = NOW() WHERE v.id = VideoId;
+
+-- Video Group(s)
+DELETE FROM videogroupmap map WHERE map.videoId = VideoId;
+
+-- Comment Group(s)
+DELETE FROM commentgroupmap map WHERE map.commentId IN (SELECT c.id FROM video_comments c);
+
+-- Chat Group(s)
+DELETE FROM chatgroupmap map WHERE map.chatId IN (SELECT c.id FROM video_chats c);
+
+-- Service Runner Log(s)
+DELETE FROM servicerunnerlog s WHERE s.serviceRunnerVideoId = VideoId;
+
+-- Service Runner(s)
+DELETE FROM servicerunnervideo s WHERE s.videoId = VideoId;
+
+-- Temp Table (cleanup)
+DROP TEMPORARY TABLE IF EXISTS video_comments;
+DROP TEMPORARY TABLE IF EXISTS video_chats;
+
+END//
+DELIMITER ;
+
+-- Removing temporary table and create final VIEW structure
+DROP TABLE IF EXISTS `channelview`;
+CREATE ALGORITHM=UNDEFINED SQL SECURITY DEFINER VIEW `channelview` AS WITH temp AS
+(
+	SELECT DISTINCT map.channelId, u.id 'userId', u.userIconURL, u.`name`,
+	ROW_NUMBER() OVER (PARTITION BY map.channelId ORDER BY map.channelId DESC) AS 'rowNumber'
+	
+	FROM youtubeuserchannelmap map
+	JOIN youtubeuser u ON u.id = map.userId
+)
+
+
+SELECT yc.*, 
+		 temp.userId 'channelOwnerId', 
+		 temp.`name` 'channelOwnerName', 
+		 temp.userIconURL 'channelOwnerIconURL', 
+		 offline.note, offline.unread, offline.important, 
+		 offline.suspicious, offline.malicious
+		 
+FROM youtubechannel yc 
+JOIN youtubechanneloffline offline ON yc.id = offline.channelId 
+LEFT JOIN temp ON temp.channelId = yc.id AND temp.rowNumber = 1 
+;
+
+-- Removing temporary table and create final VIEW structure
+DROP TABLE IF EXISTS `commentview`;
+CREATE ALGORITHM=UNDEFINED SQL SECURITY DEFINER VIEW `commentview` AS SELECT c.*, u.`name` userName, offline.unread, offline.important, offline.suspicious, offline.malicious, offline.note
+
+FROM youtubecomment c 
+JOIN youtubecommentoffline offline ON c.id = offline.commentId 
+JOIN youtubeuser u ON u.id = c.userId 
+;
+
+-- Removing temporary table and create final VIEW structure
+DROP TABLE IF EXISTS `groupview`;
+CREATE ALGORITHM=UNDEFINED SQL SECURITY DEFINER VIEW `groupview` AS SELECT t.id, t.`name` AS 'type',  g.`name`, g.`description`
+
+FROM entitygroup g
+JOIN entitygrouptype t ON t.id = g.typeId 
+;
+
+-- Removing temporary table and create final VIEW structure
+DROP TABLE IF EXISTS `livechatview`;
+CREATE ALGORITHM=UNDEFINED SQL SECURITY DEFINER VIEW `livechatview` AS SELECT c.*, offline.note, offline.unread, offline.important, offline.suspicious, offline.malicious
+FROM youtubechat c
+JOIN youtubechatoffline offline ON c.id = offline.chatId 
+;
+
+-- Removing temporary table and create final VIEW structure
+DROP TABLE IF EXISTS `userview`;
+CREATE ALGORITHM=UNDEFINED SQL SECURITY DEFINER VIEW `userview` AS SELECT u.*, offline.note, offline.unread, offline.important, offline.suspicious, offline.malicious
+	    
+FROM youtubeuser u 
+JOIN youtubeuseroffline offline ON u.id = offline.userId 
+;
+
+-- Removing temporary table and create final VIEW structure
+DROP TABLE IF EXISTS `videoview`;
+CREATE ALGORITHM=UNDEFINED SQL SECURITY DEFINER VIEW `videoview` AS SELECT v.*, e.fullTitle, e.duration, e.viewCount, e.likeCount, e.commentCount, e.isLive,
+ 		 e.wasLive, e.isDownloaded, e.isAudioOnlyDownload, e.categories, e.tags, e.liveStatus, 
+		 e.formatId, e.formatName, e.formatExtension, e.mediaFileName, e.descriptionFileName, 
+		 e.formatsFileName, e.subtitlesFileName, offline.note, offline.unread, offline.important, 
+		 offline.suspicious, offline.malicious
+	    
+FROM youtubevideo v 
+JOIN youtubevideooffline offline ON v.id = offline.videoId
+JOIN youtubevideoextension e ON e.videoId = v.id 
+;
+
+-- Removing temporary table and create final VIEW structure
+DROP TABLE IF EXISTS `youtubearchiverdiskspace`;
+CREATE ALGORITHM=UNDEFINED SQL SECURITY DEFINER VIEW `youtubearchiverdiskspace` AS SELECT 
+    table_name AS `Table`,
+    CAST(ROUND((data_length + index_length + data_free) / 1024 / 1024, 2) AS DOUBLE) AS `TotalMB`
+FROM information_schema.TABLES
+WHERE table_schema = 'YoutubeArchiver' 
+;
 
 /*!40103 SET TIME_ZONE=IFNULL(@OLD_TIME_ZONE, 'system') */;
 /*!40101 SET SQL_MODE=IFNULL(@OLD_SQL_MODE, '') */;

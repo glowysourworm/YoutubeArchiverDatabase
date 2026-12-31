@@ -89,6 +89,14 @@ public class SimpleLogger implements ILogger<LogMessage>
         return log;
     }
 
+    public LogMessage Trace(String message, Throwable error)
+    {
+        var log = FormatLog(message, error, LogLevel.Trace, this.logOutputType, Instant.now().atOffset(ZoneOffset.UTC), false);
+
+        LogImpl(log);
+
+        return log;
+    }
     public LogMessage Error(String message, Throwable error)
     {
         var log = FormatLog(message, error, LogLevel.Error, this.logOutputType, Instant.now().atOffset(ZoneOffset.UTC), false);

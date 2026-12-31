@@ -14,7 +14,6 @@ public class YoutubeVideoOffline extends YoutubeArchiverEntityBase
     @JsonCreator
     public YoutubeVideoOffline()
     {
-        this.id = UUID.randomUUID().toString();
         this.videoId = null;
         this.note = null;
         this.unread = false;
@@ -25,7 +24,6 @@ public class YoutubeVideoOffline extends YoutubeArchiverEntityBase
 
     public YoutubeVideoOffline(String videoId)
     {
-        this.id = UUID.randomUUID().toString();
         this.videoId = videoId;
         this.note = null;
         this.unread = false;
@@ -35,9 +33,7 @@ public class YoutubeVideoOffline extends YoutubeArchiverEntityBase
     }
 
     @Id
-    @Column(name = "id", nullable = false, length = 100)
-    public String id;
-
+    @DataColumn(required = true, calculateHash = true)
     @Column(name = "videoId", nullable = false)
     public String videoId;
 
@@ -64,12 +60,12 @@ public class YoutubeVideoOffline extends YoutubeArchiverEntityBase
     @Override
     public String GetId()
     {
-        return this.id;
+        return this.videoId;
     }
 
     @Override
     public String GetName()
     {
-        return this.id;
+        return this.videoId;
     }
 }

@@ -306,6 +306,13 @@ public class YoutubeGoogleService implements IYoutubeArchiverInitializer
         return this.initialized;
     }
 
+    /// Applies any code needed to dispose of the component
+    @Override
+    public void Dispose()
+    {
+
+    }
+
     private void CheckInitialization() throws IllegalStateException
     {
         if (!IsInitialized())
