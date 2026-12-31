@@ -136,7 +136,7 @@ public class ChannelView extends YoutubeArchiverViewBase
 
     @Column(name = "dateDeleted")
     @DataColumn(required = false, calculateHash = true)
-    @DisplayColumn(displayName = "Date Deleted", isDisplayColumn = true)
+    @DisplayColumn(displayName = "Date Deleted")
     @SearchColumn
     public Instant dateDeleted;
 

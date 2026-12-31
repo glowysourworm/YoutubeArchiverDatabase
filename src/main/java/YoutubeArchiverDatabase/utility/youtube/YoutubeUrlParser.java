@@ -1,11 +1,14 @@
 package YoutubeArchiverDatabase.utility.youtube;
 
+import YoutubeArchiverDatabase.exception.UnhandledTypeException;
+
 import java.util.Arrays;
 
 /// Youtube Url Parser:  Currently set up for trailing matches (e.g. http://www.youtube.com/a/b/c/?v={videoId}). The
 /// parser will be a work in progress. There may be a decent regex library out there for this already.
 public class YoutubeUrlParser
 {
+    private static final String COMMENT_URL = "https://www.youtube.com/watch?v=%1s&lc=%2s";
     final String[] CHANNEL_URL_FORMATS = {
             "{scheme}://{domain-chunk}/{channelName}",
             "{scheme}://{domain-chunk}/channel/{channelId}",
@@ -13,6 +16,10 @@ public class YoutubeUrlParser
     final String[] VIDEO_URL_FORMATS = {
             "{scheme}://{domain-chunk}/watch?v={videoId}",
             "{scheme}://{domain-chunk}/watch/{videoId}"
+    };
+    final String[] COMMENT_URL_FORMATS = {
+            "{scheme}://{domain-chunk}/watch?v={videoId}&c={commentId}",
+            "{scheme}://{domain-chunk}/watch?c={commentId}&v={videoId}",
     };
     final String[] URL_SCHEMES = {
             "http",
@@ -22,10 +29,12 @@ public class YoutubeUrlParser
             "www.youtube.com"
     };
 
+    private final YoutubeUrlType urlType;
     String result;
 
-    public YoutubeUrlParser()
+    public YoutubeUrlParser(YoutubeUrlType urlType)
     {
+        this.urlType = urlType;
         this.result = null;
     }
 
@@ -38,25 +47,37 @@ public class YoutubeUrlParser
         this.result = null;
     }
 
-    public boolean ParseVideoId(String url)
+    public boolean Parse(String url)
     {
-        this.result = Parse(url, VIDEO_URL_FORMATS, "{videoId}");
+        switch (this.urlType)
+        {
+            case ChannelName:
+            {
+                this.result = Parse(url, CHANNEL_URL_FORMATS, "{channelName}");
 
-        return this.result != null;
-    }
+                return this.result != null;
+            }
+            case ChannelId:
+            {
+                this.result = Parse(url, CHANNEL_URL_FORMATS, "{channelId}");
 
-    public boolean ParseChannelName(String url)
-    {
-        this.result = Parse(url, CHANNEL_URL_FORMATS, "{channelName}");
+                return this.result != null;
+            }
+            case Video:
+            {
+                this.result = Parse(url, VIDEO_URL_FORMATS, "{videoId}");
 
-        return this.result != null;
-    }
+                return this.result != null;
+            }
+            case Comment:
+            {
+                this.result = Parse(url, COMMENT_URL_FORMATS, "{commentId}");
 
-    public boolean ParseChannelId(String url)
-    {
-        this.result = Parse(url, CHANNEL_URL_FORMATS, "{channelId}");
-
-        return this.result != null;
+                return this.result != null;
+            }
+            default:
+                throw new UnhandledTypeException("Unhandled youtube url type: " + this.urlType);
+        }
     }
 
     private String Parse(String url, String[] formats, String matcher)
