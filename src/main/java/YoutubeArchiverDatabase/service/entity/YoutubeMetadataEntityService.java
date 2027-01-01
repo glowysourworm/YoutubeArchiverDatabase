@@ -18,6 +18,7 @@ public class YoutubeMetadataEntityService extends AnyEntityService
     private final YoutubeChannelEntityService youtubeChannelEntityService;
     private final YoutubeVideoEntityService youtubeVideoEntityService;
     private final YoutubeCommentEntityService youtubeCommentEntityService;
+    private final YoutubeUserEntityService youtubeUserEntityService;
 
     public YoutubeMetadataEntityService(Session session)
     {
@@ -26,6 +27,7 @@ public class YoutubeMetadataEntityService extends AnyEntityService
         this.youtubeChannelEntityService = new YoutubeChannelEntityService(session);
         this.youtubeVideoEntityService = new YoutubeVideoEntityService(session);
         this.youtubeCommentEntityService = new YoutubeCommentEntityService(session);
+        this.youtubeUserEntityService = new YoutubeUserEntityService(session);
     }
 
     public EntityResult ApplyMetadata(YoutubeVideoMetadata metadata)
@@ -137,7 +139,7 @@ public class YoutubeMetadataEntityService extends AnyEntityService
             }
 
             // YoutubeUser
-            entityResult.Merge(Persist(youtubeUser));
+            entityResult.Merge(this.youtubeUserEntityService.AddUpdate(youtubeUser));
 
             // NOTE:  Setting parent intentionally to null - set in the second loop.
             if (youtubeComment == null)
@@ -151,6 +153,7 @@ public class YoutubeMetadataEntityService extends AnyEntityService
 
                 else
                 {
+                    // Parent ID Set Below
                     youtubeComment = new YoutubeComment();
                     youtubeComment.id = comment.id;
                     youtubeComment.userId = youtubeUser.id;

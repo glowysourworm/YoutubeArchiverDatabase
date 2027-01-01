@@ -3,7 +3,6 @@ package YoutubeArchiverDatabase.service.entity;
 import YoutubeArchiverDatabase.database.model.YoutubeComment;
 import YoutubeArchiverDatabase.database.model.YoutubeCommentHistorical;
 import YoutubeArchiverDatabase.database.model.YoutubeCommentOffline;
-import YoutubeArchiverDatabase.model.service.search.SearchFilterModel;
 import YoutubeArchiverDatabase.service.YoutubeEntityHashCalculator;
 import YoutubeArchiverDatabase.service.YoutubeEntityMapper;
 import YoutubeArchiverDatabase.service.model.EntityResult;
@@ -21,11 +20,23 @@ public class YoutubeCommentEntityService extends AnyEntityService
 
     public EntityResult AddUpdate(YoutubeComment comment)
     {
-        return AddUpdateImpl(comment, null);
+        // Procedure:  Create new offline entity if none exists. Add / Update
+        //             will take care of persisting non-null data.
+        //
+        var offlineData = Find(YoutubeCommentOffline.class, comment.id);
+
+        if (offlineData == null)
+        {
+            offlineData = new YoutubeCommentOffline();
+            offlineData.commentId = comment.id;
+            offlineData.unread = true;
+        }
+
+        return AddUpdateImpl(comment, offlineData, false);
     }
-    public EntityResult AddUpdateImpl(YoutubeComment commentData, YoutubeCommentOffline commentOfflineData)
+    public EntityResult AddUpdateImpl(YoutubeComment commentData, YoutubeCommentOffline commentOfflineData, boolean persistHistoricalComment)
     {
-        if (commentData == null)
+        if (commentData == null || commentOfflineData == null)
             throw new IllegalArgumentException("Invalid YoutubeComment data - must have a valid entity for database insertion");
 
         // Procedure:
@@ -41,16 +52,14 @@ public class YoutubeCommentEntityService extends AnyEntityService
 
         // Database Check: YoutubeComment, YoutubeCommentOffline
         var comment = Find(YoutubeComment.class, commentData.id);
-
-        var commentOffline = commentOfflineData != null ? Find(YoutubeCommentOffline.class, commentOfflineData.commentId) :
-                             Search(YoutubeCommentOffline.class, SearchFilterModel.FromEquals(YoutubeCommentOffline.class, "commentId", commentData.id));
+        var commentOffline = Find(YoutubeCommentOffline.class, commentOfflineData.commentId);
 
         // Add
         if (comment == null)
         {
             if (commentOffline == null)
             {
-                commentOffline = commentOfflineData != null ? YoutubeEntityMapper.Map(commentOfflineData) : new YoutubeCommentOffline();
+                commentOffline = YoutubeEntityMapper.Map(commentOfflineData);
 
                 // Youtube Video Offline:  Unread
                 commentOffline.unread = true;
@@ -78,7 +87,7 @@ public class YoutubeCommentEntityService extends AnyEntityService
             comment = YoutubeEntityMapper.Map(commentData);
 
             // Youtube Comment Offline: Map / Create
-            commentOffline = commentOfflineData != null ? YoutubeEntityMapper.Map(commentOfflineData) : new YoutubeCommentOffline(commentData.id);
+            commentOffline = YoutubeEntityMapper.Map(commentOfflineData);
 
             // Youtube Comment:  Modified
             comment.dateModified = Instant.now();
@@ -102,17 +111,22 @@ public class YoutubeCommentEntityService extends AnyEntityService
             // -> Create Comment History
             if (!oldHashValue.equals(newHashValue))
             {
-                // Create Historical Comment (valid defaults are set for TrackedEntity)
-                var historicalComment = new YoutubeCommentHistorical();
+                EntityResult addResult = null;
 
-                // -> ID is consistent for the hierarchy
-                historicalComment.commentId = comment.id;
+                if (persistHistoricalComment)
+                {
+                    // Create Historical Comment (valid defaults are set for TrackedEntity)
+                    var historicalComment = new YoutubeCommentHistorical();
 
-                // -> Map properties from current comment
-                historicalComment.text = comment.text;
+                    // -> ID is consistent for the hierarchy
+                    historicalComment.commentId = comment.id;
 
-                // Add:  YoutubeCommentHistorical
-                var addResult = Persist(historicalComment);
+                    // -> Map properties from current comment
+                    historicalComment.text = comment.text;
+
+                    // Add:  YoutubeCommentHistorical
+                    addResult = Persist(historicalComment);
+                }
 
                 // Map Values: Scalars for the YoutubeComment
                 comment = YoutubeEntityMapper.Map(commentData);
@@ -128,9 +142,12 @@ public class YoutubeCommentEntityService extends AnyEntityService
                 comment.hashValue = YoutubeEntityHashCalculator.CreateHashValue(commentData, commentOffline);
 
                 // Validate -> Update (also, the historical comment last)
-                addResult.Merge(Persist(comment, commentOffline));
+                var commentResult = Persist(comment, commentOffline);
 
-                return addResult;
+                if (addResult != null)
+                    commentResult.Merge(addResult);
+
+                return commentResult;
             }
             else
                 return EntityResult.Default();

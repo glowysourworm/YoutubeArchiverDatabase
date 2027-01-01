@@ -24,13 +24,13 @@ public class ServiceRunnerVideo extends YoutubeArchiverEntityBase
         this.averageTimeSeconds = 0.0;
         this.attemptCount = 0;
         this.attemptRetryCount = 0;
-        this.attemptMaxRetries = 0;
-        this.includeComments = true;
+        this.attemptMaxRetries = 5;
+        this.includeComments = false;
         this.includeMediaFile = false;
         this.includeSubtitles = false;
-        this.includeLiveChat = true;
-        this.includeDescription = true;
-        this.includeFormats = true;
+        this.includeLiveChat = false;
+        this.includeDescription = false;
+        this.includeFormats = false;
         this.audioOnly = false;
         this.embedSubtitles = false;
 

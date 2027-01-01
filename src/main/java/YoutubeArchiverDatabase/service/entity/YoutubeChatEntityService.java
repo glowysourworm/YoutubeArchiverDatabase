@@ -2,7 +2,6 @@ package YoutubeArchiverDatabase.service.entity;
 
 import YoutubeArchiverDatabase.database.model.YoutubeChat;
 import YoutubeArchiverDatabase.database.model.YoutubeChatOffline;
-import YoutubeArchiverDatabase.model.service.search.SearchFilterModel;
 import YoutubeArchiverDatabase.service.YoutubeEntityHashCalculator;
 import YoutubeArchiverDatabase.service.YoutubeEntityMapper;
 import YoutubeArchiverDatabase.service.model.EntityResult;
@@ -20,13 +19,25 @@ public class YoutubeChatEntityService extends AnyEntityService
 
     public EntityResult AddUpdate(YoutubeChat chat)
     {
-        return AddUpdateImpl(chat, null);
+        // Procedure:  Create new offline entity if none exists. Add / Update
+        //             will take care of persisting non-null data.
+        //
+        var offlineData = Find(YoutubeChatOffline.class, chat.id);
+
+        if (offlineData == null)
+        {
+            offlineData = new YoutubeChatOffline();
+            offlineData.chatId = chat.id;
+            offlineData.unread = true;
+        }
+
+        return AddUpdateImpl(chat, offlineData);
     }
 
     public EntityResult AddUpdateImpl(YoutubeChat chatData, YoutubeChatOffline chatOfflineData)
     {
-        if (chatData == null)
-            throw new IllegalArgumentException("Must have a valid YoutubeChat entity for insertion");
+        if (chatData == null || chatOfflineData == null)
+            throw new IllegalArgumentException("Must have a valid YoutubeChat and YoutubeChatOffline entity for insertion");
 
         // Procedure:
         //
@@ -41,16 +52,14 @@ public class YoutubeChatEntityService extends AnyEntityService
 
         // Lookup Existing Data
         var chat = Find(YoutubeChat.class, chatData.id);
-
-        var chatOffline = chatOfflineData != null ? Find(YoutubeChatOffline.class, chatOfflineData.chatId) :
-                          Search(YoutubeChatOffline.class, SearchFilterModel.FromEquals(YoutubeChatOffline.class, "chatId", chatData.id));
+        var chatOffline = Find(YoutubeChatOffline.class, chatOfflineData.chatId);
 
         // Add
         if (chat == null)
         {
             if (chatOffline == null)
             {
-                chatOffline = chatOfflineData != null ? YoutubeEntityMapper.Map(chatOfflineData) : new YoutubeChatOffline();
+                chatOffline = YoutubeEntityMapper.Map(chatOfflineData);
                 chatOffline.unread = true;
                 chatOffline.chatId = chatData.id;
             }
@@ -77,7 +86,7 @@ public class YoutubeChatEntityService extends AnyEntityService
             chat = YoutubeEntityMapper.Map(chatData);
 
             // Youtube Chat Offline: Map / Create
-            chatOffline = chatOfflineData != null ? YoutubeEntityMapper.Map(chatOfflineData) : new YoutubeChatOffline(chatData.id);
+            chatOffline = YoutubeEntityMapper.Map(chatOfflineData);
 
             // Youtube Chat:  Modified
             chat.dateModified = Instant.now();

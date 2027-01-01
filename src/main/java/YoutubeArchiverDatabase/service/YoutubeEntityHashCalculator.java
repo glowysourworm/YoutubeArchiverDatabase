@@ -71,7 +71,7 @@ public final class YoutubeEntityHashCalculator
                 if (annotation != null && annotation.calculateHash())
                 {
                     // Append hash
-                    Objects.hash(hashValue, field.get(entity));
+                    hashValue = Objects.hash(hashValue, field.get(entity));
                 }
             }
 

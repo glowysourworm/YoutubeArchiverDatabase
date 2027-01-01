@@ -3,7 +3,6 @@ package YoutubeArchiverDatabase.service.entity;
 import YoutubeArchiverDatabase.database.model.ChannelView;
 import YoutubeArchiverDatabase.database.model.YoutubeChannel;
 import YoutubeArchiverDatabase.database.model.YoutubeChannelOffline;
-import YoutubeArchiverDatabase.model.service.search.SearchFilterModel;
 import YoutubeArchiverDatabase.service.YoutubeEntityHashCalculator;
 import YoutubeArchiverDatabase.service.YoutubeEntityMapper;
 import YoutubeArchiverDatabase.service.model.EntityResult;
@@ -22,7 +21,19 @@ public class YoutubeChannelEntityService extends AnyEntityService
 
     public EntityResult AddUpdate(YoutubeChannel channel)
     {
-        return AddUpdateImpl(channel,null);
+        // Procedure:  Create new offline entity if none exists. Add / Update
+        //             will take care of persisting non-null data.
+        //
+        var channelOffline = Find(YoutubeChannelOffline.class, channel.id);
+
+        if (channelOffline == null)
+        {
+            channelOffline = new YoutubeChannelOffline();
+            channelOffline.unread = true;
+            channelOffline.channelId = channel.id;
+        }
+
+        return AddUpdateImpl(channel, channelOffline);
     }
     public EntityResult AddUpdateBulkChannelsFromViews(List<ChannelView> channels)
     {
@@ -67,8 +78,8 @@ public class YoutubeChannelEntityService extends AnyEntityService
 
     private EntityResult AddUpdateImpl(YoutubeChannel channelData, YoutubeChannelOffline channelOfflineData)
     {
-        if (channelData == null)
-            throw new IllegalArgumentException("Must have a valid YoutubeChannel for database insertion.");
+        if (channelData == null || channelOfflineData == null)
+            throw new IllegalArgumentException("Must have a valid YoutubeChannel and YoutubeChannelOffline for database insertion.");
 
         // Procedure:
         //
@@ -83,16 +94,14 @@ public class YoutubeChannelEntityService extends AnyEntityService
 
         // Lookup Existing Data
         var channel = Find(YoutubeChannel.class, channelData.id);
-
-        var channelOffline = channelOfflineData != null ? Find(YoutubeChannelOffline.class, channelOfflineData.channelId) :
-                             Search(YoutubeChannelOffline.class, SearchFilterModel.FromEquals(YoutubeChannelOffline.class, "channelId", channelData.id));
+        var channelOffline = Find(YoutubeChannelOffline.class, channelOfflineData.channelId);
 
         // Add
         if (channel == null)
         {
             if (channelOffline == null)
             {
-                channelOffline = channelOfflineData != null ? YoutubeEntityMapper.Map(channelOfflineData) : new YoutubeChannelOffline();
+                channelOffline = new YoutubeChannelOffline();
                 channelOffline.unread = true;
                 channelOffline.channelId = channelData.id;
             }
@@ -119,7 +128,7 @@ public class YoutubeChannelEntityService extends AnyEntityService
             channel = YoutubeEntityMapper.Map(channelData);
 
             // Youtube Channel Offline: Map / Create
-            channelOffline = channelOfflineData != null ? YoutubeEntityMapper.Map(channelOfflineData) : new YoutubeChannelOffline(channelData.id);
+            channelOffline = YoutubeEntityMapper.Map(channelOfflineData);
 
             // Youtube Channel:  Modified
             channel.dateModified = Instant.now();

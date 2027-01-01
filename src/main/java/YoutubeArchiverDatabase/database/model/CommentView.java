@@ -52,6 +52,30 @@ public class CommentView extends YoutubeArchiverViewBase
     @SearchColumn
     public String userName;
 
+    @Column(name = "userIconURL", nullable = false, length = 3000)
+    @DisplayColumn(displayName = "User Icon URL")
+    @DataColumn(required = true, calculateHash = true)
+    @SearchColumn
+    public String userIconURL;
+
+    @Column(name = "isFavorited", nullable = false)
+    @DisplayColumn(displayName = "Favorite")
+    @DataColumn(required = true, calculateHash = true)
+    @SearchColumn
+    public Boolean isFavorited;
+
+    @Column(name = "isPinned", nullable = false, length = 100)
+    @DisplayColumn(displayName = "Pinned")
+    @DataColumn(required = true, calculateHash = true)
+    @SearchColumn
+    public Boolean isPinned;
+
+    @Column(name = "likeCount", nullable = false, length = 100)
+    @DisplayColumn(displayName = "Likes")
+    @DataColumn(required = true, calculateHash = true)
+    @SearchColumn
+    public Integer likeCount;
+
     @Column(name = "text", length = 10000)
     @DisplayColumn(displayName = "Text", order = 0)
     @DataColumn(required = true, calculateHash = true)

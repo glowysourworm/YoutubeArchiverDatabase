@@ -4,7 +4,6 @@ import YoutubeArchiverDatabase.database.model.VideoView;
 import YoutubeArchiverDatabase.database.model.YoutubeVideo;
 import YoutubeArchiverDatabase.database.model.YoutubeVideoExtension;
 import YoutubeArchiverDatabase.database.model.YoutubeVideoOffline;
-import YoutubeArchiverDatabase.model.service.search.SearchFilterModel;
 import YoutubeArchiverDatabase.service.YoutubeEntityHashCalculator;
 import YoutubeArchiverDatabase.service.YoutubeEntityMapper;
 import YoutubeArchiverDatabase.service.model.EntityResult;
@@ -24,14 +23,38 @@ public class YoutubeVideoEntityService extends AnyEntityService
 
     public EntityResult AddUpdate(YoutubeVideo video)
     {
+        // Procedure:  Create new extension entity if none exists. Add / Update
+        //             will take care of persisting non-null data.
+        //
+        var videoExt = Find(YoutubeVideoExtension.class, video.id);
+
+        if (videoExt != null)
+        {
+            videoExt = new YoutubeVideoExtension();
+            videoExt.videoId = video.id;
+        }
+
+
         // AddUpdate (YoutubeVideo, YoutubeVideoExtension YoutubeVideoOffline)
-        return AddUpdateImpl(video,null,null);
+        return AddUpdate(video,videoExt);
     }
 
     public EntityResult AddUpdate(YoutubeVideo video, YoutubeVideoExtension videoExt)
     {
+        // Procedure:  Create new offline entity if none exists. Add / Update
+        //             will take care of persisting non-null data.
+        //
+        var offlineData = Find(YoutubeVideoOffline.class, video.id);
+
+        if (offlineData == null)
+        {
+            offlineData = new YoutubeVideoOffline();
+            offlineData.videoId = video.id;
+            offlineData.unread = true;
+        }
+
         // AddUpdate (YoutubeVideo, YoutubeVideoExtension YoutubeVideoOffline)
-        return AddUpdateImpl(video,videoExt,null);
+        return AddUpdateImpl(video,videoExt,offlineData);
     }
 
     public EntityResult AddUpdateBulkVideosFromViews(List<VideoView> videos)
@@ -114,7 +137,7 @@ public class YoutubeVideoEntityService extends AnyEntityService
                                         YoutubeVideoExtension videoExtensionData,
                                         YoutubeVideoOffline videoOfflineData)
     {
-        if (videoData == null)
+        if (videoData == null || videoExtensionData == null || videoOfflineData == null)
             throw new IllegalArgumentException("Invalid YoutubeVideo data - must have a valid entity for database insertion");
 
         // Procedure:
@@ -130,25 +153,21 @@ public class YoutubeVideoEntityService extends AnyEntityService
 
         // Lookup Existing Data
         var video = Find(YoutubeVideo.class, videoData.id);
-
-        var videoExtension = videoExtensionData != null ? Find(YoutubeVideoExtension.class, videoExtensionData.videoId) :
-                             Search(YoutubeVideoExtension.class, SearchFilterModel.FromEquals(YoutubeVideoExtension.class, "videoId", videoData.id));
-
-        var videoOffline = videoOfflineData != null ? Find(YoutubeVideoOffline.class, videoOfflineData.videoId) :
-                           Search(YoutubeVideoOffline.class, SearchFilterModel.FromEquals(YoutubeVideoOffline.class, "videoId", videoData.id));
+        var videoExtension = Find(YoutubeVideoExtension.class, videoExtensionData.videoId);
+        var videoOffline = Find(YoutubeVideoOffline.class, videoOfflineData.videoId);
 
         // Add
         if (video == null)
         {
             if (videoExtension == null)
             {
-                videoExtension = videoExtensionData != null ? YoutubeEntityMapper.Map(videoExtensionData) : new YoutubeVideoExtension();
+                videoExtension = YoutubeEntityMapper.Map(videoExtensionData);
                 videoExtension.videoId = videoData.id;
             }
 
             if (videoOffline == null)
             {
-                videoOffline = videoOfflineData != null ? YoutubeEntityMapper.Map(videoOfflineData) : new YoutubeVideoOffline();
+                videoOffline = YoutubeEntityMapper.Map(videoOfflineData);
 
                 // Youtube Video Offline:  Unread
                 videoOffline.unread = true;
@@ -177,10 +196,10 @@ public class YoutubeVideoEntityService extends AnyEntityService
             video = YoutubeEntityMapper.Map(videoData);
 
             // Youtube Video Extension: Map / Create
-            videoExtension = videoExtensionData != null ? YoutubeEntityMapper.Map(videoExtensionData) : new YoutubeVideoExtension(videoData.id);
+            videoExtension = YoutubeEntityMapper.Map(videoExtensionData);
 
             // Youtube Video Offline: Map / Create
-            videoOffline = videoOfflineData != null ? YoutubeEntityMapper.Map(videoOfflineData) : new YoutubeVideoOffline(videoData.id);
+            videoOffline = YoutubeEntityMapper.Map(videoOfflineData);
 
             // Youtube Video:  Modified
             video.dateModified = Instant.now();

@@ -287,6 +287,9 @@ CREATE TABLE IF NOT EXISTS `youtubecomment` (
   `userId` varchar(100) NOT NULL,
   `channelId` varchar(100) NOT NULL,
   `videoId` varchar(100) NOT NULL DEFAULT '',
+  `isFavorited` bit(1) NOT NULL,
+  `isPinned` bit(1) NOT NULL,
+  `likeCount` int(11) NOT NULL DEFAULT 0,
   `text` varchar(10000) DEFAULT NULL,
   `dateDeletedOnline` datetime DEFAULT NULL,
   `dateCreated` datetime NOT NULL,
@@ -486,6 +489,9 @@ CREATE TABLE `commentview` (
 	`userId` VARCHAR(1) NOT NULL COLLATE 'utf8mb4_uca1400_ai_ci',
 	`channelId` VARCHAR(1) NOT NULL COLLATE 'utf8mb4_uca1400_ai_ci',
 	`videoId` VARCHAR(1) NOT NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`isFavorited` BIT(1) NOT NULL,
+	`isPinned` BIT(1) NOT NULL,
+	`likeCount` INT(11) NOT NULL,
 	`text` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci',
 	`dateDeletedOnline` DATETIME NULL,
 	`dateCreated` DATETIME NOT NULL,
@@ -493,6 +499,7 @@ CREATE TABLE `commentview` (
 	`dateDeleted` DATETIME NULL,
 	`hashValue` VARCHAR(1) NOT NULL COLLATE 'utf8mb4_uca1400_ai_ci',
 	`userName` VARCHAR(1) NOT NULL COLLATE 'utf8mb4_uca1400_ai_ci',
+	`userIconURL` VARCHAR(1) NULL COLLATE 'utf8mb4_uca1400_ai_ci',
 	`unread` BIT(1) NOT NULL,
 	`important` BIT(1) NOT NULL,
 	`suspicious` BIT(1) NOT NULL,
@@ -733,7 +740,7 @@ LEFT JOIN temp ON temp.channelId = yc.id AND temp.rowNumber = 1
 
 -- Removing temporary table and create final VIEW structure
 DROP TABLE IF EXISTS `commentview`;
-CREATE ALGORITHM=UNDEFINED SQL SECURITY DEFINER VIEW `commentview` AS SELECT c.*, u.`name` userName, offline.unread, offline.important, offline.suspicious, offline.malicious, offline.note
+CREATE ALGORITHM=UNDEFINED SQL SECURITY DEFINER VIEW `commentview` AS SELECT c.*, u.`name` userName, u.userIconURL, offline.unread, offline.important, offline.suspicious, offline.malicious, offline.note
 
 FROM youtubecomment c 
 JOIN youtubecommentoffline offline ON c.id = offline.commentId 

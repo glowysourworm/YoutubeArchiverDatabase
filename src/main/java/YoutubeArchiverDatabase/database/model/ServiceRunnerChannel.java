@@ -24,7 +24,7 @@ public class ServiceRunnerChannel extends YoutubeArchiverEntityBase
         this.averageTimeSeconds = 0.0;
         this.attemptCount = 0;
         this.attemptRetryCount = 0;
-        this.attemptMaxRetries = 0;
+        this.attemptMaxRetries = 5;
         this.includeVideoRunners = true;
 
         // Nullable

@@ -24,7 +24,11 @@ DELETE FROM youtubevideoextension;
 DELETE FROM youtubecommenthistorical;
 
 DELETE FROM youtubechat;
+
+-- Detach self-references
+UPDATE youtubecomment SET parentId = NULL;
 DELETE FROM youtubecomment;
+
 DELETE FROM youtubeuser;
 DELETE FROM youtubevideo;
 DELETE FROM youtubechannel;

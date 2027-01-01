@@ -2,7 +2,6 @@ package YoutubeArchiverDatabase.service.entity;
 
 import YoutubeArchiverDatabase.database.model.YoutubeUser;
 import YoutubeArchiverDatabase.database.model.YoutubeUserOffline;
-import YoutubeArchiverDatabase.model.service.search.SearchFilterModel;
 import YoutubeArchiverDatabase.service.YoutubeEntityHashCalculator;
 import YoutubeArchiverDatabase.service.YoutubeEntityMapper;
 import YoutubeArchiverDatabase.service.model.EntityResult;
@@ -20,12 +19,24 @@ public class YoutubeUserEntityService extends AnyEntityService
 
     public EntityResult AddUpdate(YoutubeUser user)
     {
-        return AddUpdateImpl(user, null);
+        // Procedure:  Create new offline entity if none exists. Add / Update
+        //             will take care of persisting non-null data.
+        //
+        var offlineData = Find(YoutubeUserOffline.class, user.id);
+
+        if (offlineData == null)
+        {
+            offlineData = new YoutubeUserOffline();
+            offlineData.userId = user.id;
+            offlineData.unread = true;
+        }
+
+        return AddUpdateImpl(user, offlineData);
     }
 
     public EntityResult AddUpdateImpl(YoutubeUser userData, YoutubeUserOffline userOfflineData)
     {
-        if (userData == null)
+        if (userData == null ||  userOfflineData == null)
             throw new IllegalArgumentException("Invalid YoutubeUser data - must have a valid entity for insertion");
 
         // Procedure:
@@ -41,16 +52,14 @@ public class YoutubeUserEntityService extends AnyEntityService
 
         // Lookup Existing Data
         var user = Find(YoutubeUser.class, userData.id);
-
-        var userOffline = userOfflineData != null ? Find(YoutubeUserOffline.class, userOfflineData.userId) :
-                          Search(YoutubeUserOffline.class, SearchFilterModel.FromEquals(YoutubeUserOffline.class, "userId", userData.id));
+        var userOffline = Find(YoutubeUserOffline.class, userOfflineData.userId);
 
         // Add
         if (user == null)
         {
             if (userOffline == null)
             {
-                userOffline = userOfflineData != null ? YoutubeEntityMapper.Map(userOfflineData) : new YoutubeUserOffline();
+                userOffline = YoutubeEntityMapper.Map(userOfflineData);
 
                 // Youtube User Offline:  Unread
                 userOffline.unread = true;
@@ -78,7 +87,7 @@ public class YoutubeUserEntityService extends AnyEntityService
             user = YoutubeEntityMapper.Map(userData);
 
             // Youtube User Offline: Map / Create
-            userOffline = userOfflineData != null ? YoutubeEntityMapper.Map(userOfflineData) : new YoutubeUserOffline(userData.id);
+            userOffline = YoutubeEntityMapper.Map(userOfflineData);
 
             // Youtube User:  Modified
             user.dateModified = Instant.now();

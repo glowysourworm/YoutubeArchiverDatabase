@@ -21,6 +21,9 @@ public class YoutubeComment extends YoutubeArchiverEntityBase
         this.userId = null;
         this.channelId = null;
         this.videoId = null;
+        this.isFavorited = false;
+        this.isPinned = false;
+        this.likeCount = 0;
         this.text = "";
         this.dateCreated = Instant.now();
         this.dateModified = Instant.now();
@@ -31,21 +34,33 @@ public class YoutubeComment extends YoutubeArchiverEntityBase
     public String id;
 
     @Column(name = "parentId")
-    @DataColumn(required = false,  calculateHash = false)
+    @DataColumn(required = false,  calculateHash = true)
     public String parentId;
 
     @Column(name = "userId", nullable = false)
-    @DataColumn(required = true,  calculateHash = false)
+    @DataColumn(required = true,  calculateHash = true)
     public String userId;
 
     @Column(name = "channelId", nullable = false)
-    @DataColumn(required = true,  calculateHash = false)
+    @DataColumn(required = true,  calculateHash = true)
     public String channelId;
 
     @ColumnDefault("''")
     @Column(name = "videoId", nullable = false)
-    @DataColumn(required = true,  calculateHash = false)
+    @DataColumn(required = true,  calculateHash = true)
     public String videoId;
+
+    @Column(name = "isFavorited", nullable = false)
+    @DataColumn(required = true,  calculateHash = true)
+    public Boolean isFavorited;
+
+    @Column(name = "isPinned", nullable = false)
+    @DataColumn(required = true,  calculateHash = true)
+    public Boolean isPinned;
+
+    @Column(name = "likeCount", nullable = false)
+    @DataColumn(required = true,  calculateHash = true)
+    public Integer likeCount;
 
     @Column(name = "text", length = 10000)
     @DataColumn(required = false,  calculateHash = true)
