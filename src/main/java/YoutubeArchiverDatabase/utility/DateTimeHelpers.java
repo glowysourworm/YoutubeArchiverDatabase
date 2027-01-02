@@ -15,6 +15,7 @@ public class DateTimeHelpers
 {
     public static String IsoStandardDateTimeFormat = "yyyy-MM-dd HH:mm:ss";
     public static String IsoStandardTimeFormat = "HH:mm:ss";
+    private static String DurationTimeFormat = "%1d:%2d:%3d";
 
     /// Formats date object using standard format string; and returns empty string on default.
     /// @param instant (ACCEPTS NULLS) Instant object
@@ -103,6 +104,11 @@ public class DateTimeHelpers
         if (seconds > 0) parts.add(seconds + (seconds == 1 ? " Second" : " Seconds"));
 
         return String.join(", ", parts);
+    }
+
+    public static String FormatTimeDuration(Duration duration)
+    {
+        return String.format(DurationTimeFormat, duration.toHoursPart(), duration.toMinutesPart(), duration.toSecondsPart());
     }
 
     public static Instant ToInstant(DateTime dateTime)
